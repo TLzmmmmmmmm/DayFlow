@@ -1,6 +1,7 @@
 import { app, BrowserWindow, dialog } from 'electron'
 import { join } from 'node:path'
 import { devRendererUrl } from './renderer-url'
+import { openDatabase } from './db/connection'
 
 function createWindow(): BrowserWindow {
   const win = new BrowserWindow({
@@ -36,6 +37,14 @@ function createWindow(): BrowserWindow {
 }
 
 app.whenReady().then(() => {
+  try {
+    const db = openDatabase(join(app.getPath('userData'), 'dayflow.sqlite'))
+    app.once('will-quit', () => db.close())
+  } catch {
+    dialog.showErrorBox('DayFlow', 'Could not open the local database. Check your storage and folder permissions.')
+    app.quit()
+    return
+  }
   createWindow()
 })
 app.on('window-all-closed', () => app.quit())

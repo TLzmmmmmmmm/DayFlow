@@ -1,0 +1,21 @@
+appId: com.tlzmmmmmmmm.dayflow
+productName: DayFlow
+directories:
+  output: release
+files:
+  - out/**/*
+  - "!node_modules/better-sqlite3/{deps,src,build}/**/*"
+  - "!node_modules/better-sqlite3/prebuilds/!(win32-x64).node"
+asarUnpack:
+  - node_modules/better-sqlite3/prebuilds/win32-x64.node
+# better-sqlite3 13 includes the Windows x64 Node-API binary.
+npmRebuild: false
+electronDist: node_modules/electron/dist
+win:
+  target: nsis
+nsis:
+  oneClick: true
+  perMachine: false
+  createDesktopShortcut: false
+  createStartMenuShortcut: true
+  runAfterFinish: false
