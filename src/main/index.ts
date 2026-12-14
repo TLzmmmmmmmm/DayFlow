@@ -1,0 +1,41 @@
+import { app, BrowserWindow, dialog } from 'electron'
+import { join } from 'node:path'
+import { devRendererUrl } from './renderer-url'
+
+function createWindow(): BrowserWindow {
+  const win = new BrowserWindow({
+    title: 'DayFlow',
+    width: 840,
+    height: 540,
+    minWidth: 480,
+    minHeight: 360,
+    autoHideMenuBar: true,
+    backgroundColor: '#10101e',
+    show: false,
+    webPreferences: {
+      preload: join(__dirname, '../preload/index.js'),
+      contextIsolation: true,
+      sandbox: true,
+      nodeIntegration: false
+    }
+  })
+
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
+  win.webContents.on('will-navigate', event => event.preventDefault())
+  win.once('ready-to-show', () => win.show())
+
+  const server = devRendererUrl(app.isPackaged, process.env.ELECTRON_RENDERER_URL)
+  const ready = server
+    ? win.loadURL(server)
+    : win.loadFile(join(__dirname, '../renderer/index.html'))
+  ready.catch(() => {
+    dialog.showErrorBox('DayFlow', 'Could not open the application window.')
+    app.quit()
+  })
+  return win
+}
+
+app.whenReady().then(() => {
+  createWindow()
+})
+app.on('window-all-closed', () => app.quit())
