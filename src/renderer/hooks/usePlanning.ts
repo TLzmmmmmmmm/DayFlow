@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import type { DateTime } from 'luxon'
 import type { Goal, Task } from '../../shared/types'
-import { sampleDay } from '../data/sampleDay'
+import type { ScheduleEvent } from '../../shared/schedule'
 import { visibleEvents } from '../../shared/schedule'
 
 export function usePlanning(date: DateTime<true>) {
-  const [events, setEvents] = useState(() => sampleDay(date))
+  const [events, setEvents] = useState<ScheduleEvent[]>([])
   const [selected, setSelected] = useState<string>()
   const [tasks, setTasks] = useState<Task[]>([])
   const [goals, setGoals] = useState<Goal[]>([])
