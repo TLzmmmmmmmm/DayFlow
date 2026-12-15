@@ -44,3 +44,7 @@ Reviewer 审查了应用源码、测试源码、Git Diff、[开发侧原始执�
 | M1 Author Approval | APPROVED · 2026-12-14 |
 | M1 Merge | AUTHORIZED · fast-forward |
 | M2 | AUTHORIZED |
+
+## 后续状态更新
+
+上表保留复审当时状态。M1 Learning 现为 COMPLETED，M1-R01 经 [M2 独立审查](M2-independent-review.md) 确认 Verified / Closed。
