@@ -1,0 +1,151 @@
+> dayflow@0.1.0-alpha.0 test:e2e
+> playwright test
+
+
+Running 16 tests using 1 worker
+
+(node:39088) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 tests\e2e\date.spec.ts:4:1 › calendar and header share the selected local date (18.5s)
+{
+  mainZone: 'America/Los_Angeles',
+  rendererZone: 'America/Los_Angeles'
+}
+{
+  date: '2026-03-08',
+  label: '01:00 – 04:00',
+  actualStart: 1772960400000,
+  actualEnd: 1772967600000,
+  durationMs: 7200000
+}
+  ok  2 tests\e2e\date.spec.ts:34:3 › local schedule on DST transition 2026-03-08 (995ms)
+{
+  mainZone: 'America/Los_Angeles',
+  rendererZone: 'America/Los_Angeles'
+}
+{
+  date: '2026-11-01',
+  label: '01:00 – 02:00',
+  actualStart: 1793520000000,
+  actualEnd: 1793527200000,
+  durationMs: 7200000
+}
+  ok  3 tests\e2e\date.spec.ts:34:3 › local schedule on DST transition 2026-11-01 (981ms)
+  ok  4 tests\e2e\drag-preview.spec.ts:6:3 › drag and resize both ends at 1421 (2.8s)
+  ok  5 tests\e2e\drag-preview.spec.ts:6:3 › drag and resize both ends at 1050 (2.6s)
+  ok  6 tests\e2e\drag-preview.spec.ts:67:1 › adjacent 09–10 and 10–11, overlapping 09–11 and 10–12 (1.5s)
+  ok  7 tests\e2e\drag-preview.spec.ts:97:1 › 23:00 to 01:00 remains one event on both dates (974ms)
+  ok  8 tests\e2e\goals.spec.ts:4:1 › equal goal steps stay synchronized and independent of ordinary tasks (2.1s)
+  ok  9 tests\e2e\launch.spec.ts:4:1 › DayFlow opens an isolated local window with no renderer Node access (833ms)
+  ok 10 tests\e2e\native-db.spec.ts:7:1 › the Electron SQLite binding persists a value across two launches (866ms)
+  ok 11 tests\e2e\page-state.spec.ts:5:1 › M1-R01: edits survive Schedule unmount and return via Tasks (1.2s)
+  ok 12 tests\e2e\page-state.spec.ts:34:1 › Sunday to next Monday shares one date with calendar and Schedule (890ms)
+M2-R01 sidebar [
+  {
+    id: 'db6937e3-77f9-4f4f-a185-69a53c7b59e5',
+    title: 'ML',
+    done: false
+  },
+  {
+    id: '55de4a3e-652e-4209-859d-e0c0459161ec',
+    title: 'Lunch',
+    done: false
+  },
+  {
+    id: '3ddfad62-bcdf-44a0-adde-7047121db04c',
+    title: 'Music',
+    done: false
+  },
+  {
+    id: 'b28d6ee0-446c-4fab-9085-e0e533b1b778',
+    title: 'Gym',
+    done: false
+  },
+  {
+    id: '3fb802cc-f5ec-4388-ae07-3cb05878e26e',
+    title: 'Writing',
+    done: false
+  },
+  {
+    id: 'cbe4f4ed-81dd-431e-bdf7-a5104b16656d',
+    title: 'Read chapter 2',
+    done: true
+  },
+  {
+    id: '36939299-2e4d-491f-9cc9-342e93e65103',
+    title: 'Walk',
+    done: false
+  },
+  {
+    id: '626ae750-caa8-4dd3-8a08-2134b4120648',
+    title: 'Notes',
+    done: false
+  }
+]
+M2-R01 next day [
+  {
+    id: '83ff8867-3856-4481-959d-ddc064214691',
+    title: 'Reading',
+    done: true
+  },
+  {
+    id: '1551118a-bac5-4404-a405-3c9871b8eef7',
+    title: 'Tomorrow',
+    done: false
+  }
+]
+  ok 13 tests\e2e\review.spec.ts:11:1 › M2-R01: narrow sidebar edits and both reorder directions survive navigation (1.4s)
+initial {
+  time: '2026-12-14T16:55:00.284Z',
+  taskId: '69762a15-7eae-4a48-96ec-be1435585965',
+  taskDone: false,
+  event: { id: 'ml', startMs: '1797267600000', endMs: '1797274800000' },
+  stepDone: false
+}
+check task {
+  time: '2026-12-14T16:55:00.413Z',
+  taskId: '69762a15-7eae-4a48-96ec-be1435585965',
+  taskDone: true,
+  event: { id: 'ml', startMs: '1797267600000', endMs: '1797274800000' },
+  stepDone: false
+}
+move event {
+  time: '2026-12-14T16:55:00.679Z',
+  taskId: '69762a15-7eae-4a48-96ec-be1435585965',
+  taskDone: true,
+  event: { id: 'ml', startMs: '1797274800000', endMs: '1797282000000' },
+  stepDone: false
+}
+simulated end passed {
+  time: '2026-12-14T21:05:00.759Z',
+  taskId: '69762a15-7eae-4a48-96ec-be1435585965',
+  taskDone: true,
+  event: { id: 'ml', startMs: '1797274800000', endMs: '1797282000000' },
+  stepDone: false
+}
+uncheck task {
+  time: '2026-12-14T21:05:00.859Z',
+  taskId: '69762a15-7eae-4a48-96ec-be1435585965',
+  taskDone: false,
+  event: { id: 'ml', startMs: '1797274800000', endMs: '1797282000000' },
+  stepDone: false
+}
+complete step {
+  time: '2026-12-14T21:05:01.024Z',
+  taskId: '69762a15-7eae-4a48-96ec-be1435585965',
+  taskDone: false,
+  event: { id: 'ml', startMs: '1797274800000', endMs: '1797282000000' },
+  stepDone: true
+}
+delete task {
+  time: '2026-12-14T21:05:01.280Z',
+  taskId: null,
+  taskDone: null,
+  event: { id: 'ml', startMs: '1797274800000', endMs: '1797282000000' },
+  stepDone: true
+}
+  ok 14 tests\e2e\review.spec.ts:69:1 › M2-R02: same-name task, event and goal step remain independent (2.1s)
+  ok 15 tests\e2e\shared-list.spec.ts:4:1 › Tasks and To do list share untimed entries, ordering and dates (1.9s)
+  ok 16 tests\e2e\timeline.spec.ts:4:1 › fit, zoom and scroll retain six timed events (906ms)
+
+  16 passed (41.6s)

@@ -21,7 +21,14 @@
 | M1 Learning | COMPLETED |
 | M1 Author Approval | APPROVED · 2026-12-14 |
 | M1 Merge | COMPLETED · fast-forward · m1-approved |
-| M2 | 已实现，开发验证通过，独立审查 Conditional Pass，待复审及作者批准 |
+| M2 | Approved / Completed · 2026-12-15 |
+| M2 Implementation | COMPLETED |
+| M2 Developer Verification | PASSED |
+| M2 Independent Review | APPROVED |
+| M2 Manual Acceptance | PASSED |
+| M2 Author Approval | APPROVED |
+| M2 Learning | DEFERRED BY PROJECT OWNER |
+| M3 | AUTHORIZED · M3.1–M3.5 |
 
 ## 1. 背景与目标
 
@@ -494,7 +501,7 @@ dayflow/
 - 沿用 30 分钟点击默认时长、15 分钟吸附、默认分类、允许重叠、会话内撤销、事件以 UTC 保存。首次打开的日期仍可按实际使用反馈调整。
 - 事件本身的完成勾选仍以开发成本较低为前提，独立于待办和目标步骤。事件完成后的外观、浅色主题切换和 Insights 励志语录保留在 [后续想法](futureDev.md) 中。
 - AI 提供商、预算与语音输入在对应阶段再决定。暂不开发 iOS、云同步或 Focus/Screen Time。
-- 2026-12-14，[M0 已批准](docs/acceptance/M0.md)。[M1](docs/acceptance/M1.md) 初审为 Conditional Pass，独立复审已通过技术验收，作者于 2026-12-14 正式批准。[M2 开发验证](docs/acceptance/M2.md)已通过，独立审查 Conditional Pass，待复审及作者批准。
+- 2026-12-14，[M0 已批准](docs/acceptance/M0.md)。[M1](docs/acceptance/M1.md) 初审为 Conditional Pass，独立复审已通过技术验收，作者于 2026-12-14 正式批准。[M2 开发验证](docs/acceptance/M2.md)已通过，初审 Conditional Pass，2026-12-15 独立复审和作者批准，含真实 Windows 中文输入法验收。
 - 历史方案见 [M0 基线中的单日版规格](https://github.com/TLzmmmmmmmm/DayFlow/blob/6457340092af03afde0977ca56c90bf66a6fd51e/DayFlow_Development_Spec.md)。早期方案定位当前时间附近、仅延长事件，原 M2 计划接入 SQLite。采用方案 B 与 [Schedule v3](design/v3/Schedule.png) 后，默认视野固定约 07:00–24:00，支持双端延长和缩短，M2 验证周计划与目标，M3 再接入持久化。
 
 ## 13. 官方参考文档

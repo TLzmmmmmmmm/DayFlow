@@ -41,3 +41,20 @@ M1-R03、R04、R05、R06 和 M0 剩余技术债继续保留，不提前扩大 M2
 ## 开发方跟进 · 2026-12-14
 
 M1-R01 已按独立审查结论标为 Verified / Closed。M2-R01 和 M2-R02 补测通过，等待 ChatGPT 复审。M2-R03、M2-R05 延至 M3，M2-R04 待作者实测，M2-R06 已同步。参见[逐项验收](../acceptance/M2.md)与[实现报告](../reports/M2.md)。本次开发验证不改变原始 Conditional Pass 结论。
+
+## 最终批准 · 2026-12-15
+
+| 项目 | 状态 |
+|---|---|
+| M2 | Approved / Completed · 2026-12-15 |
+| M2 Implementation | COMPLETED |
+| M2 Developer Verification | PASSED |
+| M2 Independent Review | APPROVED |
+| M2 Manual Acceptance | PASSED |
+| M2 Author Approval | APPROVED |
+| M2 Learning | DEFERRED BY PROJECT OWNER |
+| M3 | AUTHORIZED · M3.1–M3.5 |
+
+作者确认独立审查已批准，人工产品验收通过，并单独确认 M2-R04 使用真实 Windows 中文输入法选词未新增、确认后仅新增一条。依据为作者明确回复，未收到逐项导出文件。M2-R01、R02 补测随复审通过。M2-R03、R05 和 M1-R06 进入 M3。M1 的 R03 剩余歧义时间、R04、R05 和 M0 技术债继续保留。学习延期不阻塞开发。
+
+交付源码为 70103ea9e0431551b5e509e08c5e3cdb48a1098f。相对 c62a233 仅增加或更新测试与文档证据。M2 仍为内存版，原始审查及历史测试记录保留在上文。
