@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test'
-import { launchDayFlow } from './window'
+import { launchSample, seed } from './fixtures'
 
 test('calendar and header share the selected local date', async ({}, info) => {
-  const app = await launchDayFlow(info.outputPath('profile'))
+  const app = await launchSample(info.outputPath('profile'))
   try {
     const page = await app.firstWindow()
     const heading = page.locator('h2')
@@ -32,7 +32,7 @@ const transitions = [
 
 for (const {date, label, start, end} of transitions) {
   test('local schedule on DST transition ' + date, async ({}, info) => {
-    const app = await launchDayFlow(info.outputPath('profile'))
+    const app = await launchSample(info.outputPath('profile'))
     try {
       const page = await app.firstWindow()
       await page.waitForLoadState('load')
@@ -43,6 +43,7 @@ for (const {date, label, start, end} of transitions) {
       expect(mainZone).toBe('America/Los_Angeles')
       expect(rendererZone).toBe('America/Los_Angeles')
       // Seed Luxon's local date in the next renderer document only.
+      await seed(app,date)
       await page.addInitScript(iso => {
         const instant = Date.parse(iso)
         Date.now = () => instant
@@ -50,8 +51,8 @@ for (const {date, label, start, end} of transitions) {
       await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].webContents.reload())
       await expect(page.locator('.month [aria-pressed=true]')).toHaveAttribute('data-date', date)
       await expect(page.locator('.event')).toHaveCount(6)
-      await expect(page.locator('.agenda [data-id=ml] time')).toHaveText('09:00 – 11:00')
-      const block = page.locator('.event[data-id=ml]')
+      await expect(page.locator('.agenda [data-id=a0000000-0000-4000-8000-000000000001] time')).toHaveText('09:00 – 11:00')
+      const block = page.locator('.event[data-id=a0000000-0000-4000-8000-000000000001]')
       await expect(block.locator('time')).toHaveText('09:00 – 11:00')
       await page.locator('.fc-scroller:has(.fc-timegrid-slots)').last().evaluate(el => el.scrollTop = 0)
       const slots = page.locator('.fc-timegrid-slot-lane')
@@ -62,7 +63,7 @@ for (const {date, label, start, end} of transitions) {
       await page.mouse.move(box.x + 30, box.y + 12 - distance, { steps: 22 })
       await page.mouse.up()
       await expect(page.locator('.fc-event-mirror')).toHaveCount(0)
-      const row = page.locator('.agenda [data-id=ml]')
+      const row = page.locator('.agenda [data-id=a0000000-0000-4000-8000-000000000001]')
       await expect(row.locator('time')).toHaveText(label)
       await expect(block.locator('time')).toHaveText(label)
       const [actualStart, actualEnd] = await row.evaluate(el => [

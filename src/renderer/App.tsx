@@ -1,7 +1,7 @@
 import { Tasks } from './pages/Tasks'
 import { usePlanning } from './hooks/usePlanning'
 import { Schedule } from './pages/Schedule'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { DateNavigator, localToday } from './components/DateNavigator'
 
 export function App() {
@@ -13,7 +13,23 @@ export function App() {
     setGoalEntry(goal)
     navigate('tasks')
   }
+  const {undo} = planning
+  useEffect(() => {
+    function shortcut(e:KeyboardEvent) {
+      if (!e.ctrlKey || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'z' || e.isComposing) return
+      if (e.target instanceof HTMLElement && (e.target.matches('input:not([type=checkbox]),textarea') || e.target.isContentEditable)) return
+      e.preventDefault()
+      undo()
+    }
+    window.addEventListener('keydown',shortcut)
+    return () => window.removeEventListener('keydown',shortcut)
+  },[undo])
   return <main>
+    {planning.error && <div role="alert" className="storage-error">
+      {planning.error}
+      <button onClick={() => { planning.dismiss(); void planning.refresh() }}>Reload</button>
+      <button aria-label="Dismiss" onClick={planning.dismiss}>×</button>
+    </div>}
     <aside>
       <h1><svg viewBox="0 0 56 36" aria-hidden="true">
         <defs><linearGradient id="flow"><stop stopColor="#9e24ec"/><stop offset="1" stopColor="#939cff"/></linearGradient></defs>
@@ -26,6 +42,7 @@ export function App() {
         <button aria-current={page === 'tasks' ? 'page' : undefined} onClick={() => openTasks()}>
           <b aria-hidden="true">☑</b> Tasks
         </button>
+        <button aria-label="Undo" title="Undo (Ctrl+Z)" onClick={undo}><b aria-hidden="true">↶</b> Undo</button>
         <span><b>◎</b> Insights</span>
       </nav>
       <DateNavigator date={date} select={select}/>

@@ -1,4 +1,3 @@
-import { progressPercent } from '../../shared/progress'
 import type { Goal } from '../../shared/types'
 
 type Items = { goals: Goal[], selected?: string, open: (id: string) => void }
@@ -6,7 +5,7 @@ type Items = { goals: Goal[], selected?: string, open: (id: string) => void }
 export function GoalItems({ goals, selected, open }: Items) {
   return <div className="goal-items">
     {goals.map(goal => {
-      const percent = progressPercent(goal.steps)
+      const percent = goal.progress
       return <button key={goal.id} aria-pressed={selected === goal.id} onClick={() => open(goal.id)}>
         <span>{goal.title}</span><small>{percent}%</small>
         <progress aria-label={goal.title} value={percent} max={100}/>

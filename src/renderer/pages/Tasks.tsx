@@ -22,7 +22,7 @@ export function Tasks({ date, select, openSchedule, planning, goalEntry }: Props
       </div>
     </header>
     {showGoals ?
-      <GoalEditor goals={planning.goals} initialId={goalEntry?.id} save={planning.saveGoal}/> :
+      <GoalEditor goals={planning.goals} initialId={goalEntry?.id} actions={planning.goalActions}/> :
       <>
         <WeekPicker date={date} select={select}/>
         <header className="day-heading">

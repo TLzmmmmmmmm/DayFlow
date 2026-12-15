@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test'
-import { launchDayFlow } from './window'
+import { launchSample } from './fixtures'
 
 test('fit, zoom and scroll retain six timed events', async ({}, info) => {
-  const app = await launchDayFlow(info.outputPath('profile'))
+  const app = await launchSample(info.outputPath('profile'))
   try {
     const page = await app.firstWindow()
     const blocks = page.locator('.event')

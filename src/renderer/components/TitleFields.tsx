@@ -1,12 +1,15 @@
-import { useRef } from 'react'
+import type { Result } from '../../shared/types'
+import { useRef, useState } from 'react'
 
-export function AddTitle({label, add}: {label: string, add: (title: string) => void}) {
+export function AddTitle({label, add}: {label: string, add: (title: string) => Promise<Result<unknown>>}) {
   const input = useRef<HTMLInputElement>(null)
   function submit() {
     const field = input.current!
     const title = field.value.trim()
     if (title) {
-      add(title)
+      void add(title).then(result => {
+        if (!result.ok && !field.value && field.isConnected) field.value = title
+      })
       field.value = ''
     }
     field.focus()
@@ -24,15 +27,33 @@ export function AddTitle({label, add}: {label: string, add: (title: string) => v
 type TitleProps = { label: string, title: string, rename: (title: string) => void }
 
 export function TitleField({ label, title, rename }: TitleProps) {
-  return <input className="item-title" aria-label={label} title={title} defaultValue={title}
+  const [draft,setDraft] = useState<string>()
+  return <input className="item-title" aria-label={label} title={title} value={draft ?? title} onChange={e => setDraft(e.currentTarget.value)}
     onBlur={e => {
       const value = e.currentTarget.value.trim() || title
-      e.currentTarget.value = value
+      setDraft(undefined)
       if (value !== title) rename(value)
     }}
     onKeyDown={e => {
       if (e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229) return
       if (e.key === 'Escape') e.currentTarget.value = title
       if (e.key === 'Escape' || e.key === 'Enter') e.currentTarget.blur()
+    }}/>
+}
+
+// Reflect clicks while IPC is pending. Only the latest request may release the draft.
+export function Completion({name,done,save}: {
+  name:string,done:boolean,save:(value:boolean) => Promise<Result<unknown>>
+}) {
+  const [pending,setPending] = useState<boolean>()
+  const revision = useRef(0)
+  return <input type="checkbox" aria-label={name} checked={pending ?? done}
+    onChange={e => {
+      const ticket = ++revision.current
+      const value = e.currentTarget.checked
+      setPending(value)
+      void save(value).finally(() => {
+        if (ticket === revision.current) setPending(undefined)
+      })
     }}/>
 }

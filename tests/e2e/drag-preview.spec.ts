@@ -1,16 +1,16 @@
 import { expect, test } from '@playwright/test'
-import { launchDayFlow } from './window'
+import { launchSample } from './fixtures'
 import { drag } from './drag'
 
 for (const width of [1421, 1050]) {
   test('drag and resize both ends at ' + width, async ({}, info) => {
-    const app = await launchDayFlow(info.outputPath('profile'))
+    const app = await launchSample(info.outputPath('profile'))
     try {
       const page = await app.firstWindow()
       await page.setViewportSize({ width, height: width === 1421 ? 941 : 760 })
-      const block = page.locator('.event[data-id=ml]')
-      const row = page.locator('.agenda [data-id=ml]')
-      const other = page.locator('.agenda [data-id]:not([data-id=ml]) time')
+      const block = page.locator('.event[data-id=a0000000-0000-4000-8000-000000000001]')
+      const row = page.locator('.agenda [data-id=a0000000-0000-4000-8000-000000000001]')
+      const other = page.locator('.agenda [data-id]:not([data-id=a0000000-0000-4000-8000-000000000001]) time')
       const check = async (time: string) => {
         await expect(row.locator('time')).toHaveText(time)
         await expect(block.locator('time')).toHaveText(time)
@@ -25,8 +25,8 @@ for (const width of [1421, 1050]) {
       await check('09:00 – 11:00')
       await snapshot('adjacent')
       await block.click()
-      const top = page.locator('.fc-event:has([data-id=ml]) .fc-event-resizer-start')
-      const bottom = page.locator('.fc-event:has([data-id=ml]) .fc-event-resizer-end')
+      const top = page.locator('.fc-event:has([data-id=a0000000-0000-4000-8000-000000000001]) .fc-event-resizer-start')
+      const bottom = page.locator('.fc-event:has([data-id=a0000000-0000-4000-8000-000000000001]) .fc-event-resizer-end')
       await expect(top).toBeVisible()
       await snapshot('selected')
       await drag(page, top, .5)
@@ -43,12 +43,12 @@ for (const width of [1421, 1050]) {
       await drag(page, bottom, -.5)
       await check('14:00 – 15:30')
       expect(await other.allTextContents()).toEqual(baseline)
-      const gym = page.locator('.event[data-id=gym]')
+      const gym = page.locator('.event[data-id=d0000000-0000-4000-8000-000000000001]')
       const a = (await block.boundingBox())!
       const b = (await gym.boundingBox())!
       expect(Math.abs(a.x - b.x)).toBeGreaterThanOrEqual(Math.min(a.width,b.width))
       await gym.click()
-      await expect(page.locator('.agenda [data-id=gym]')).toHaveAttribute('aria-pressed','true')
+      await expect(page.locator('.agenda [data-id=d0000000-0000-4000-8000-000000000001]')).toHaveAttribute('aria-pressed','true')
       await snapshot('overlap')
       await row.click()
       await drag(page, top, 1.5)
@@ -65,11 +65,11 @@ for (const width of [1421, 1050]) {
 }
 
 test('adjacent 09–10 and 10–11, overlapping 09–11 and 10–12', async ({}, info) => {
-  const app = await launchDayFlow(info.outputPath('profile'))
+  const app = await launchSample(info.outputPath('profile'))
   try {
     const page = await app.firstWindow()
-    const study = page.locator('.event[data-id=ml]')
-    const code = page.locator('.event[data-id=code]')
+    const study = page.locator('.event[data-id=a0000000-0000-4000-8000-000000000001]')
+    const code = page.locator('.event[data-id=b0000000-0000-4000-8000-000000000001]')
     const start = page.locator('.chosen .fc-event-resizer-start')
     const end = page.locator('.chosen .fc-event-resizer-end')
     await code.click()
@@ -79,7 +79,7 @@ test('adjacent 09–10 and 10–11, overlapping 09–11 and 10–12', async ({},
     const b = (await code.boundingBox())!
     expect(a.x + a.width).toBeLessThan(b.x)
     await study.click()
-    await expect(page.locator('.agenda [data-id=ml]')).toHaveAttribute('aria-pressed','true')
+    await expect(page.locator('.agenda [data-id=a0000000-0000-4000-8000-000000000001]')).toHaveAttribute('aria-pressed','true')
     await drag(page, end, -1)
     await code.click()
     await drag(page, end, -1)
@@ -95,11 +95,11 @@ test('adjacent 09–10 and 10–11, overlapping 09–11 and 10–12', async ({},
 })
 
 test('23:00 to 01:00 remains one event on both dates', async ({}, info) => {
-  const app = await launchDayFlow(info.outputPath('profile'))
+  const app = await launchSample(info.outputPath('profile'))
   try {
     const page = await app.firstWindow()
     await page.setViewportSize({width:1421,height:941})
-    const study = page.locator('.event[data-id=ml]')
+    const study = page.locator('.event[data-id=a0000000-0000-4000-8000-000000000001]')
     await expect(study).toBeVisible()
     await page.getByLabel('Zoom out').click()
     await page.getByLabel('Zoom out').click()
@@ -112,7 +112,7 @@ test('23:00 to 01:00 remains one event on both dates', async ({}, info) => {
     await page.mouse.move(box.x + 50, box.y + 6 + distance, {steps:25})
     await page.mouse.up()
   await expect(page.locator('.fc-event-mirror')).toHaveCount(0)
-    const time = page.locator('.agenda [data-id=ml] time')
+    const time = page.locator('.agenda [data-id=a0000000-0000-4000-8000-000000000001] time')
     await expect(time).toHaveText('23:00 – 01:00')
     await page.getByLabel('Next day').click()
     await expect(time).toHaveText('23:00 – 01:00')

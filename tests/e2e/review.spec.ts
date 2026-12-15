@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { launchDayFlow } from './window'
+import { launchSample, seed } from './fixtures'
 import { drag } from './drag'
 
 async function add(page: Page, label: string, title: string) {
@@ -9,7 +9,7 @@ async function add(page: Page, label: string, title: string) {
 }
 
 test('M2-R01: narrow sidebar edits and both reorder directions survive navigation', async ({}, info) => {
-  const app = await launchDayFlow(info.outputPath('profile'))
+  const app = await launchSample(info.outputPath('profile'))
   try {
     const page = await app.firstWindow()
     await page.setViewportSize({ width: 1050, height: 760 })
@@ -67,23 +67,24 @@ test('M2-R01: narrow sidebar edits and both reorder directions survive navigatio
 })
 
 test('M2-R02: same-name task, event and goal step remain independent', async ({}, info) => {
-  const app = await launchDayFlow(info.outputPath('profile'))
+  const app = await launchSample(info.outputPath('profile'))
   try {
     const page = await app.firstWindow()
     await page.setViewportSize({ width: 1421, height: 941 })
     // Simulate crossing the moved event's end in the renderer, without changing Windows time.
     await expect(page.locator('.event')).toHaveCount(6)
+    await seed(app,'2026-12-14')
     await page.clock.install({ time: new Date('2026-12-14T16:55:00Z') })
     const loaded = page.waitForEvent('load')
     await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].webContents.reload())
     await loaded
-    await expect(page.locator('.agenda [data-id=ml]')).toHaveAttribute('data-start-ms', String(Date.parse('2026-12-14T17:00:00Z')))
+    await expect(page.locator('.agenda [data-id=a0000000-0000-4000-8000-000000000001]')).toHaveAttribute('data-start-ms', String(Date.parse('2026-12-14T17:00:00Z')))
     const title = 'Machine Learning'
     const schedule = page.getByRole('button', { name: 'Schedule', exact: true })
     const task = page.locator('.todos [data-task-id]')
     const taskBox = task.getByRole('checkbox', { name: title })
-    const event = page.locator('.event[data-id=ml]')
-    const agenda = page.locator('.agenda [data-id=ml]')
+    const event = page.locator('.event[data-id=a0000000-0000-4000-8000-000000000001]')
+    const agenda = page.locator('.agenda [data-id=a0000000-0000-4000-8000-000000000001]')
     const goal = page.locator('.goals').getByText('Study plan', { exact: true })
     const step = page.locator('.goal-detail').getByRole('checkbox', { name: title })
     await add(page, 'Add a task', title)

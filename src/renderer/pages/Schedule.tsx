@@ -23,7 +23,7 @@ export function Schedule({date, select, planning, openGoal}: Props) {
         </div>
       </div>
       <DayCalendar key={fitVersion} date={date.toISODate()} {...planning.calendar} zoom={zoom}/>
-      <footer><span>Preview · In memory only</span><span>Drag to move · Select to resize</span></footer>
+      <footer><span>Local SQLite</span><span>Drag to move · Select to resize</span></footer>
     </section>
     <div className="panels">
       <section className="panel todos">

@@ -170,3 +170,10 @@ footer { color:var(--muted); font-size:.9rem; border-top:1px solid var(--line); 
 .calendar .fc-timegrid-event-short .event span, .calendar .fc-timegrid-event-short .event time { display:none }
 .calendar .fc .fc-timegrid-event-short.chosen .fc-event-resizer-start { left:65% }
 .calendar .fc .fc-timegrid-event-short.chosen .fc-event-resizer-end { left:85% }
+
+.storage-error {
+  position:fixed; bottom:16px; left:50%; transform:translateX(-50%); z-index:100;
+  background:#392439; border:1px solid #b66589; border-radius:12px; padding:.7rem 1rem;
+  display:flex; align-items:center; gap:1rem; box-shadow:0 4px 22px #0006
+}
+.storage-error button { color:#ffc0d7; padding:.35rem }

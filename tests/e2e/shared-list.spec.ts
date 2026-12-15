@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test'
-import { launchDayFlow } from './window'
+import { launchSample } from './fixtures'
 
 test('Tasks and To do list share untimed entries, ordering and dates', async ({}, info) => {
-  const app = await launchDayFlow(info.outputPath('profile'))
+  const app = await launchSample(info.outputPath('profile'))
   try {
     const page = await app.firstWindow()
     await page.setViewportSize({width:1421,height:941})

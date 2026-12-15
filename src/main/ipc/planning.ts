@@ -1,0 +1,65 @@
+import { ipcMain, type BrowserWindow } from 'electron'
+import type Database from 'better-sqlite3'
+import { z } from 'zod'
+import { dateRange, eventRange, taskDraft, eventDraft, eventFields, title, day, id } from '../../shared/schemas'
+import { PlanningService } from '../services/planning-service'
+
+function validated<A extends unknown[], T>(schema: z.ZodType<A>, run: (...args:A) => T) {
+  return (...args:A) => run(...schema.parse(args))
+}
+
+function handlers(db: Database.Database) {
+  const service = new PlanningService(db)
+  const key = z.literal('timeFormat')
+  const format = z.enum(['12h','24h'])
+  return {
+    'tasks:list': validated(dateRange,(a,b) => service.lists.tasks.list(a,b)),
+    'tasks:create': validated(z.tuple([taskDraft]),draft => service.write(s => s.tasks.create(draft))),
+    'tasks:update': validated(z.tuple([id,taskDraft.partial()]),(k,p) => service.write(s => s.tasks.update(k,p))),
+    'tasks:delete': validated(z.tuple([id]),k => service.write(s => s.tasks.delete(k))),
+    'tasks:setCompleted': validated(z.tuple([id,z.boolean()]),(k,v) => service.write(s => s.tasks.setCompleted(k,v))),
+    'tasks:reorder': validated(z.tuple([day,z.array(id)]),(d,ids) => service.write(s => s.tasks.reorder(d,ids))),
+    'events:list': validated(eventRange,(a,b) => service.lists.events.list(a,b)),
+    'events:create': validated(z.tuple([eventDraft]),d => service.write(s => s.events.create(d))),
+    'events:update': validated(z.tuple([id,eventFields.partial()]),(k,p) => service.write(s => s.events.update(k,p))),
+    'events:delete': validated(z.tuple([id]),k => service.write(s => s.events.delete(k))),
+    'goals:list': validated(z.tuple([]),() => service.lists.goals.list()),
+    'goals:create': validated(z.tuple([title]),name => service.write(s => s.goals.create(name))),
+    'goals:rename': validated(z.tuple([id,title]),(k,name) => service.write(s => s.goals.rename(k,name))),
+    'goals:addStep': validated(z.tuple([id,title]),(g,name) => service.write(s => s.goals.addStep(g,name))),
+    'goals:renameStep': validated(z.tuple([id,id,title]),(g,k,name) => service.write(s => s.goals.renameStep(g,k,name))),
+    'goals:removeStep': validated(z.tuple([id,id]),(g,k) => service.write(s => s.goals.removeStep(g,k))),
+    'goals:setStepCompleted': validated(z.tuple([id,id,z.boolean()]),(g,k,v) => service.write(s => s.goals.setStepCompleted(g,k,v))),
+    'planning:undo': validated(z.tuple([]),() => service.undo()),
+    'settings:get': validated(z.tuple([key]),k => {
+      const value = db.prepare('SELECT value_json FROM settings WHERE key=?').pluck().get(k)
+      return value ? format.parse(JSON.parse(String(value))) : null
+    }),
+    'settings:set': validated(z.tuple([key,format]),(k,v) => {
+      db.prepare('INSERT OR REPLACE INTO settings VALUES (?,?)').run(k,JSON.stringify(v))
+    })
+  }
+}
+
+export type Handlers = ReturnType<typeof handlers>
+
+export function registerPlanning(win:BrowserWindow, trusted:string, db:Database.Database) {
+  for (const [channel,run] of Object.entries(handlers(db))) {
+    ipcMain.handle(channel,(event,...args:unknown[]) => {
+      if (win.isDestroyed() || event.sender !== win.webContents ||
+          event.senderFrame !== win.webContents.mainFrame || event.senderFrame.url !== trusted) {
+        return {ok:false,error:{code:'DENIED',message:'Untrusted sender.'}}
+      }
+      try {
+        return {ok:true,data:Reflect.apply(run,undefined,args)}
+      } catch (error) {
+        const undo = channel === 'planning:undo'
+        const invalid = error instanceof z.ZodError
+        return {ok:false,error:{
+          code: invalid ? 'INVALID' : undo ? 'UNDO' : 'STORAGE',
+          message: invalid ? 'Invalid planning data.' : undo ? 'Unable to undo. Check history or retry.' : 'Could not access local data. Please retry.'
+        }}
+      }
+    })
+  }
+}

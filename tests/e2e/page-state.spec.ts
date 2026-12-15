@@ -1,14 +1,14 @@
 import { expect, test } from '@playwright/test'
-import { launchDayFlow } from './window'
+import { launchSample } from './fixtures'
 import { drag } from './drag'
 
 test('M1-R01: edits survive Schedule unmount and return via Tasks', async ({}, info) => {
-  const app = await launchDayFlow(info.outputPath('profile'))
+  const app = await launchSample(info.outputPath('profile'))
   try {
     const page = await app.firstWindow()
-    const block = page.locator('.event[data-id=ml]')
-    const time = page.locator('.agenda [data-id=ml] time')
-    const others = (selector: string) => page.locator(selector + ':not([data-id=ml])').evaluateAll(rows =>
+    const block = page.locator('.event[data-id=a0000000-0000-4000-8000-000000000001]')
+    const time = page.locator('.agenda [data-id=a0000000-0000-4000-8000-000000000001] time')
+    const others = (selector: string) => page.locator(selector + ':not([data-id=a0000000-0000-4000-8000-000000000001])').evaluateAll(rows =>
       rows.map(row => [row.getAttribute('data-id'), row.querySelector('time')?.textContent]).sort())
     await expect(block).toBeVisible()
     const baseline = await others('.agenda [data-id]')
@@ -32,7 +32,7 @@ test('M1-R01: edits survive Schedule unmount and return via Tasks', async ({}, i
 })
 
 test('Sunday to next Monday shares one date with calendar and Schedule', async ({}, info) => {
-  const app = await launchDayFlow(info.outputPath('profile'))
+  const app = await launchSample(info.outputPath('profile'))
   try {
     const page = await app.firstWindow()
     await expect(page.locator('.event')).toHaveCount(6)

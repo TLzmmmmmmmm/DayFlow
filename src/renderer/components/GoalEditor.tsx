@@ -1,29 +1,29 @@
-import type { Goal, GoalStep } from '../../shared/types'
-import { progressPercent, setStepDone } from '../../shared/progress'
+import type { Goal } from '../../shared/types'
+import type { Planning } from '../hooks/usePlanning'
 import { GoalItems } from './GoalPanel'
-import { AddTitle, TitleField } from './TitleFields'
+import { AddTitle, TitleField, Completion } from './TitleFields'
 import { useState } from 'react'
 
 type Props = {
   goals: Goal[]
   initialId?: string
-  save: (goal: Goal) => void
+  actions: Planning['goalActions']
 }
 
-export function GoalEditor({ goals, initialId, save }: Props) {
+export function GoalEditor({ goals, initialId, actions }: Props) {
   const [selected, select] = useState(initialId)
   const goal = goals.find(item => item.id === selected)
-  function create(title: string) {
-    const id = crypto.randomUUID()
-    save({ id, title, steps: [], progress: 0 })
-    select(id)
+  async function create(title: string) {
+    const result = await actions.create(title)
+    if (result.ok) select(result.data.id)
+    return result
   }
   return <div className="goal-editor">
     <section className="goal-index">
       <AddTitle label="Add a goal" add={create}/>
       <GoalItems goals={goals} selected={selected} open={select}/>
     </section>
-    {goal ? <GoalDetail key={goal.id} goal={goal} save={save}/> :
+    {goal ? <GoalDetail key={goal.id} goal={goal} actions={actions}/> :
       <div className="goal-empty">
         <span aria-hidden="true">◎</span>
         <h3>{goals.length ? 'Choose a goal' : 'Add your first goal'}</h3>
@@ -32,29 +32,22 @@ export function GoalEditor({ goals, initialId, save }: Props) {
   </div>
 }
 
-function GoalDetail({goal, save}: {goal: Goal, save: (goal: Goal) => void}) {
-  const {steps} = goal
-  const percent = progressPercent(steps)
-  function replace(next: GoalStep[]) {
-    save({...goal, steps: next.map((step, sortOrder) => ({...step, sortOrder}))})
-  }
+function GoalDetail({goal, actions}: {goal: Goal, actions: Props['actions']}) {
+  const {steps, progress:percent, id} = goal
   return <section className="goal-detail panel">
-    <TitleField label="Goal name" title={goal.title} rename={title => save({...goal, title})}/>
+    <TitleField label="Goal name" title={goal.title} rename={title => actions.rename(id,title)}/>
     <div className="progress-summary">
       <span>{steps.filter(step => step.completedAtMs !== null).length} of {steps.length} steps</span>
       <strong>{percent}%</strong>
     </div>
     <progress aria-label="Goal progress" value={percent} max={100}/>
     {steps.map(step => <div className="entry" key={step.id}>
-      <input type="checkbox" aria-label={step.title} checked={step.completedAtMs !== null}
-        onChange={e => replace(setStepDone(steps, step.id, e.target.checked ? Date.now() : null))}/>
+      <Completion name={step.title} done={step.completedAtMs !== null} save={v => actions.check(id,step.id,v)}/>
       <TitleField label="Step name" title={step.title}
-        rename={title => replace(steps.map(item => item.id === step.id ? {...item, title} : item))}/>
+        rename={title => actions.renameStep(id,step.id,title)}/>
       <button className="remove" aria-label="Delete step"
-        onClick={() => replace(steps.filter(item => item.id !== step.id))}>×</button>
+        onClick={() => actions.removeStep(id,step.id)}>×</button>
     </div>)}
-    <AddTitle label="Add step" add={title => replace([...steps, {
-      title, goalId: goal.id, id: crypto.randomUUID(), sortOrder: steps.length, completedAtMs: null
-    }])}/>
+    <AddTitle label="Add step" add={title => actions.addStep(id,title)}/>
   </section>
 }
