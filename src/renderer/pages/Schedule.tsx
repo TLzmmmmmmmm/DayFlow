@@ -2,10 +2,11 @@ import { useState } from 'react'
 import type { DateSelection } from '../components/WeekPicker'
 import { DateHeader } from '../components/DateNavigator'
 import { DayCalendar } from '../components/DayCalendar'
-import type { usePlanning } from '../hooks/usePlanning'
-import { TodoPreview, GoalPreview, ScheduleList } from '../components/ScheduleList'
+import type { Planning } from '../hooks/usePlanning'
+import { TaskList } from '../components/TaskList'
+import { GoalPreview, ScheduleList } from '../components/ScheduleList'
 
-type Props = DateSelection & { planning: ReturnType<typeof usePlanning> }
+type Props = DateSelection & { planning: Planning }
 
 export function Schedule({date, select, planning}: Props) {
   const [zoom, setZoom] = useState(0)
@@ -20,12 +21,15 @@ export function Schedule({date, select, planning}: Props) {
           <button aria-label="Zoom in" disabled={zoom >= 7} onClick={() => setZoom(zoom + 1)}>+</button>
         </div>
       </div>
-      <DayCalendar key={fitVersion} date={date.toISODate()} {...planning} zoom={zoom}/>
+      <DayCalendar key={fitVersion} date={date.toISODate()} {...planning.calendar} zoom={zoom}/>
       <footer><span>Preview · In memory only</span><span>Drag to move · Select to resize</span></footer>
     </section>
     <div className="panels">
-      <TodoPreview/>
-      <ScheduleList {...planning}/>
+      <section className="panel todos">
+        <h3><span>☑</span>To do list</h3>
+        <TaskList key={planning.checklist.date} {...planning.checklist}/>
+      </section>
+      <ScheduleList {...planning.calendar}/>
       <GoalPreview/>
     </div>
   </section>

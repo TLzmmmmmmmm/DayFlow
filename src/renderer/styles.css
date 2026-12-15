@@ -124,9 +124,8 @@ footer { color:var(--muted); font-size:.9rem; border-top:1px solid var(--line); 
 }
 .panel h3 { display:flex; align-items:center; gap:.8rem; font-size:1.25rem; padding-bottom:.6rem; border-bottom:1px solid var(--line) }
 .panel h3 span { font:1.6rem 'Segoe UI Symbol'; color:var(--accent) }
-.todos div, .agenda button { display:flex; align-items:center; gap:.8rem; padding:.55rem .25rem; width:100%; text-align:left }
-.todos div + div, .agenda button + button, .goals div + div { border-top:1px solid #34334c }
-.todos input { appearance:none; width:1.1rem; height:1.1rem; border:1px solid #b8b4df; border-radius:3px }
+.agenda button { display:flex; align-items:center; gap:.8rem; padding:.55rem .25rem; width:100%; text-align:left }
+.agenda button + button, .goals div + div { border-top:1px solid #34334c }
 .agenda button { font-size:.94rem; border-radius:3px; gap:.6rem; padding-block:.48rem }
 .agenda button[aria-pressed=true] { background:#8e62ff2b; color:white }
 .agenda i { background:var(--tone); height:1.12rem; width:.45rem; border-radius:6px; flex:none }

@@ -28,6 +28,6 @@ export function App() {
     </aside>
     {page === 'schedule'
       ? <Schedule date={date} select={select} planning={planning}/>
-      : <Tasks date={date} select={select} openSchedule={() => navigate('schedule')}/>}
+      : <Tasks planning={planning} date={date} select={select} openSchedule={() => navigate('schedule')}/>}
   </main>
 }

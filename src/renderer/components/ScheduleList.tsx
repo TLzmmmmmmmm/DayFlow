@@ -20,15 +20,6 @@ export function ScheduleList({events, selected, setSelected}: Props) {
   </section>
 }
 
-export function TodoPreview() {
-  return <section className="panel todos">
-    <h3><span>☑</span>To do list</h3>
-    {['整理笔记', 'Review resume', '买菜'].map(title =>
-      <div key={title}><input type="checkbox" disabled aria-label={title}/>{title}</div>
-    )}
-  </section>
-}
-
 export function GoalPreview() {
   return <section className="panel goals">
     <h3><span>◎</span>Goal</h3>

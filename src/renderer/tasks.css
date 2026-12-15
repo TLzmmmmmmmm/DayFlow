@@ -31,3 +31,27 @@ nav button { width:100% }
   .day-heading { flex-wrap:wrap }
   .day-heading h3 { font-size:1.3rem }
 }
+
+.entry, .add-title { display:flex; align-items:center; gap:.75rem; padding:.58rem .35rem }
+.entry { border-bottom:1px solid var(--line) }
+.entry[data-target=true] { box-shadow:inset 0 -2px var(--accent); background:#b590ff15 }
+.grip { font-size:1.3em; color:#a6a3c7; cursor:grab; user-select:none }
+.entry input[type=checkbox] { margin:0; width:1.18rem; height:1.18rem; accent-color:#9064ff; cursor:pointer }
+.entry input:checked + .item-title { text-decoration:line-through; color:#a29eba }
+.item-title, .add-title input {
+  min-width:0; flex:1; background:transparent; border:none; padding:.32rem;
+  color:inherit; font:inherit; text-overflow:ellipsis; border-radius:5px;
+}
+.item-title:focus { background:#ffffff0a; outline:1px solid #8873de }
+.remove { color:#a9a6c6; font-size:1.25rem; width:1.6rem }
+.remove:hover { color:#ff9ab0 }
+.add-title { border:1px solid #504176; background:#201b3a; border-radius:10px; margin-top:.8rem }
+.add-title:focus-within { border-color:#ac84ff }
+.add-title input { outline:none }
+.add-title input::placeholder { color:var(--muted) }
+.add-title button { font-size:1.35em; color:#c096ff }
+kbd { border:1px solid #645584; border-radius:5px; padding:0 .45rem; color:#c4bddb; margin-right:.4rem }
+.todos .task-rows { max-height:9.4rem; overflow:auto; scrollbar-width:thin }
+.todos .entry, .todos .add-title { padding:.25rem; gap:.4rem; font-size:.94rem }
+.todos .entry:last-child { border:0 }
+.panel { flex-shrink:0 }
