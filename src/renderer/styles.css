@@ -65,3 +65,51 @@ h2 { font-size:1.4rem; letter-spacing:-.02em }
   main { grid-template-columns:1fr }
   aside { display:none }
 }
+.workspace { display:grid; gap:1.2rem; min-height:0; padding-right:1rem }
+.center { display:grid; grid-template-rows:auto minmax(0,1fr) auto; gap:1.3rem; min-width:0; min-height:0 }
+.toolbar, footer, .zoom, .event { display:flex; align-items:center }
+.toolbar { justify-content:space-between; gap:.5rem; flex-wrap:wrap }
+.zoom { background:#1c1c39; border:1px solid #43416a; border-radius:10px }
+.zoom button { min-width:2rem; padding:0 .65rem; height:2rem }
+.zoom button:nth-child(2) { border-inline:1px solid var(--line); border-radius:0 }
+.zoom button:disabled { opacity:.4 }
+footer { color:var(--muted); font-size:.9rem; border-top:1px solid var(--line); padding-top:1rem; justify-content:space-between }
+.calendar { min-height:0; min-width:0; overflow:hidden }
+.calendar .fc {
+  --fc-border-color: #383850;
+  --fc-today-bg-color: transparent;
+  --fc-now-indicator-color: #ff628c;
+  --fc-event-bg-color: transparent;
+  --fc-event-border-color: transparent;
+  font-size:.94rem;
+}
+.calendar .fc-scrollgrid, .calendar .fc-scrollgrid-section > td { border:0 }
+.calendar .fc-timegrid-slot { height:var(--hour) }
+.calendar .fc-timegrid-slot-label { border:0; color:#c5c5dd; vertical-align:top; padding-right:.75em }
+.calendar .fc-timegrid-slot-label-cushion { padding-top:1px }
+.calendar .fc-timegrid-col-events { margin:0 4px }
+.calendar .fc-scroller { scrollbar-width:thin; scrollbar-color:#393850 transparent }
+.calendar .fc-timegrid-event { margin:3px 2px; background:transparent; border:0; box-shadow:none }
+.calendar .fc-timegrid-event .fc-event-main { height:100% }
+.study { --tone:#b484ff; --fill:#2c2053 }
+.work { --tone:#66bbff; --fill:#132e52 }
+.personal { --tone:#ffbf76; --fill:#432f2b }
+.health { --tone:#ff80c4; --fill:#47223d }
+.project { --tone:#55e5f4; --fill:#07354b }
+.event {
+  height:100%; padding:0 .85rem; gap:.7rem; border-radius:9px;
+  background:linear-gradient(100deg,color-mix(in srgb,var(--tone) 8%,var(--fill)),var(--fill));
+  border:1px solid var(--tone); border-left-width:6px;
+  font-size:1.04rem; container-type:inline-size;
+}
+.event span { color:var(--tone); font:1.4rem 'Segoe UI Symbol' }
+.event strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600 }
+.event time { margin-left:auto; color:#e0daf4; white-space:nowrap; font-size:.88rem }
+@container (width < 300px) { .event time { display:none } }
+@container (width < 180px) { .event span { display:none } }
+@media(max-width:1150px) {
+  .date-header { gap:.3rem }
+  .date-header button:last-child { margin-left:0; padding:0 .5rem }
+  .zoom button { padding:0 .4rem }
+  .center { gap:.85rem }
+}

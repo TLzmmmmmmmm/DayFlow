@@ -1,5 +1,6 @@
+import { Schedule } from './pages/Schedule'
 import { useState } from 'react'
-import { DateHeader, DateNavigator, localToday } from './components/DateNavigator'
+import { DateNavigator, localToday } from './components/DateNavigator'
 
 export function App() {
   const [date, select] = useState(localToday)
@@ -17,9 +18,6 @@ export function App() {
       <DateNavigator date={date} select={select}/>
       <span className="settings"><b>⚙</b> Settings</span>
     </aside>
-    <section className="workspace">
-      <DateHeader date={date} select={select}/>
-      {date.hasSame(localToday(), 'day') && <div className="now"/>}
-    </section>
+    <Schedule date={date} select={select}/>
   </main>
 }
