@@ -10,6 +10,8 @@ import { Events } from '../../src/main/db/event-repository'
 
 import { Goals } from '../../src/main/db/goal-repository'
 
+import { PlanningService } from '../../src/main/services/planning-service'
+
 function run() {
   const path = join(app.getPath('userData'), 'test.sqlite')
   const broken = new Database(path)
@@ -77,6 +79,32 @@ function run() {
   assert.equal(before.progress,75)
   assert.equal(other.progress,0)
   console.log('M3.3 restart 75%, unchanged step order, completion timestamps and empty sibling',before)
+  const service = new PlanningService(db)
+  const another = service.write(({tasks}) => tasks.create({title:'Later',planDate:next.planDate}))
+  const list = () => new Tasks(db).list(next.planDate,'2026-12-17')
+  const original = list()
+  const order = [another.id,next.id]
+  service.write(({events}) => events.update(overnight.id,{startAtMs:midnight}))
+  service.write(({tasks}) => tasks.reorder(next.planDate,order))
+  service.write(({goals}) => goals.removeStep(g.id,steps[0].id))
+  db.exec("CREATE TRIGGER fail_restore BEFORE INSERT ON goal_steps BEGIN SELECT RAISE(ABORT,'restore'); END")
+  assert.throws(() => service.undo())
+  assert.equal(goals.get(g.id).steps.length,3)
+  db.exec('DROP TRIGGER fail_restore')
+  service.undo()
+  assert.deepEqual(goals.get(g.id),before)
+  service.undo()
+  assert.deepEqual(list(),original)
+  service.undo()
+  assert.deepEqual(new Events(db).list(midnight,midnight+1),[overnight])
+  db.exec("CREATE TRIGGER fail_order BEFORE UPDATE ON tasks WHEN NEW.sort_order=1 BEGIN SELECT RAISE(ABORT,'order'); END")
+  assert.throws(() => service.write(({tasks}) => tasks.reorder(next.planDate,order)))
+  assert.deepEqual(list(),original)
+  db.exec('DROP TRIGGER fail_order')
+  service.undo()
+  assert.deepEqual(list(),[next])
+  assert.throws(() => service.undo())
+  console.log('M3.4 partial write rolled back; failed undo retried; exact goal, order and event restored')
   db.close()
 }
 app.whenReady().then(() => { run(); app.exit(0) }).catch(error => { console.error(error); app.exit(1) })
