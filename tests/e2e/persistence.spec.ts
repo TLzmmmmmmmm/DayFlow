@@ -241,3 +241,71 @@ test('goal and step titles refresh on undo, failed rename and rapid toggles', as
     await expect(box).not.toBeChecked()
   } finally { await app.close() }
 })
+
+test('a rapid rename back to the original title survives delayed refresh',async ({},info) => {
+  const app = await launchDayFlow(info.outputPath('rename'))
+  try {
+    const page = await app.firstWindow()
+    const add = page.getByPlaceholder('Add a task…')
+    await add.fill('Initial')
+    await add.press('Enter')
+    const title = page.getByLabel('Task name')
+    await expect(title).toHaveValue('Initial')
+    const result = await title.evaluate(async el => {
+      const field = el as HTMLInputElement
+      const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value')!.set!
+      for (const value of ['Intermediate','Initial']) {
+        field.focus()
+        set.call(field,value)
+        field.dispatchEvent(new Event('input',{bubbles:true}))
+        field.blur()
+      }
+      return window.dayflow['tasks:list']('2020-01-01','2099-01-01')
+    })
+    expect(result.ok && result.data[0].title).toBe('Initial')
+    await expect(title).toHaveValue('Initial')
+    await page.getByRole('button',{name:'Undo',exact:true}).click()
+    await expect(title).toHaveValue('Intermediate')
+  } finally {await app.close()}
+})
+
+test('event CRUD crosses dates without leaking an old row and undo restores its ID', async ({},info) => {
+  const app = await launchDayFlow(info.outputPath('dates'))
+  try {
+    const page = await app.firstWindow()
+    const times = await page.evaluate(async () => {
+      const api = window.dayflow
+      const start = new Date().setHours(10,0,0,0)
+      const moved = new Date(start)
+      moved.setDate(moved.getDate()+1)
+      const created = await api['events:create']({title:'Day one',category:'project',notes:'Keep',startAtMs:start,endAtMs:start+3600000})
+      if (!created.ok) throw Error()
+      const id = created.data.id
+      const updated = await api['events:update'](id,{title:'Day two',startAtMs:+moved,endAtMs:+moved+3600000})
+      if (!updated.ok) throw Error()
+      return {id,start,moved:+moved,notes:updated.data.notes}
+    })
+    expect(times.notes).toBe('Keep')
+    const next = page.getByLabel('Next day')
+    const block = page.locator('.event')
+    const row = page.locator('.agenda [data-id]')
+    await next.click()
+    await expect(block).toHaveAttribute('data-id',times.id)
+    await expect(row).toHaveAttribute('data-start-ms',String(times.moved))
+    await expect(row).toContainText('Day two')
+    const undo = page.getByRole('button',{name:'Undo',exact:true})
+    await undo.click()
+    await expect(row).toHaveCount(0)
+    await page.getByLabel('Previous day').click()
+    await expect(block).toHaveAttribute('data-id',times.id)
+    await expect(row).toHaveAttribute('data-start-ms',String(times.start))
+    await expect(row).toContainText('Day one')
+    expect(await page.evaluate(async id => (await window.dayflow['events:delete'](id)).ok,times.id)).toBe(true)
+    await next.click()
+    await page.getByLabel('Previous day').click()
+    await expect(row).toHaveCount(0)
+    await undo.click()
+    await expect(row).toHaveAttribute('data-id',times.id)
+    await expect(block).toHaveAttribute('data-id',times.id)
+  } finally {await app.close()}
+})

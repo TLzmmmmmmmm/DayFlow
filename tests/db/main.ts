@@ -104,6 +104,13 @@ function run() {
   service.undo()
   assert.deepEqual(list(),[next])
   assert.throws(() => service.undo())
+  const shared = service.write(({goals}) => goals.create('Shared'))
+  const external = openDatabase(path)
+  const saved = new Goals(external).addStep(shared.id,'Keep this')
+  external.close()
+  assert.throws(() => service.undo(), /changed/)
+  assert.deepEqual(goals.get(shared.id),saved)
+  console.log('External child protected during parent creation undo')
   console.log('M3.4 partial write rolled back; failed undo retried; exact goal, order and event restored')
   db.close()
 }

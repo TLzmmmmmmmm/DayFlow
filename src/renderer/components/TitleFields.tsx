@@ -24,19 +24,27 @@ export function AddTitle({label, add}: {label: string, add: (title: string) => P
   </div>
 }
 
-type TitleProps = { label: string, title: string, rename: (title: string) => void }
+type TitleProps = { label: string, title: string, rename: (title: string) => Promise<Result<unknown>> }
 
 export function TitleField({ label, title, rename }: TitleProps) {
   const [draft,setDraft] = useState<string>()
-  return <input className="item-title" aria-label={label} title={title} value={draft ?? title} onChange={e => setDraft(e.currentTarget.value)}
+  const [pending,setPending] = useState<string>()
+  const revision = useRef(0)
+  const submitted = pending ?? title
+  return <input className="item-title" aria-label={label} title={title} value={draft ?? submitted} onChange={e => setDraft(e.currentTarget.value)}
     onBlur={e => {
-      const value = e.currentTarget.value.trim() || title
+      const value = e.currentTarget.value.trim()
       setDraft(undefined)
-      if (value !== title) rename(value)
+      if (!value || value === submitted) return
+      const ticket = ++revision.current
+      setPending(value)
+      void rename(value).finally(() => {
+        if (ticket === revision.current) setPending(undefined)
+      })
     }}
     onKeyDown={e => {
       if (e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229) return
-      if (e.key === 'Escape') e.currentTarget.value = title
+      if (e.key === 'Escape') e.currentTarget.value = submitted
       if (e.key === 'Escape' || e.key === 'Enter') e.currentTarget.blur()
     }}/>
 }

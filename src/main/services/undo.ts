@@ -35,6 +35,10 @@ export class Undo {
       for (const {table,id,before,after} of [...changes].reverse()) {
         if (!isDeepStrictEqual(this.read(table,id),after)) throw new Error('Record changed')
         if (!before) {
+          // A different session may have added steps without modifying the parent row.
+          if (table === 'goals' && this.db.prepare('SELECT 1 FROM goal_steps WHERE goal_id=?').get(id)) {
+            throw new Error('Goal steps changed')
+          }
           this.db.prepare('DELETE FROM '+table+' WHERE id=?').run(id)
         } else {
           // Only column names from SQLite and fixed repository table names enter the SQL.
