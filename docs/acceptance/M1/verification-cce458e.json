@@ -1,0 +1,132 @@
+{
+  "directory": "C:\\Users\\35448\\AppData\\Local\\Temp\\DayFlow-M1-xojor31d",
+  "source": "fresh local git clone --no-hardlinks, detached checkout",
+  "commands": [
+    {
+      "commit": "cce458ec6a18e969a6920e8d5c0f8715ef2a0463",
+      "command": "git rev-parse HEAD",
+      "start": "2026-12-14T19:27:00.114817-08:00",
+      "end": "2026-12-14T19:27:00.182391-08:00",
+      "exitCode": 0,
+      "stdout": "cce458ec6a18e969a6920e8d5c0f8715ef2a0463\n",
+      "stderr": ""
+    },
+    {
+      "commit": "cce458ec6a18e969a6920e8d5c0f8715ef2a0463",
+      "command": "git status --porcelain",
+      "start": "2026-12-14T19:27:00.183063-08:00",
+      "end": "2026-12-14T19:27:00.297544-08:00",
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "commit": "cce458ec6a18e969a6920e8d5c0f8715ef2a0463",
+      "command": "node --version",
+      "start": "2026-12-14T19:27:00.298159-08:00",
+      "end": "2026-12-14T19:27:00.802467-08:00",
+      "exitCode": 0,
+      "stdout": "v26.13.1\r\n",
+      "stderr": ""
+    },
+    {
+      "commit": "cce458ec6a18e969a6920e8d5c0f8715ef2a0463",
+      "command": "npm.cmd --version",
+      "start": "2026-12-14T19:27:00.803281-08:00",
+      "end": "2026-12-14T19:27:01.974542-08:00",
+      "exitCode": 0,
+      "stdout": "11.20.0\n",
+      "stderr": ""
+    },
+    {
+      "commit": "cce458ec6a18e969a6920e8d5c0f8715ef2a0463",
+      "command": "npm.cmd ci",
+      "start": "2026-12-14T19:27:01.975229-08:00",
+      "end": "2026-12-14T19:27:08.952101-08:00",
+      "exitCode": 0,
+      "stdout": "\nadded 454 packages, and audited 455 packages in 6s\n\n89 packages are looking for funding\n  run `npm fund` for details\n\n12 vulnerabilities (11 moderate, 1 high)\n\nTo address issues that do not require attention, run:\n  npm audit fix\n\nTo address all issues (including breaking changes), run:\n  npm audit fix --force\n\nRun `npm audit` for details.\n",
+      "stderr": "npm warn deprecated inflight@1.0.6: This module is not supported, and leaks memory. Do not use it. Check out lru-cache if you want a good and tested way to coalesce async requests by a key value, which is much more comprehensive and powerful.\nnpm warn deprecated rimraf@2.6.3: Rimraf versions prior to v4 are no longer supported\nnpm warn deprecated glob@7.2.3: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me\nnpm warn deprecated boolean@3.2.0: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.\n"
+    },
+    {
+      "commit": "cce458ec6a18e969a6920e8d5c0f8715ef2a0463",
+      "command": "npm.cmd run typecheck",
+      "start": "2026-12-14T19:27:08.952675-08:00",
+      "end": "2026-12-14T19:27:11.920918-08:00",
+      "exitCode": 0,
+      "stdout": "\n> dayflow@0.1.0-alpha.0 typecheck\n> tsc --noEmit\n\n",
+      "stderr": ""
+    },
+    {
+      "commit": "cce458ec6a18e969a6920e8d5c0f8715ef2a0463",
+      "command": "npm.cmd run lint",
+      "start": "2026-12-14T19:27:11.921448-08:00",
+      "end": "2026-12-14T19:27:14.808041-08:00",
+      "exitCode": 0,
+      "stdout": "\n> dayflow@0.1.0-alpha.0 lint\n> eslint .\n\n",
+      "stderr": ""
+    },
+    {
+      "commit": "cce458ec6a18e969a6920e8d5c0f8715ef2a0463",
+      "command": "npm.cmd test",
+      "start": "2026-12-14T19:27:14.808597-08:00",
+      "end": "2026-12-14T19:27:19.535672-08:00",
+      "exitCode": 0,
+      "stdout": "\n> dayflow@0.1.0-alpha.0 test\n> vitest run\n\n\n RUN  v5.1.2 C:/Users/35448/AppData/Local/Temp/DayFlow-M1-xojor31d\n\n\n Test Files  3 passed (3)\n      Tests  7 passed (7)\n   Start at  19:27:17\n   Duration  2.06s (transform 49%, tests 22%, import 22%, worker 7%)\n\n",
+      "stderr": ""
+    },
+    {
+      "commit": "cce458ec6a18e969a6920e8d5c0f8715ef2a0463",
+      "command": "npm.cmd run build",
+      "start": "2026-12-14T19:27:19.536265-08:00",
+      "end": "2026-12-14T19:27:21.878494-08:00",
+      "exitCode": 0,
+      "stdout": "\n> dayflow@0.1.0-alpha.0 build\n> electron-vite build\n\nvite v8.4.2 building ssr environment for production...\ntransforming...\n✓ 4 modules transformed.\nrendering chunks...\nout/main/index.js  3.10 kB\n\n✓ built in 26ms\nvite v8.4.2 building ssr environment for production...\ntransforming...\n✓ 2 modules transformed.\nrendering chunks...\nout/preload/index.js  0.00 kB\n\n✓ built in 11ms\nvite v8.4.2 building client environment for production...\ntransforming...\n✓ 36 modules transformed.\nrendering chunks...\nout/renderer/index.html                     0.57 kB\nout/renderer/assets/index-Dhh239Am.css      9.19 kB\nout/renderer/assets/index-CwLCIaSK.js   1,242.76 kB\n\n✓ built in 101ms\n",
+      "stderr": ""
+    },
+    {
+      "commit": "cce458ec6a18e969a6920e8d5c0f8715ef2a0463",
+      "command": "npm.cmd run test:e2e",
+      "start": "2026-12-14T19:27:21.879009-08:00",
+      "end": "2026-12-14T19:27:50.407484-08:00",
+      "exitCode": 0,
+      "stdout": "\n> dayflow@0.1.0-alpha.0 test:e2e\n> playwright test\n\n\nRunning 10 tests using 1 worker\n\nDownloading Electron binary...\n  ok  1 tests\\e2e\\date.spec.ts:4:1 › calendar and header share the selected local date (13.0s)\n{\n  mainZone: 'America/Los_Angeles',\n  rendererZone: 'America/Los_Angeles'\n}\n{\n  date: '2026-03-08',\n  label: '01:00 – 04:00',\n  actualStart: 1772960400000,\n  actualEnd: 1772967600000,\n  durationMs: 7200000\n}\n  ok  2 tests\\e2e\\date.spec.ts:34:3 › local schedule on DST transition 2026-03-08 (961ms)\n{\n  mainZone: 'America/Los_Angeles',\n  rendererZone: 'America/Los_Angeles'\n}\n{\n  date: '2026-11-01',\n  label: '01:00 – 02:00',\n  actualStart: 1793520000000,\n  actualEnd: 1793527200000,\n  durationMs: 7200000\n}\n  ok  3 tests\\e2e\\date.spec.ts:34:3 › local schedule on DST transition 2026-11-01 (991ms)\n  ok  4 tests\\e2e\\drag-preview.spec.ts:18:3 › drag and resize both ends at 1421 (2.7s)\n  ok  5 tests\\e2e\\drag-preview.spec.ts:18:3 › drag and resize both ends at 1050 (2.6s)\n  ok  6 tests\\e2e\\drag-preview.spec.ts:79:1 › adjacent 09–10 and 10–11, overlapping 09–11 and 10–12 (1.6s)\n  ok  7 tests\\e2e\\drag-preview.spec.ts:109:1 › 23:00 to 01:00 remains one event on both dates (1.0s)\n  ok  8 tests\\e2e\\launch.spec.ts:4:1 › DayFlow opens an isolated local window with no renderer Node access (734ms)\n  ok  9 tests\\e2e\\native-db.spec.ts:7:1 › the Electron SQLite binding persists a value across two launches (964ms)\n  ok 10 tests\\e2e\\timeline.spec.ts:4:1 › fit, zoom and scroll retain six timed events (904ms)\n\n  10 passed (26.4s)\n",
+      "stderr": "(node:36444) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:5508) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n"
+    },
+    {
+      "commit": "cce458ec6a18e969a6920e8d5c0f8715ef2a0463",
+      "command": "npm.cmd audit --omit=dev",
+      "start": "2026-12-14T19:27:50.407993-08:00",
+      "end": "2026-12-14T19:27:51.930040-08:00",
+      "exitCode": 0,
+      "stdout": "found 0 vulnerabilities\n",
+      "stderr": ""
+    },
+    {
+      "commit": "cce458ec6a18e969a6920e8d5c0f8715ef2a0463",
+      "command": "git diff --check",
+      "start": "2026-12-14T19:27:51.930682-08:00",
+      "end": "2026-12-14T19:27:52.045392-08:00",
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "commit": "cce458ec6a18e969a6920e8d5c0f8715ef2a0463",
+      "command": "git diff --check m0-approved HEAD",
+      "start": "2026-12-14T19:27:52.045906-08:00",
+      "end": "2026-12-14T19:27:52.122200-08:00",
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "commit": "cce458ec6a18e969a6920e8d5c0f8715ef2a0463",
+      "command": "git status --porcelain",
+      "start": "2026-12-14T19:27:52.122758-08:00",
+      "end": "2026-12-14T19:27:52.232074-08:00",
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ]
+}

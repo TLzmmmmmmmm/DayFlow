@@ -5,6 +5,7 @@
 | 产品版本 | v0.1.0 MVP（方案 B），当前为 M1 单日排程原型 0.1.0-alpha.0 |
 | 设计基准 | v3 已通过，三张 PNG 均为 1421 × 941 px |
 | 日期 | 2026-12-13 制定，2026-12-14 同步实施计划 |
+| 规格效力 | 本文件为当前唯一有效的产品规格。第 9 节对应实施计划，第 10 节定义验收编号。历史版本仅供追溯。 |
 | 平台 | Windows 11，个人桌面应用 |
 | 优先级 | P0：个人工具，服务于后续学习和求职 |
 | 目标 | 从每周待办快速排出明天的日程，并在执行中灵活调整 |
@@ -392,7 +393,7 @@ dayflow/
 └── .gitignore
 ```
 
-使用 electron-vite 或等价成熟 Electron + React + TypeScript 模板启动；实际文件结构可与模板一致。建议 npm scripts：`dev`、`typecheck`、`lint`、`test`、`build`、`dist:win`。以上为需配置的脚本名，不是已存在命令。better-sqlite3 等 native dependency 必须匹配 Electron ABI；按 electron-builder 所选版本文档配置 rebuild（如 `electron-builder install-app-deps`），尽早在真实 Windows 环境验证安装包。
+现有工程采用 electron-vite、Electron、React 和 TypeScript。可用脚本见 [package.json](package.json)。M0 已在 Windows x64 验证 better-sqlite3 的预编译模块，当前打包配置跳过原生重编译。变更 Electron 或原生模块后需重新验证兼容性。
 
 ## 9. 实施步骤与时间预算
 
