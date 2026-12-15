@@ -1,0 +1,52 @@
+import { randomUUID } from 'node:crypto'
+import type { Task } from '../../shared/types'
+import { taskDraft, dateRange, day, id } from '../../shared/schemas'
+import { Repository } from './rows'
+
+const columns = 'SELECT id,title,plan_date AS planDate,sort_order AS sortOrder,completed FROM tasks'
+type Draft = Pick<Task,'title'|'planDate'>
+function task(row: unknown): Task {
+  if (!row) throw new Error('Missing task')
+  const item = row as Task
+  return {...item,completed:Boolean(item.completed)}
+}
+
+export class Tasks extends Repository {
+  list(start:string,end:string) {
+    dateRange.parse([start,end])
+    return this.db.prepare(columns + ' WHERE plan_date>=? AND plan_date<? ORDER BY plan_date,sort_order,id').all(start,end).map(task)
+  }
+  private get(key:string) {
+    return task(this.db.prepare(columns+' WHERE id=?').get(id.parse(key)))
+  }
+  private position(date:string) {
+    return this.db.prepare('SELECT coalesce(max(sort_order)+1,0) FROM tasks WHERE plan_date=?').pluck().get(date)
+  }
+  create(input:Draft) {
+    const {title,planDate} = taskDraft.parse(input)
+    const key = randomUUID()
+    this.change('tasks',key,'INSERT INTO tasks VALUES (?,?,?,?,0)',key,title,planDate,this.position(planDate))
+    return this.get(key)
+  }
+  update(key:string, patch:Partial<Draft>) {
+    const old = this.get(key)
+    const {title,planDate} = taskDraft.parse({title:old.title,planDate:old.planDate,...patch})
+    const position = old.planDate === planDate ? old.sortOrder : this.position(planDate)
+    this.change('tasks',key,'UPDATE tasks SET title=?,plan_date=?,sort_order=? WHERE id=?',title,planDate,position,key)
+    return this.get(key)
+  }
+  setCompleted(key:string, done:boolean) {
+    if (typeof done !== 'boolean') throw new TypeError()
+    this.change('tasks',key,'UPDATE tasks SET completed=? WHERE id=?',Number(done),id.parse(key))
+    return this.get(key)
+  }
+  delete(key:string) {
+    this.change('tasks',key,'DELETE FROM tasks WHERE id=?',id.parse(key))
+  }
+  reorder(date:string, keys:string[]) {
+    const current = this.db.prepare('SELECT id FROM tasks WHERE plan_date=?').pluck().all(day.parse(date))
+    const requested = new Set(keys)
+    if (keys.length !== current.length || !current.every(k => requested.has(k as string))) throw new Error('Invalid order')
+    keys.forEach((key,i) => this.change('tasks',key,'UPDATE tasks SET sort_order=? WHERE id=?',i,key))
+  }
+}

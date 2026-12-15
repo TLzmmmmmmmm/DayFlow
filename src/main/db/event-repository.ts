@@ -1,0 +1,38 @@
+import { randomUUID } from 'node:crypto'
+import type { ScheduleEvent } from '../../shared/schedule'
+import { eventDraft, eventRange, id } from '../../shared/schemas'
+import { Repository } from './rows'
+
+const columns = `SELECT id,title,category,notes,start_at_ms AS startAtMs,end_at_ms AS endAtMs,
+  created_at_ms AS createdAtMs,updated_at_ms AS updatedAtMs FROM events`
+type Draft = Omit<ScheduleEvent,'id'|'createdAtMs'|'updatedAtMs'>
+
+export class Events extends Repository {
+  list(start:number,end:number) {
+    eventRange.parse([start,end])
+    return this.db.prepare(columns+' WHERE start_at_ms<? AND end_at_ms>? ORDER BY start_at_ms,id').all(end,start) as ScheduleEvent[]
+  }
+  private get(key:string) {
+    const row = this.db.prepare(columns+' WHERE id=?').get(id.parse(key))
+    if (!row) throw new Error('Missing event')
+    return row as ScheduleEvent
+  }
+  create(input:Draft) {
+    const e = eventDraft.parse(input)
+    const key = randomUUID()
+    const now = Date.now()
+    this.change('events',key,'INSERT INTO events VALUES (?,?,?,?,?,?,?,?)',
+      key,e.title,e.startAtMs,e.endAtMs,e.category,e.notes,now,now)
+    return this.get(key)
+  }
+  update(key:string,patch:Partial<Draft>) {
+    const {title,startAtMs,endAtMs,category,notes} = this.get(key)
+    const e = eventDraft.parse({title,startAtMs,endAtMs,category,notes,...patch})
+    this.change('events',key,`UPDATE events SET title=?,start_at_ms=?,end_at_ms=?,category=?,notes=?,updated_at_ms=? WHERE id=?`,
+      e.title,e.startAtMs,e.endAtMs,e.category,e.notes,Date.now(),key)
+    return this.get(key)
+  }
+  delete(key:string) {
+    this.change('events',key,'DELETE FROM events WHERE id=?',id.parse(key))
+  }
+}
