@@ -1,0 +1,25 @@
+import { test, expect } from '@playwright/test'
+import { launchDayFlow } from './window'
+
+test('calendar and header share the selected local date', async ({}, info) => {
+  const app = await launchDayFlow(info.outputPath('profile'))
+  try {
+    const page = await app.firstWindow()
+    const heading = page.locator('h2')
+    const selected = page.locator('.month [aria-pressed=true]')
+    const today = await heading.innerText()
+    await expect(page.locator('.now')).toHaveCount(1)
+    await page.getByLabel('Next day').click()
+    await expect(page.locator('.now')).toHaveCount(0)
+    await expect(heading).not.toHaveText(today)
+    await page.locator('.month button[data-date]').last().click()
+    await page.getByLabel('Next day').click()
+    await expect(selected).toHaveText('1')
+    await expect(heading).toContainText(' 1,')
+    await page.getByLabel('Previous day').click()
+    await expect(selected).toHaveText(/^(28|29|30|31)$/)
+    await page.getByText('Today', {exact:true}).click()
+    await expect(heading).toHaveText(today)
+    await expect(page.locator('.now')).toHaveCount(1)
+  } finally { await app.close() }
+})

@@ -6,8 +6,8 @@ import { openDatabase } from './db/connection'
 function createWindow(): BrowserWindow {
   const win = new BrowserWindow({
     title: 'DayFlow',
-    width: 840,
-    height: 540,
+    width: 1421,
+    height: 941,
     minWidth: 480,
     minHeight: 360,
     autoHideMenuBar: true,

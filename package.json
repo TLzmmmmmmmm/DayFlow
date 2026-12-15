@@ -23,6 +23,7 @@
   },
   "dependencies": {
     "better-sqlite3": "13.2.0",
+    "luxon": "3.7.2",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
@@ -30,6 +31,7 @@
     "@eslint/js": "10.0.1",
     "@playwright/test": "1.66.0",
     "@types/better-sqlite3": "9.6.0",
+    "@types/luxon": "3.7.6",
     "@types/node": "26.6.12",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
