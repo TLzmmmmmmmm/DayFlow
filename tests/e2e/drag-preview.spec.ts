@@ -99,6 +99,10 @@ test('adjacent 09–10 and 10–11, overlapping 09–11 and 10–12', async ({},
     await expect(study.locator('time')).toHaveText('09:00 – 10:00')
     const first = (await study.boundingBox())!
     expect(first.y + first.height).toBeLessThan((await code.boundingBox())!.y)
+    await study.click()
+    await drag(page, start, .75)
+    await expect(study.locator('time')).toHaveText('09:45 – 10:00')
+    await expect.poll(async () => (await study.boundingBox())!.width).toBeCloseTo(first.width,0)
   } finally { await app.close() }
 })
 

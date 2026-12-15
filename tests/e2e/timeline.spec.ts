@@ -15,6 +15,8 @@ test('fit, zoom and scroll retain six timed events', async ({}, info) => {
     const fit = await height()
     const scroll = page.locator('.fc-scroller:has(.fc-timegrid-slots)').last()
     await expect.poll(() => scroll.evaluate(el => el.scrollTop)).toBeCloseTo(28 * fit, -1)
+    const seven = page.getByText('07:00', { exact: true })
+    await expect(seven).toBeInViewport({ratio: 0.98})
     expect(await scroll.evaluate(el => el.scrollHeight - el.clientHeight - el.scrollTop)).toBeLessThan(22)
     await page.getByLabel('Zoom in').click()
     await expect.poll(height).toBeGreaterThan(fit)

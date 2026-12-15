@@ -40,7 +40,19 @@ for (const date of ['2026-03-08','2026-11-01']) {
       await expect(page.locator('.month [aria-pressed=true]')).toHaveAttribute('data-date', date)
       await expect(page.locator('.event')).toHaveCount(6)
       await expect(page.locator('.agenda [data-id=ml] time')).toHaveText('09:00 – 11:00')
-      await expect(page.locator('.event[data-id=ml] time')).toHaveText('09:00 – 11:00')
+      const block = page.locator('.event[data-id=ml]')
+      await expect(block.locator('time')).toHaveText('09:00 – 11:00')
+      await page.locator('.fc-scroller:has(.fc-timegrid-slots)').last().evaluate(el => el.scrollTop = 0)
+      const slots = page.locator('.fc-timegrid-slot-lane')
+      const distance = (await slots.nth(36).boundingBox())!.y - (await slots.nth(4).boundingBox())!.y
+      const box = (await block.boundingBox())!
+      await page.mouse.move(box.x + 30, box.y + 12)
+      await page.mouse.down()
+      await page.mouse.move(box.x + 30, box.y + 12 - distance, { steps: 22 })
+      await page.mouse.up()
+      const start = new Date(date + 'T01:00:00')
+      const end = new Date(start.getTime() + 7200000).toTimeString().slice(0, 5)
+      await expect(page.locator('.agenda [data-id=ml] time')).toHaveText('01:00 – ' + end)
     } finally { await app.close() }
   })
 }

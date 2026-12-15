@@ -164,9 +164,16 @@ footer { color:var(--muted); font-size:.9rem; border-top:1px solid var(--line); 
 .calendar .fc .fc-timegrid-slot:empty::before { content:none }
 .calendar .fc .fc-timegrid-slot { height:calc(var(--hour) / 4); line-height:0 }
 .calendar .fc .fc-timegrid-slot-label { vertical-align:top }
-.calendar .fc .fc-timegrid-slot-label-cushion { position:relative; line-height:1; top:-.45em; z-index:1 }
+.calendar .fc .fc-timegrid-slot-label-cushion { position:relative; line-height:1; top:1px; z-index:1 }
 .calendar .fc .fc-timegrid-slot-label-minor { font-size:0 }
 .calendar .fc .fc-timegrid-slot-minor { border-top:0 }
 .calendar .fc .fc-timegrid-slot-label { overflow:visible }
 
 .calendar .fc .fc-timegrid-slots tr:first-child .fc-timegrid-slot-label-cushion { top:0 }
+
+/* Keep short items in their actual slot. A minimum collision height splits adjacent events. */
+.calendar .fc-timegrid-event.fc-timegrid-event-short { margin-block:1px }
+.calendar .fc-timegrid-event-short .event { font-size:11px; line-height:1; border-block:0; border-radius:3px }
+.calendar .fc-timegrid-event-short .event span, .calendar .fc-timegrid-event-short .event time { display:none }
+.calendar .fc .fc-timegrid-event-short.chosen .fc-event-resizer-start { left:65% }
+.calendar .fc .fc-timegrid-event-short.chosen .fc-event-resizer-end { left:85% }
