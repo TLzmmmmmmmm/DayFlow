@@ -2,7 +2,7 @@
 
 | 项目 | 说明 |
 |---|---|
-| 产品版本 | v0.1.0 MVP（方案 B），当前为 M2 周计划与目标内存原型 0.1.0-alpha.0 |
+| 产品版本 | v0.1.0 MVP（方案 B），正式版 M2，开发分支 M3 持久化测试版 0.1.0-alpha.0 |
 | 设计基准 | v3 已通过，三张 PNG 均为 1421 × 941 px |
 | 日期 | 2026-12-13 制定，2026-12-14 同步实施计划 |
 | 规格效力 | 本文件为当前唯一有效的产品规格。第 9 节对应实施计划，第 10 节定义验收编号。历史版本仅供追溯。 |
@@ -28,7 +28,7 @@
 | M2 Manual Acceptance | PASSED |
 | M2 Author Approval | APPROVED |
 | M2 Learning | DEFERRED BY PROJECT OWNER |
-| M3 | AUTHORIZED · M3.1–M3.5 |
+| M3 | M3.1–M3.5 已实现，标准 Electron 回归通过，独立打包 EXE 启动受阻。[验收记录](docs/acceptance/M3.md) · 待独立审查、人工验收和作者批准 |
 
 ## 1. 背景与目标
 

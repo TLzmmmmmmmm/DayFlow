@@ -1,0 +1,44 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DayFlow M3 · Manual Acceptance Checklist</title>
+<style>
+*{box-sizing:border-box}body{max-width:960px;margin:auto;padding:24px;background:#10111b;color:#edeffb;font:15px/1.65 'Segoe UI','Microsoft YaHei',sans-serif}h1,h2,p{margin:8px 0}h1{font-size:28px}h2{margin-top:32px;font-size:20px}small,b{color:#bbaaff}small{letter-spacing:2px}article,header{background:#191b2c;border:1px solid #34364b;border-radius:12px;padding:18px;margin:12px 0;break-inside:avoid}
+header{position:sticky;top:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;z-index:2}strong{margin-right:auto}button,textarea,select{font:inherit;color:inherit;border-radius:7px;background:#24283d;border:1px solid #515776;padding:4px 10px}button,select{cursor:pointer}button{margin:3px}button:hover{background:#464771}textarea{width:100%;margin-top:8px;resize:vertical}select{float:right}article[data-r=Pass]{border-left:5px solid #44d6ab}article[data-r=Fail]{border-left:5px solid #ff887e}em{font-style:normal;color:#83d8c7}code{word-break:break-all}#msg{font-size:13px;color:#e6c179}
+@media print{header{position:static}body,article,header,textarea,select,button{background:white;color:black}small,b,em{color:#333}header button{display:none}}
+</style>
+<small>DAYFLOW　/　WINDOWS x64　/　becbe7d</small>
+<h1>M3 人工验收清单</h1>
+<p>桌面 <b>DayFlow M3 Preview</b> 使用独立持久化数据库。仅输入测试内容，数据会保留在本地，SQLite 未加密。Windows 搜索 DayFlow 仍为已批准的 M2。</p>
+<p>按顺序执行。A01–A11 使用主预览，A12–A14 使用本清单所在文件夹中的 <b>Event Practice.lnk</b>，两个目录互不写入。点击下方样例可逐个复制。请记录测试日期、实际结果与异常截图。每项全部符合预期选 Pass，任一偏差选 Fail，未测或受阻保留未测。清单在当前浏览器本地保存，建议导出，不会自动批准 M3。</p>
+<header><strong id="score"></strong><span id="msg" role="status"></span><button id="download">导出记录 .txt</button><button onclick="print()">打印 / PDF</button></header>
+<main></main>
+<p>对照规格 6.1–6.3 和计划 M3.1–M3.5。正式事件创建、编辑器及 Delete 快捷键属于 M4。无需手动破坏数据库、修改权限或关闭安全策略。迁移失败、事务回滚、撤销重试、IPC 参数、DST 和旧响应由自动化覆盖。练习目录只预置一次，不会自动重置。</p>
+<script>
+const tests=[["首次启动","A01 · 目录隔离","双击桌面 DayFlow M3 Preview。确认 Schedule 页脚显示 Local SQLite。点击 Tasks、Goals，检查初始内容。","新配置没有六个旧示例或正式库、M2 Preview 数据。若你已在本目录录过内容，应恢复你自己的数据。"],["首次启动","A02 · 日期与中文输入","Tasks → Week plan 选本周日，切至下周一，用真实中文输入法键入「整理笔记」。选词后再按 Enter 确认。继续新增 Reading。点 Open schedule。","选词不产生记录，确认后只有一条。两页同日显示两条无时间待办，小月历日期一致。",["Reading"]],["待办与同步","A03 · 连续操作","保持该周一，在右栏逐个新增下列六项，连续 Enter，勾选最后一条并改名为 Read 2。缩小到约 1050 × 760，滚动到底部。","共八条，末项已勾且标题正确。快速输入无重复、无遗漏，末项可见。",["Writing","Gym","复习","Walk","买菜","Read 1","Read 2"]],["待办与同步","A04 · 双向排序","从右栏将最后一行用手柄上移一位，再把上方一行下移一位。切换 Tasks 对照，记下顺序和已勾条目。","上下排序提示与插入位置一致，两处 ID 对应的内容、顺序、状态一致。"],["待办与同步","A05 · 跨页撤销","在 Tasks 删除已勾的 Read 2，切至 Schedule，单击 Undo。再按一次 Ctrl+Z，确保光标未在文本框内。","首次恢复原位置、原名称和已勾状态。第二次只撤回上一笔排序。"],["待办与同步","A06 · 名称与焦点","将 Reading 改为 Draft 并按 Enter，再迅速改回 Reading。点 Undo。编辑另一个标题时按 Ctrl+Z，再按 Esc。","撤销后标题为 Draft。输入框内 Ctrl+Z 只作用于文本，Esc 放弃当前编辑，已提交内容不发生额外撤销。"],["待办与同步","A07 · 快速切日","在周二添加 Tuesday only，连续多次在周一和周二间切换，最后停在周一，点 Open schedule。","两页只显示最后选中的日期，周一八条无 Tuesday only，周二只有一条。",["Tuesday only"]],["目标与步骤","A08 · 完成与撤销","Tasks → Goals 创建 Release，加入四个步骤，完成前三个。去 Schedule 查看进度，点击目标返回。删除已完成的第二步，跨页 Undo。","空目标 0%，四步依次为 25%、50%、75%。删除后为 67%，撤销恢复原位置和勾选状态，进度回到 75%。",["Release","设计","实现","验证","发布"]],["目标与步骤","A09 · 输入同步","将目标改为 Release v2，步骤「实现」改为「开发」，依次点 Undo 两次。连续快速勾选与取消最后一步，最后保持未完成。","每次撤销后对应输入框显示真实旧值，最终目标 Release、步骤实现、两处进度 75%。",["Release v2","开发"]],["重启与恢复","A10 · 跨进程持久化","记录刚才的周一日期、待办顺序和勾选状态。关闭整个 Preview 后重新双击图标，手动回到相同周一。查看 Goals 和右栏。","八条待办、顺序和勾选、周二隔离、目标标题、四个步骤及 75% 进度均恢复。无需记住上次打开的页面。"],["重启与恢复","A11 · 会话边界","重启后尚未修改任何数据时点击 Undo。随后添加一条临时待办，点 Undo。","之前会话的历史不可用，旧内容保持。新建项可在当前会话撤回。",["Temporary"]],["事件练习 · 请换用独立练习入口","A12 · 事件与日期","关闭主 Preview，打开本清单旁的 Event Practice.lnk。在小月历选 2026-12-15，查看 Focus 和 Overnight，切至 12 月 16 日再返回。","仅练习目录有预置事件。跨午夜事件在两天均可见，不重复。12 月 15 日有 Focus 09:00–11:00。"],["事件练习 · 请换用独立练习入口","A13 · 事件持久化","将 Focus 拖动到 14:00，选中事件从底部缩短到 15:30。去 Tasks，再返回 Schedule。关闭练习窗口，重新打开 Event Practice.lnk，回到 12 月 15 日。","两处时间均为 14:00–15:30。跨页和重启后均保留，Overnight 不变。"],["事件练习 · 请换用独立练习入口","A14 · 同名隔离与单次撤销","在练习配置创建同名待办 Focus，勾选。将同名事件从 14:00 拖到 16:00。去 Tasks 点击 Undo，再回 Schedule。","一次撤销恢复 14:00–15:30，待办保持勾选。主 Preview 中不应出现练习日程。",["Focus"]]],key='dayflow-m3-becbe7d',main=document.querySelector('main'),msg=document.querySelector('#msg')
+let data=[]
+try{data=JSON.parse(localStorage.getItem(key)||'[]')}catch{}
+function update(){
+ const cards=[...document.querySelectorAll('article')]
+ data=cards.map(c=>[c.dataset.r=c.querySelector('select').value,c.querySelector('textarea').value])
+ const count=r=>data.filter(row=>row[0]===r).length
+ document.querySelector('#score').textContent='共 '+data.length+' 项　Pass '+count('Pass')+'　Fail '+count('Fail')+'　未测 '+count('未测')
+ try{localStorage.setItem(key,JSON.stringify(data))}catch{msg.textContent='浏览器无法保存，请导出'}
+}
+tests.forEach(([group,name,steps,result,samples=[]],i)=>{
+ if(tests[i-1]?.[0]!==group){const h=document.createElement('h2');h.textContent=group;main.append(h)}
+ const card=document.createElement('article')
+ card.innerHTML='<select aria-label="判定 '+(i+1)+'"><option>未测</option><option>Pass</option><option>Fail</option></select><b>'+(i+1)+'　'+name+'</b><p>'+steps+'</p><div></div><p><em>预期　</em>'+result+'</p><textarea rows="1" aria-label="备注 '+(i+1)+'" placeholder="实际结果 / 问题 / 截图名"></textarea>'
+ for(const sample of samples){
+  const btn=document.createElement('button');btn.textContent=sample
+  btn.onclick=async()=>{try{await navigator.clipboard.writeText(sample);msg.textContent='已复制 '+sample}catch{prompt('请按 Ctrl+C 复制',sample)}}
+  card.querySelector('div').append(btn)
+ }
+ card.querySelector('select').value=data[i]?.[0]||'未测'
+ card.querySelector('textarea').value=data[i]?.[1]||''
+ main.append(card)
+})
+main.oninput=update;main.onchange=update;update()
+document.querySelector('#download').onclick=()=>{
+ const lines=['DayFlow M3 · becbe7de16f3b65c88f6daa1d319d35097398a9f',new Date().toLocaleString(),document.querySelector('#score').textContent]
+ tests.forEach(([g,n,s,r],i)=>lines.push('',(i+1)+' '+g+' / '+n+'  '+data[i][0],s,'预期　'+r,'记录　'+data[i][1]))
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/plain;charset=utf-8'}));a.download='DayFlow-M3-becbe7d.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+}
+</script></html>

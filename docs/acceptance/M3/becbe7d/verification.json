@@ -1,0 +1,262 @@
+{
+  "directory": "C:\\Users\\35448\\AppData\\Local\\Temp\\DayFlow-M3-becbe7d-5fvu4c1m",
+  "source": "fresh clone no hardlinks, detached HEAD",
+  "commands": [
+    {
+      "commit": "becbe7de16f3b65c88f6daa1d319d35097398a9f",
+      "command": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "packaged": false,
+      "start": "2026-12-15T09:14:55.168237-08:00",
+      "end": "2026-12-15T09:14:55.233496-08:00",
+      "exitCode": 0,
+      "stdout": "becbe7de16f3b65c88f6daa1d319d35097398a9f\n",
+      "stderr": ""
+    },
+    {
+      "commit": "becbe7de16f3b65c88f6daa1d319d35097398a9f",
+      "command": [
+        "git",
+        "status",
+        "--porcelain"
+      ],
+      "packaged": false,
+      "start": "2026-12-15T09:14:55.234495-08:00",
+      "end": "2026-12-15T09:14:55.322628-08:00",
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "commit": "becbe7de16f3b65c88f6daa1d319d35097398a9f",
+      "command": [
+        "node",
+        "--version"
+      ],
+      "packaged": false,
+      "start": "2026-12-15T09:14:55.323511-08:00",
+      "end": "2026-12-15T09:14:55.835194-08:00",
+      "exitCode": 0,
+      "stdout": "v26.13.1\r\n",
+      "stderr": ""
+    },
+    {
+      "commit": "becbe7de16f3b65c88f6daa1d319d35097398a9f",
+      "command": [
+        "npm.cmd",
+        "--version"
+      ],
+      "packaged": false,
+      "start": "2026-12-15T09:14:55.835864-08:00",
+      "end": "2026-12-15T09:14:57.081763-08:00",
+      "exitCode": 0,
+      "stdout": "11.20.0\n",
+      "stderr": ""
+    },
+    {
+      "commit": "becbe7de16f3b65c88f6daa1d319d35097398a9f",
+      "command": [
+        "npm.cmd",
+        "ci"
+      ],
+      "packaged": false,
+      "start": "2026-12-15T09:14:57.082788-08:00",
+      "end": "2026-12-15T09:15:04.661886-08:00",
+      "exitCode": 0,
+      "stdout": "\nadded 455 packages, and audited 456 packages in 6s\n\n90 packages are looking for funding\n  run `npm fund` for details\n\n12 vulnerabilities (11 moderate, 1 high)\n\nTo address issues that do not require attention, run:\n  npm audit fix\n\nTo address all issues (including breaking changes), run:\n  npm audit fix --force\n\nRun `npm audit` for details.\n",
+      "stderr": "npm warn deprecated inflight@1.0.6: This module is not supported, and leaks memory. Do not use it. Check out lru-cache if you want a good and tested way to coalesce async requests by a key value, which is much more comprehensive and powerful.\nnpm warn deprecated rimraf@2.6.3: Rimraf versions prior to v4 are no longer supported\nnpm warn deprecated glob@7.2.3: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me\nnpm warn deprecated boolean@3.2.0: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.\n"
+    },
+    {
+      "commit": "becbe7de16f3b65c88f6daa1d319d35097398a9f",
+      "command": [
+        "npm.cmd",
+        "run",
+        "typecheck"
+      ],
+      "packaged": false,
+      "start": "2026-12-15T09:15:04.662728-08:00",
+      "end": "2026-12-15T09:15:08.433106-08:00",
+      "exitCode": 0,
+      "stdout": "\n> dayflow@0.1.0-alpha.0 typecheck\n> tsc --noEmit\n\n",
+      "stderr": ""
+    },
+    {
+      "commit": "becbe7de16f3b65c88f6daa1d319d35097398a9f",
+      "command": [
+        "npm.cmd",
+        "run",
+        "lint"
+      ],
+      "packaged": false,
+      "start": "2026-12-15T09:15:08.433967-08:00",
+      "end": "2026-12-15T09:15:11.777662-08:00",
+      "exitCode": 0,
+      "stdout": "\n> dayflow@0.1.0-alpha.0 lint\n> eslint .\n\n",
+      "stderr": ""
+    },
+    {
+      "commit": "becbe7de16f3b65c88f6daa1d319d35097398a9f",
+      "command": [
+        "npm.cmd",
+        "test"
+      ],
+      "packaged": false,
+      "start": "2026-12-15T09:15:11.778613-08:00",
+      "end": "2026-12-15T09:15:18.095055-08:00",
+      "exitCode": 0,
+      "stdout": "\n> dayflow@0.1.0-alpha.0 test\n> vitest run\n\n\n RUN  v5.1.2 C:/Users/35448/AppData/Local/Temp/DayFlow-M3-becbe7d-5fvu4c1m\n\n\n Test Files  6 passed (6)\n      Tests  16 passed (16)\n   Start at  09:15:14\n   Duration  3.58s (transform 52%, import 23%, tests 18%, worker 7%)\n\n",
+      "stderr": ""
+    },
+    {
+      "commit": "becbe7de16f3b65c88f6daa1d319d35097398a9f",
+      "command": [
+        "npm.cmd",
+        "run",
+        "build"
+      ],
+      "packaged": false,
+      "start": "2026-12-15T09:15:18.095902-08:00",
+      "end": "2026-12-15T09:15:20.557323-08:00",
+      "exitCode": 0,
+      "stdout": "\n> dayflow@0.1.0-alpha.0 build\n> electron-vite build\n\nvite v8.4.2 building ssr environment for production...\ntransforming...\n✓ 14 modules transformed.\nrendering chunks...\nout/main/index.js  18.06 kB\n\n✓ built in 40ms\nvite v8.4.2 building ssr environment for production...\ntransforming...\n✓ 2 modules transformed.\nrendering chunks...\nout/preload/index.js  0.59 kB\n\n✓ built in 12ms\nvite v8.4.2 building client environment for production...\ntransforming...\n✓ 43 modules transformed.\nrendering chunks...\nout/renderer/index.html                     0.57 kB\nout/renderer/assets/index-DPXOXi2J.css     14.01 kB\nout/renderer/assets/index-BVsoR4OC.js   1,258.80 kB\n\n✓ built in 117ms\n",
+      "stderr": ""
+    },
+    {
+      "commit": "becbe7de16f3b65c88f6daa1d319d35097398a9f",
+      "command": [
+        "npm.cmd",
+        "run",
+        "test:e2e"
+      ],
+      "packaged": false,
+      "start": "2026-12-15T09:15:20.558330-08:00",
+      "end": "2026-12-15T09:16:11.128886-08:00",
+      "exitCode": 0,
+      "stdout": "\n> dayflow@0.1.0-alpha.0 test:e2e\n> playwright test\n\nDownloading Electron binary...\n\nRunning 25 tests using 1 worker\n\n  ok  1 tests\\e2e\\date.spec.ts:4:1 › calendar and header share the selected local date (10.7s)\n{\n  mainZone: 'America/Los_Angeles',\n  rendererZone: 'America/Los_Angeles'\n}\n{\n  date: '2026-03-08',\n  label: '01:00 – 04:00',\n  actualStart: 1772960400000,\n  actualEnd: 1772967600000,\n  durationMs: 7200000\n}\n  ok  2 tests\\e2e\\date.spec.ts:34:3 › local schedule on DST transition 2026-03-08 (1.1s)\n{\n  mainZone: 'America/Los_Angeles',\n  rendererZone: 'America/Los_Angeles'\n}\n{\n  date: '2026-11-01',\n  label: '01:00 – 02:00',\n  actualStart: 1793520000000,\n  actualEnd: 1793527200000,\n  durationMs: 7200000\n}\n  ok  3 tests\\e2e\\date.spec.ts:34:3 › local schedule on DST transition 2026-11-01 (1.1s)\n  ok  4 tests\\e2e\\drag-preview.spec.ts:6:3 › drag and resize both ends at 1421 (3.0s)\n  ok  5 tests\\e2e\\drag-preview.spec.ts:6:3 › drag and resize both ends at 1050 (2.7s)\n  ok  6 tests\\e2e\\drag-preview.spec.ts:67:1 › adjacent 09–10 and 10–11, overlapping 09–11 and 10–12 (1.7s)\n  ok  7 tests\\e2e\\drag-preview.spec.ts:97:1 › 23:00 to 01:00 remains one event on both dates (1.1s)\n  ok  8 tests\\e2e\\goals.spec.ts:4:1 › equal goal steps stay synchronized and independent of ordinary tasks (2.3s)\n  ok  9 tests\\e2e\\launch.spec.ts:4:1 › DayFlow opens an isolated local window with no renderer Node access (768ms)\n  ok 10 tests\\e2e\\native-db.spec.ts:7:1 › the Electron SQLite binding persists a value across two launches (1.0s)\n  ok 11 tests\\e2e\\page-state.spec.ts:5:1 › M1-R01: edits survive Schedule unmount and return via Tasks (1.3s)\n  ok 12 tests\\e2e\\page-state.spec.ts:34:1 › Sunday to next Monday shares one date with calendar and Schedule (998ms)\n  ok 13 tests\\e2e\\persistence.spec.ts:6:1 › fresh profile is empty and exposes only validated planning operations (531ms)\nbefore process exit [{\"ok\":true,\"data\":[{\"id\":\"69698580-ecc9-4da2-8f73-1f56d071ebb6\",\"title\":\"Review\",\"planDate\":\"2026-12-15\",\"sortOrder\":0,\"completed\":false}]},{\"ok\":true,\"data\":[{\"id\":\"1af2761a-d5d7-4879-90f9-90a771ff2fba\",\"title\":\"Night\",\"category\":\"study\",\"notes\":\"overnight\",\"startAtMs\":1797404400000,\"endAtMs\":1797411600000,\"createdAtMs\":1797354954577,\"updatedAtMs\":1797354954577}]},{\"ok\":true,\"data\":[{\"id\":\"047b0509-9662-4395-9e9f-684e861f1818\",\"title\":\"Release\",\"steps\":[{\"id\":\"f354e0e6-0aa0-4f94-a27f-8a6561f62163\",\"title\":\"A\",\"goalId\":\"047b0509-9662-4395-9e9f-684e861f1818\",\"sortOrder\":0,\"completedAtMs\":1797354954580},{\"id\":\"5cac9473-ab45-4092-88bd-4019b0ff0683\",\"title\":\"B\",\"goalId\":\"047b0509-9662-4395-9e9f-684e861f1818\",\"sortOrder\":1,\"completedAtMs\":1797354954581},{\"id\":\"fbffe8be-408d-4218-8841-7a52241c0bbe\",\"title\":\"C\",\"goalId\":\"047b0509-9662-4395-9e9f-684e861f1818\",\"sortOrder\":2,\"completedAtMs\":1797354954581},{\"id\":\"50a8f89f-387d-41ce-a077-d785a9da44f2\",\"title\":\"D\",\"goalId\":\"047b0509-9662-4395-9e9f-684e861f1818\",\"sortOrder\":3,\"completedAtMs\":null}],\"progress\":75}]}]\nafter process restart [{\"ok\":true,\"data\":[{\"id\":\"69698580-ecc9-4da2-8f73-1f56d071ebb6\",\"title\":\"Review\",\"planDate\":\"2026-12-15\",\"sortOrder\":0,\"completed\":false}]},{\"ok\":true,\"data\":[{\"id\":\"1af2761a-d5d7-4879-90f9-90a771ff2fba\",\"title\":\"Night\",\"category\":\"study\",\"notes\":\"overnight\",\"startAtMs\":1797404400000,\"endAtMs\":1797411600000,\"createdAtMs\":1797354954577,\"updatedAtMs\":1797354954577}]},{\"ok\":true,\"data\":[{\"id\":\"047b0509-9662-4395-9e9f-684e861f1818\",\"title\":\"Release\",\"steps\":[{\"id\":\"f354e0e6-0aa0-4f94-a27f-8a6561f62163\",\"title\":\"A\",\"goalId\":\"047b0509-9662-4395-9e9f-684e861f1818\",\"sortOrder\":0,\"completedAtMs\":1797354954580},{\"id\":\"5cac9473-ab45-4092-88bd-4019b0ff0683\",\"title\":\"B\",\"goalId\":\"047b0509-9662-4395-9e9f-684e861f1818\",\"sortOrder\":1,\"completedAtMs\":1797354954581},{\"id\":\"fbffe8be-408d-4218-8841-7a52241c0bbe\",\"title\":\"C\",\"goalId\":\"047b0509-9662-4395-9e9f-684e861f1818\",\"sortOrder\":2,\"completedAtMs\":1797354954581},{\"id\":\"50a8f89f-387d-41ce-a077-d785a9da44f2\",\"title\":\"D\",\"goalId\":\"047b0509-9662-4395-9e9f-684e861f1818\",\"sortOrder\":3,\"completedAtMs\":null}],\"progress\":75}]}]\n  ok 14 tests\\e2e\\persistence.spec.ts:37:1 › committed tasks, overnight event, steps and progress survive a full process restart (1.4s)\nrejected rename rolled back; failed undo retried; original ID, order and completion restored a1407d90-9d82-486f-8a6b-01e011020162\n  ok 15 tests\\e2e\\persistence.spec.ts:89:1 › UI write failure and failed undo preserve state, retry restores identity across pages (1.3s)\n  ok 16 tests\\e2e\\persistence.spec.ts:137:1 › rapid edits preserve independent fields and never mix selected dates (822ms)\nfailed drag and step writes rolled back; one undo per successful drag\n  ok 17 tests\\e2e\\persistence.spec.ts:164:1 › failed event drag and step completion roll back both views and do not replace undo (1.6s)\n  ok 18 tests\\e2e\\persistence.spec.ts:209:1 › goal and step titles refresh on undo, failed rename and rapid toggles (1.1s)\n  ok 19 tests\\e2e\\persistence.spec.ts:245:1 › a rapid rename back to the original title survives delayed refresh (824ms)\n  ok 20 tests\\e2e\\persistence.spec.ts:272:1 › event CRUD crosses dates without leaking an old row and undo restores its ID (947ms)\nM2-R01 sidebar [\n  {\n    id: 'e18d469c-f8f2-49e7-bbd3-e65e2e8cfea9',\n    title: 'ML',\n    done: false\n  },\n  {\n    id: '1d2db4e2-d1c3-451a-9de7-56fec118a75c',\n    title: 'Lunch',\n    done: false\n  },\n  {\n    id: 'c24f2771-67e7-445d-be76-70b988670ad5',\n    title: 'Music',\n    done: false\n  },\n  {\n    id: 'db5c86fa-3c24-48b7-b810-1fd5d38066f9',\n    title: 'Gym',\n    done: false\n  },\n  {\n    id: 'd37278a5-858b-4f3b-9a16-b060086262b9',\n    title: 'Writing',\n    done: false\n  },\n  {\n    id: 'c3fd2349-62d1-41f8-9633-316d86c97383',\n    title: 'Read chapter 2',\n    done: true\n  },\n  {\n    id: 'b9c09f75-2020-4abe-aa68-ba95c9d5674d',\n    title: 'Walk',\n    done: false\n  },\n  {\n    id: '08de1683-5264-4abc-bfd0-4bcbfbb73777',\n    title: 'Notes',\n    done: false\n  }\n]\nM2-R01 next day [\n  {\n    id: '81d1939e-ad84-4218-80b4-af5438c1300e',\n    title: 'Reading',\n    done: true\n  },\n  {\n    id: '29ac51f2-7626-46ce-8f49-7c0a8072261e',\n    title: 'Tomorrow',\n    done: false\n  }\n]\n  ok 21 tests\\e2e\\review.spec.ts:11:1 › M2-R01: narrow sidebar edits and both reorder directions survive navigation (1.5s)\ninitial {\n  time: '2026-12-14T16:55:00.305Z',\n  taskId: 'af19e5bc-d0f4-4841-99a5-b322cdf9914b',\n  taskDone: false,\n  event: {\n    id: 'a0000000-0000-4000-8000-000000000001',\n    startMs: '1797267600000',\n    endMs: '1797274800000'\n  },\n  stepDone: false\n}\ncheck task {\n  time: '2026-12-14T16:55:00.431Z',\n  taskId: 'af19e5bc-d0f4-4841-99a5-b322cdf9914b',\n  taskDone: true,\n  event: {\n    id: 'a0000000-0000-4000-8000-000000000001',\n    startMs: '1797267600000',\n    endMs: '1797274800000'\n  },\n  stepDone: false\n}\nmove event {\n  time: '2026-12-14T16:55:00.705Z',\n  taskId: 'af19e5bc-d0f4-4841-99a5-b322cdf9914b',\n  taskDone: true,\n  event: {\n    id: 'a0000000-0000-4000-8000-000000000001',\n    startMs: '1797274800000',\n    endMs: '1797282000000'\n  },\n  stepDone: false\n}\nsimulated end passed {\n  time: '2026-12-14T21:05:00.784Z',\n  taskId: 'af19e5bc-d0f4-4841-99a5-b322cdf9914b',\n  taskDone: true,\n  event: {\n    id: 'a0000000-0000-4000-8000-000000000001',\n    startMs: '1797274800000',\n    endMs: '1797282000000'\n  },\n  stepDone: false\n}\nuncheck task {\n  time: '2026-12-14T21:05:00.892Z',\n  taskId: 'af19e5bc-d0f4-4841-99a5-b322cdf9914b',\n  taskDone: false,\n  event: {\n    id: 'a0000000-0000-4000-8000-000000000001',\n    startMs: '1797274800000',\n    endMs: '1797282000000'\n  },\n  stepDone: false\n}\ncomplete step {\n  time: '2026-12-14T21:05:01.075Z',\n  taskId: 'af19e5bc-d0f4-4841-99a5-b322cdf9914b',\n  taskDone: false,\n  event: {\n    id: 'a0000000-0000-4000-8000-000000000001',\n    startMs: '1797274800000',\n    endMs: '1797282000000'\n  },\n  stepDone: true\n}\ndelete task {\n  time: '2026-12-14T21:05:01.317Z',\n  taskId: null,\n  taskDone: null,\n  event: {\n    id: 'a0000000-0000-4000-8000-000000000001',\n    startMs: '1797274800000',\n    endMs: '1797282000000'\n  },\n  stepDone: true\n}\n  ok 22 tests\\e2e\\review.spec.ts:69:1 › M2-R02: same-name task, event and goal step remain independent (2.2s)\n  ok 23 tests\\e2e\\shared-list.spec.ts:4:1 › Tasks and To do list share untimed entries, ordering and dates (2.1s)\n\r\nM3.1 migration rollback 0, reopen 1, empty store, WAL, FK and validation passed\nM3.2 independent CRUD, invalid writes, ordering and midnight passed\nM3.3 restart 75%, unchanged step order, completion timestamps and empty sibling {\n  id: 'd7298eed-f6e7-43b0-b6b1-74dea68be219',\n  title: 'Release',\n  steps: [\n    {\n      id: '00fb7ab7-a1d3-47cf-a9c5-c944faa310b9',\n      title: 'step 0',\n      goalId: 'd7298eed-f6e7-43b0-b6b1-74dea68be219',\n      sortOrder: 0,\n      completedAtMs: 1797354970006\n    },\n    {\n      id: '0e40797c-0679-48a4-8d46-973e24f8d138',\n      title: 'step 1',\n      goalId: 'd7298eed-f6e7-43b0-b6b1-74dea68be219',\n      sortOrder: 1,\n      completedAtMs: 1797354970006\n    },\n    {\n      id: 'd72b36c1-fdec-41ec-a109-e760ad5ff086',\n      title: 'step 2',\n      goalId: 'd7298eed-f6e7-43b0-b6b1-74dea68be219',\n      sortOrder: 2,\n      completedAtMs: 1797354970006\n    },\n    {\n      id: '8fcb1d20-af40-49b3-a32b-91a83f775eae',\n      title: 'step 3',\n      goalId: 'd7298eed-f6e7-43b0-b6b1-74dea68be219',\n      sortOrder: 3,\n      completedAtMs: null\n    }\n  ],\n  progress: 75\n}\nExternal child protected during parent creation undo\nM3.4 partial write rolled back; failed undo retried; exact goal, order and event restored\n  ok 24 tests\\e2e\\store.spec.ts:6:1 › Electron main process storage contract (2.0s)\n  ok 25 tests\\e2e\\timeline.spec.ts:4:1 › fit, zoom and scroll retain six timed events (1.0s)\n\n  25 passed (48.4s)\n",
+      "stderr": "(node:32224) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:38572) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `electron --trace-warnings ...` to show where the warning was created)\n"
+    },
+    {
+      "commit": "becbe7de16f3b65c88f6daa1d319d35097398a9f",
+      "command": [
+        "npm.cmd",
+        "audit",
+        "--omit=dev"
+      ],
+      "packaged": false,
+      "start": "2026-12-15T09:16:11.129940-08:00",
+      "end": "2026-12-15T09:16:12.753816-08:00",
+      "exitCode": 0,
+      "stdout": "found 0 vulnerabilities\n",
+      "stderr": ""
+    },
+    {
+      "commit": "becbe7de16f3b65c88f6daa1d319d35097398a9f",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "packaged": false,
+      "start": "2026-12-15T09:16:12.754919-08:00",
+      "end": "2026-12-15T09:16:12.840363-08:00",
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "commit": "becbe7de16f3b65c88f6daa1d319d35097398a9f",
+      "command": [
+        "git",
+        "diff",
+        "--check",
+        "m2-approved",
+        "HEAD"
+      ],
+      "packaged": false,
+      "start": "2026-12-15T09:16:12.841338-08:00",
+      "end": "2026-12-15T09:16:12.919408-08:00",
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "commit": "becbe7de16f3b65c88f6daa1d319d35097398a9f",
+      "command": [
+        "npm.cmd",
+        "run",
+        "predev"
+      ],
+      "packaged": false,
+      "start": "2026-12-15T09:16:13.438917-08:00",
+      "end": "2026-12-15T09:16:15.249243-08:00",
+      "exitCode": 0,
+      "stdout": "\n> dayflow@0.1.0-alpha.0 predev\n> install-electron\n\n",
+      "stderr": ""
+    },
+    {
+      "commit": "becbe7de16f3b65c88f6daa1d319d35097398a9f",
+      "command": [
+        "C:\\Users\\35448\\AppData\\Local\\Temp\\DayFlow-M3-becbe7d-5fvu4c1m\\node_modules\\.bin\\electron-builder.cmd",
+        "--win",
+        "--x64",
+        "--dir",
+        "--publish",
+        "never",
+        "-c.productName=DayFlow M3 Preview",
+        "-c.extraMetadata.productName=DayFlow M3 Preview",
+        "-c.appId=com.tlzmmmmmmmm.dayflow.m3preview"
+      ],
+      "packaged": false,
+      "start": "2026-12-15T09:16:15.250205-08:00",
+      "end": "2026-12-15T09:16:22.645796-08:00",
+      "exitCode": 0,
+      "stdout": "  • electron-builder  version=26.18.0 os=10.0.26300\n  • loaded configuration  file=C:\\Users\\35448\\AppData\\Local\\Temp\\DayFlow-M3-becbe7d-5fvu4c1m\\electron-builder.yml\n  • skipped dependencies rebuild  reason=npmRebuild is set to false\n  • packaging       platform=win32 arch=x64 electron=45.7.0 appOutDir=release\\win-unpacked\n  • using custom unpacked Electron distribution  electronDist=node_modules\\electron\\dist\n  • copying unpacked Electron  source=C:\\Users\\35448\\AppData\\Local\\Temp\\DayFlow-M3-becbe7d-5fvu4c1m\\node_modules\\electron\\dist destination=C:\\Users\\35448\\AppData\\Local\\Temp\\DayFlow-M3-becbe7d-5fvu4c1m\\release\\win-unpacked\n  • searching for node modules  pm=npm searchDir=C:\\Users\\35448\\AppData\\Local\\Temp\\DayFlow-M3-becbe7d-5fvu4c1m\n  • duplicate dependency references  dependencies=[\"@fullcalendar/core@6.1.22\",\"@fullcalendar/core@6.1.22\",\"react-dom@19.3.1\",\"@fullcalendar/core@6.1.22\",\"@fullcalendar/core@6.1.22\"]\n  • updating asar integrity executable resource  executablePath=release\\win-unpacked\\DayFlow M3 Preview.exe\n  • default Electron icon is used  reason=application icon is not set\n  • no code signing certificate configured, signing is skipped  path=release\\win-unpacked\\DayFlow M3 Preview.exe\n",
+      "stderr": ""
+    },
+    {
+      "commit": "becbe7de16f3b65c88f6daa1d319d35097398a9f",
+      "command": [
+        "node",
+        "-e",
+        "const a=require('@electron/asar'),p='release/win-unpacked/resources/app.asar';const files=a.listPackage(p).map(f=>f.replaceAll('\\\\','/'));const js=files.filter(f=>f.startsWith('/out/')&&f.endsWith('.js'));console.log(js);const hits=js.filter(f=>/Machine Learning|sampleDay|CREATE TRIGGER|fail_restore|DAYFLOW_TEST|testSQL/.test(a.extractFile(p,require('node:path').normalize(f.slice(1))).toString()));console.log('Test markers',hits);if(!js.length||hits.length||files.some(f=>f.startsWith('/tests/')))process.exit(1);"
+      ],
+      "packaged": true,
+      "start": "2026-12-15T09:16:22.646957-08:00",
+      "end": "2026-12-15T09:16:23.213827-08:00",
+      "exitCode": 0,
+      "stdout": "[\n  '/out/main/index.js',\n  '/out/preload/index.js',\n  '/out/renderer/assets/index-BVsoR4OC.js'\n]\nTest markers []\n",
+      "stderr": ""
+    },
+    {
+      "commit": "becbe7de16f3b65c88f6daa1d319d35097398a9f",
+      "command": [
+        "npm.cmd",
+        "run",
+        "test:e2e"
+      ],
+      "packaged": true,
+      "start": "2026-12-15T09:16:23.214922-08:00",
+      "end": "2026-12-15T09:19:17.846704-08:00",
+      "exitCode": 1,
+      "stdout": "\n> dayflow@0.1.0-alpha.0 test:e2e\n> playwright test\n\n\nRunning 25 tests using 1 worker\n\n  x   1 tests\\e2e\\date.spec.ts:4:1 › calendar and header share the selected local date (13.8s)\n  x   2 tests\\e2e\\date.spec.ts:34:3 › local schedule on DST transition 2026-03-08 (6.0s)\n  x   3 tests\\e2e\\date.spec.ts:34:3 › local schedule on DST transition 2026-11-01 (5.9s)\n  x   4 tests\\e2e\\drag-preview.spec.ts:6:3 › drag and resize both ends at 1421 (6.0s)\n  x   5 tests\\e2e\\drag-preview.spec.ts:6:3 › drag and resize both ends at 1050 (6.0s)\n  x   6 tests\\e2e\\drag-preview.spec.ts:67:1 › adjacent 09–10 and 10–11, overlapping 09–11 and 10–12 (6.0s)\n  x   7 tests\\e2e\\drag-preview.spec.ts:97:1 › 23:00 to 01:00 remains one event on both dates (6.0s)\n  x   8 tests\\e2e\\goals.spec.ts:4:1 › equal goal steps stay synchronized and independent of ordinary tasks (6.0s)\n  x   9 tests\\e2e\\launch.spec.ts:4:1 › DayFlow opens an isolated local window with no renderer Node access (6.0s)\n  x  10 tests\\e2e\\native-db.spec.ts:7:1 › the Electron SQLite binding persists a value across two launches (6.0s)\n  x  11 tests\\e2e\\page-state.spec.ts:5:1 › M1-R01: edits survive Schedule unmount and return via Tasks (5.8s)\n  x  12 tests\\e2e\\page-state.spec.ts:34:1 › Sunday to next Monday shares one date with calendar and Schedule (5.6s)\n  x  13 tests\\e2e\\persistence.spec.ts:6:1 › fresh profile is empty and exposes only validated planning operations (5.7s)\n  x  14 tests\\e2e\\persistence.spec.ts:37:1 › committed tasks, overnight event, steps and progress survive a full process restart (6.0s)\n  x  15 tests\\e2e\\persistence.spec.ts:89:1 › UI write failure and failed undo preserve state, retry restores identity across pages (6.0s)\n  x  16 tests\\e2e\\persistence.spec.ts:137:1 › rapid edits preserve independent fields and never mix selected dates (6.0s)\n  x  17 tests\\e2e\\persistence.spec.ts:164:1 › failed event drag and step completion roll back both views and do not replace undo (6.0s)\n  x  18 tests\\e2e\\persistence.spec.ts:209:1 › goal and step titles refresh on undo, failed rename and rapid toggles (6.0s)\n  x  19 tests\\e2e\\persistence.spec.ts:245:1 › a rapid rename back to the original title survives delayed refresh (6.0s)\n  x  20 tests\\e2e\\persistence.spec.ts:272:1 › event CRUD crosses dates without leaking an old row and undo restores its ID (6.0s)\n  x  21 tests\\e2e\\review.spec.ts:11:1 › M2-R01: narrow sidebar edits and both reorder directions survive navigation (6.1s)\n  x  22 tests\\e2e\\review.spec.ts:69:1 › M2-R02: same-name task, event and goal step remain independent (6.0s)\n  x  23 tests\\e2e\\shared-list.spec.ts:4:1 › Tasks and To do list share untimed entries, ordering and dates (5.9s)\n\r\nM3.1 migration rollback 0, reopen 1, empty store, WAL, FK and validation passed\nM3.2 independent CRUD, invalid writes, ordering and midnight passed\nM3.3 restart 75%, unchanged step order, completion timestamps and empty sibling {\n  id: '824938d9-a300-41af-a178-76d9b7b40766',\n  title: 'Release',\n  steps: [\n    {\n      id: '49279402-a2d9-4139-a46c-9b0d0eb1928e',\n      title: 'step 0',\n      goalId: '824938d9-a300-41af-a178-76d9b7b40766',\n      sortOrder: 0,\n      completedAtMs: 1797355151712\n    },\n    {\n      id: '2095629d-c38e-4e62-b8a5-2d639bb0f025',\n      title: 'step 1',\n      goalId: '824938d9-a300-41af-a178-76d9b7b40766',\n      sortOrder: 1,\n      completedAtMs: 1797355151712\n    },\n    {\n      id: '4add64fa-1c0c-4a10-96b2-3dd25137c753',\n      title: 'step 2',\n      goalId: '824938d9-a300-41af-a178-76d9b7b40766',\n      sortOrder: 2,\n      completedAtMs: 1797355151712\n    },\n    {\n      id: '75840f6d-9f09-417e-9a50-d6f3017ea5c6',\n      title: 'step 3',\n      goalId: '824938d9-a300-41af-a178-76d9b7b40766',\n      sortOrder: 3,\n      completedAtMs: null\n    }\n  ],\n  progress: 75\n}\nExternal child protected during parent creation undo\nM3.4 partial write rolled back; failed undo retried; exact goal, order and event restored\n  ok 24 tests\\e2e\\store.spec.ts:6:1 › Electron main process storage contract (2.2s)\n  x  25 tests\\e2e\\timeline.spec.ts:4:1 › fit, zoom and scroll retain six timed events (6.0s)\n\n\n  1) tests\\e2e\\date.spec.ts:4:1 › calendar and header share the selected local date ────────────────\n\n    Error: Process failed to launch!\n\n    Error Context: test-results\\date-calendar-and-header-share-the-selected-local-date\\error-context.md\n\n  2) tests\\e2e\\date.spec.ts:34:3 › local schedule on DST transition 2026-03-08 ─────────────────────\n\n    Error: Process failed to launch!\n\n    Error Context: test-results\\date-local-schedule-on-DST-transition-2026-03-08\\error-context.md\n\n  3) tests\\e2e\\date.spec.ts:34:3 › local schedule on DST transition 2026-11-01 ─────────────────────\n\n    Error: Process failed to launch!\n\n    Error Context: test-results\\date-local-schedule-on-DST-transition-2026-11-01\\error-context.md\n\n  4) tests\\e2e\\drag-preview.spec.ts:6:3 › drag and resize both ends at 1421 ────────────────────────\n\n    Error: Process failed to launch!\n\n    Error Context: test-results\\drag-preview-drag-and-resize-both-ends-at-1421\\error-context.md\n\n  5) tests\\e2e\\drag-preview.spec.ts:6:3 › drag and resize both ends at 1050 ────────────────────────\n\n    Error: Process failed to launch!\n\n    Error Context: test-results\\drag-preview-drag-and-resize-both-ends-at-1050\\error-context.md\n\n  6) tests\\e2e\\drag-preview.spec.ts:67:1 › adjacent 09–10 and 10–11, overlapping 09–11 and 10–12 ───\n\n    Error: Process failed to launch!\n\n    Error Context: test-results\\drag-preview-adjacent-09–1-ff6aa-overlapping-09–11-and-10–12\\error-context.md\n\n  7) tests\\e2e\\drag-preview.spec.ts:97:1 › 23:00 to 01:00 remains one event on both dates ──────────\n\n    Error: Process failed to launch!\n\n    Error Context: test-results\\drag-preview-23-00-to-01-00-remains-one-event-on-both-dates\\error-context.md\n\n  8) tests\\e2e\\goals.spec.ts:4:1 › equal goal steps stay synchronized and independent of ordinary tasks \n\n    Error: Process failed to launch!\n\n    Error Context: test-results\\goals-equal-goal-steps-sta-53adc-dependent-of-ordinary-tasks\\error-context.md\n\n  9) tests\\e2e\\launch.spec.ts:4:1 › DayFlow opens an isolated local window with no renderer Node access \n\n    Error: Process failed to launch!\n\n    Error Context: test-results\\launch-DayFlow-opens-an-is-97f32-ith-no-renderer-Node-access\\error-context.md\n\n  10) tests\\e2e\\native-db.spec.ts:7:1 › the Electron SQLite binding persists a value across two launches \n\n    Error: Process failed to launch!\n\n    Error Context: test-results\\native-db-the-Electron-SQL-515ef-a-value-across-two-launches\\error-context.md\n\n  11) tests\\e2e\\page-state.spec.ts:5:1 › M1-R01: edits survive Schedule unmount and return via Tasks \n\n    Error: Process failed to launch!\n\n    Error Context: test-results\\page-state-M1-R01-edits-su-1626d-nmount-and-return-via-Tasks\\error-context.md\n\n  12) tests\\e2e\\page-state.spec.ts:34:1 › Sunday to next Monday shares one date with calendar and Schedule \n\n    Error: Process failed to launch!\n\n    Error Context: test-results\\page-state-Sunday-to-next--4db9d--with-calendar-and-Schedule\\error-context.md\n\n  13) tests\\e2e\\persistence.spec.ts:6:1 › fresh profile is empty and exposes only validated planning operations \n\n    Error: Process failed to launch!\n\n    Error Context: test-results\\persistence-fresh-profile--02429-lidated-planning-operations\\error-context.md\n\n  14) tests\\e2e\\persistence.spec.ts:37:1 › committed tasks, overnight event, steps and progress survive a full process restart \n\n    Error: Process failed to launch!\n\n    Error Context: test-results\\persistence-committed-task-8c839-vive-a-full-process-restart\\error-context.md\n\n  15) tests\\e2e\\persistence.spec.ts:89:1 › UI write failure and failed undo preserve state, retry restores identity across pages \n\n    Error: Process failed to launch!\n\n    Error Context: test-results\\persistence-UI-write-failu-ef287-tores-identity-across-pages\\error-context.md\n\n  16) tests\\e2e\\persistence.spec.ts:137:1 › rapid edits preserve independent fields and never mix selected dates \n\n    Error: Process failed to launch!\n\n    Error Context: test-results\\persistence-rapid-edits-pr-d4e7c-nd-never-mix-selected-dates\\error-context.md\n\n  17) tests\\e2e\\persistence.spec.ts:164:1 › failed event drag and step completion roll back both views and do not replace undo \n\n    Error: Process failed to launch!\n\n    Error Context: test-results\\persistence-failed-event-d-f88cc-ews-and-do-not-replace-undo\\error-context.md\n\n  18) tests\\e2e\\persistence.spec.ts:209:1 › goal and step titles refresh on undo, failed rename and rapid toggles \n\n    Error: Process failed to launch!\n\n    Error Context: test-results\\persistence-goal-and-step--ce96a-ed-rename-and-rapid-toggles\\error-context.md\n\n  19) tests\\e2e\\persistence.spec.ts:245:1 › a rapid rename back to the original title survives delayed refresh \n\n    Error: Process failed to launch!\n\n    Error Context: test-results\\persistence-a-rapid-rename-76caf-le-survives-delayed-refresh\\error-context.md\n\n  20) tests\\e2e\\persistence.spec.ts:272:1 › event CRUD crosses dates without leaking an old row and undo restores its ID \n\n    Error: Process failed to launch!\n\n    Error Context: test-results\\persistence-event-CRUD-cro-4eec5-ow-and-undo-restores-its-ID\\error-context.md\n\n  21) tests\\e2e\\review.spec.ts:11:1 › M2-R01: narrow sidebar edits and both reorder directions survive navigation \n\n    Error: Process failed to launch!\n\n    Error Context: test-results\\review-M2-R01-narrow-sideb-b2ebb-rections-survive-navigation\\error-context.md\n\n  22) tests\\e2e\\review.spec.ts:69:1 › M2-R02: same-name task, event and goal step remain independent \n\n    Error: Process failed to launch!\n\n    Error Context: test-results\\review-M2-R02-same-name-ta-43990-oal-step-remain-independent\\error-context.md\n\n  23) tests\\e2e\\shared-list.spec.ts:4:1 › Tasks and To do list share untimed entries, ordering and dates \n\n    Error: Process failed to launch!\n\n    Error Context: test-results\\shared-list-Tasks-and-To-d-a0e5a--entries-ordering-and-dates\\error-context.md\n\n  24) tests\\e2e\\timeline.spec.ts:4:1 › fit, zoom and scroll retain six timed events ────────────────\n\n    Error: Process failed to launch!\n\n    Error Context: test-results\\timeline-fit-zoom-and-scroll-retain-six-timed-events\\error-context.md\n\n  24 failed\n    tests\\e2e\\date.spec.ts:4:1 › calendar and header share the selected local date ─────────────────\n    tests\\e2e\\date.spec.ts:34:3 › local schedule on DST transition 2026-03-08 ──────────────────────\n    tests\\e2e\\date.spec.ts:34:3 › local schedule on DST transition 2026-11-01 ──────────────────────\n    tests\\e2e\\drag-preview.spec.ts:6:3 › drag and resize both ends at 1421 ─────────────────────────\n    tests\\e2e\\drag-preview.spec.ts:6:3 › drag and resize both ends at 1050 ─────────────────────────\n    tests\\e2e\\drag-preview.spec.ts:67:1 › adjacent 09–10 and 10–11, overlapping 09–11 and 10–12 ────\n    tests\\e2e\\drag-preview.spec.ts:97:1 › 23:00 to 01:00 remains one event on both dates ───────────\n    tests\\e2e\\goals.spec.ts:4:1 › equal goal steps stay synchronized and independent of ordinary tasks \n    tests\\e2e\\launch.spec.ts:4:1 › DayFlow opens an isolated local window with no renderer Node access \n    tests\\e2e\\native-db.spec.ts:7:1 › the Electron SQLite binding persists a value across two launches \n    tests\\e2e\\page-state.spec.ts:5:1 › M1-R01: edits survive Schedule unmount and return via Tasks ─\n    tests\\e2e\\page-state.spec.ts:34:1 › Sunday to next Monday shares one date with calendar and Schedule \n    tests\\e2e\\persistence.spec.ts:6:1 › fresh profile is empty and exposes only validated planning operations \n    tests\\e2e\\persistence.spec.ts:37:1 › committed tasks, overnight event, steps and progress survive a full process restart \n    tests\\e2e\\persistence.spec.ts:89:1 › UI write failure and failed undo preserve state, retry restores identity across pages \n    tests\\e2e\\persistence.spec.ts:137:1 › rapid edits preserve independent fields and never mix selected dates \n    tests\\e2e\\persistence.spec.ts:164:1 › failed event drag and step completion roll back both views and do not replace undo \n    tests\\e2e\\persistence.spec.ts:209:1 › goal and step titles refresh on undo, failed rename and rapid toggles \n    tests\\e2e\\persistence.spec.ts:245:1 › a rapid rename back to the original title survives delayed refresh \n    tests\\e2e\\persistence.spec.ts:272:1 › event CRUD crosses dates without leaking an old row and undo restores its ID \n    tests\\e2e\\review.spec.ts:11:1 › M2-R01: narrow sidebar edits and both reorder directions survive navigation \n    tests\\e2e\\review.spec.ts:69:1 › M2-R02: same-name task, event and goal step remain independent ─\n    tests\\e2e\\shared-list.spec.ts:4:1 › Tasks and To do list share untimed entries, ordering and dates \n    tests\\e2e\\timeline.spec.ts:4:1 › fit, zoom and scroll retain six timed events ──────────────────\n  1 passed (2.9m)\n",
+      "stderr": "(node:46528) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:39548) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:39968) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:10640) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:8860) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:24420) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:37116) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:32248) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:12648) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:26352) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:24344) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:11520) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:45540) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:46784) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:48756) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:49868) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:45404) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:35620) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:31644) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:11180) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:2996) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:18164) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:18508) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:25440) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:11932) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `electron --trace-warnings ...` to show where the warning was created)\n"
+    },
+    {
+      "commit": "becbe7de16f3b65c88f6daa1d319d35097398a9f",
+      "command": [
+        "git",
+        "status",
+        "--porcelain"
+      ],
+      "packaged": false,
+      "start": "2026-12-15T09:19:17.865125-08:00",
+      "end": "2026-12-15T09:19:17.958470-08:00",
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ]
+}
