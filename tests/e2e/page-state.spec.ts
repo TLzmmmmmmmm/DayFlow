@@ -8,10 +8,11 @@ test('M1-R01: edits survive Schedule unmount and return via Tasks', async ({}, i
     const page = await app.firstWindow()
     const block = page.locator('.event[data-id=ml]')
     const time = page.locator('.agenda [data-id=ml] time')
-    const others = () => page.locator('.agenda [data-id]:not([data-id=ml])').evaluateAll(rows =>
-      rows.map(row => [row.getAttribute('data-id'), row.querySelector('time')?.textContent]))
+    const others = (selector: string) => page.locator(selector + ':not([data-id=ml])').evaluateAll(rows =>
+      rows.map(row => [row.getAttribute('data-id'), row.querySelector('time')?.textContent]).sort())
     await expect(block).toBeVisible()
-    const baseline = await others()
+    const baseline = await others('.agenda [data-id]')
+    expect(await others('.event')).toEqual(baseline)
     expect(baseline).toHaveLength(5)
     await drag(page, block, 5)
     await expect(time).toHaveText('14:00 – 16:00')
@@ -25,7 +26,8 @@ test('M1-R01: edits survive Schedule unmount and return via Tasks', async ({}, i
     await expect(page.locator('.agenda [data-id]')).toHaveCount(6)
     await expect(time).toHaveText('14:00 – 15:30')
     await expect(block.locator('time')).toHaveText('14:00 – 15:30')
-    expect(await others()).toEqual(baseline)
+    expect(await others('.agenda [data-id]')).toEqual(baseline)
+    expect(await others('.event')).toEqual(baseline)
   } finally { await app.close() }
 })
 
