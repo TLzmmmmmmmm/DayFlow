@@ -4,11 +4,12 @@ import { DateHeader } from '../components/DateNavigator'
 import { DayCalendar } from '../components/DayCalendar'
 import type { Planning } from '../hooks/usePlanning'
 import { TaskList } from '../components/TaskList'
-import { GoalPreview, ScheduleList } from '../components/ScheduleList'
+import { GoalPanel } from '../components/GoalPanel'
+import { ScheduleList } from '../components/ScheduleList'
 
-type Props = DateSelection & { planning: Planning }
+type Props = DateSelection & { planning: Planning, openGoal: (id?: string) => void }
 
-export function Schedule({date, select, planning}: Props) {
+export function Schedule({date, select, planning, openGoal}: Props) {
   const [zoom, setZoom] = useState(0)
   const [fitVersion, resetView] = useState(0)
   return <section className="workspace">
@@ -30,7 +31,7 @@ export function Schedule({date, select, planning}: Props) {
         <TaskList key={planning.checklist.date} {...planning.checklist}/>
       </section>
       <ScheduleList {...planning.calendar}/>
-      <GoalPreview/>
+      <GoalPanel goals={planning.goals} open={openGoal}/>
     </div>
   </section>
 }

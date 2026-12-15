@@ -125,19 +125,13 @@ footer { color:var(--muted); font-size:.9rem; border-top:1px solid var(--line); 
 .panel h3 { display:flex; align-items:center; gap:.8rem; font-size:1.25rem; padding-bottom:.6rem; border-bottom:1px solid var(--line) }
 .panel h3 span { font:1.6rem 'Segoe UI Symbol'; color:var(--accent) }
 .agenda button { display:flex; align-items:center; gap:.8rem; padding:.55rem .25rem; width:100%; text-align:left }
-.agenda button + button, .goals div + div { border-top:1px solid #34334c }
+.agenda button + button { border-top:1px solid #34334c }
 .agenda button { font-size:.94rem; border-radius:3px; gap:.6rem; padding-block:.48rem }
 .agenda button[aria-pressed=true] { background:#8e62ff2b; color:white }
 .agenda i { background:var(--tone); height:1.12rem; width:.45rem; border-radius:6px; flex:none }
 .agenda button span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
 .agenda time { font-size:.86rem; color:#cec2ee; margin-left:auto; white-space:nowrap }
-.agenda p, .goals small { color:var(--muted) }
-.goals div { display:grid; grid-template-columns:1fr auto; gap:.65rem; padding:.8rem .25rem }
-.goals progress { grid-column:1 / -1; appearance:none; width:100%; height:.65rem; border-radius:1rem; overflow:hidden }
-.goals progress::-webkit-progress-bar { background:#353257 }
-.goals progress::-webkit-progress-value { background:linear-gradient(90deg,#9b62fa,#8862f8); border-radius:1rem }
-.goals div:nth-of-type(2) progress::-webkit-progress-value { background:#58def4 }
-.goals div:nth-of-type(3) progress::-webkit-progress-value { background:#f175bb }
+.agenda p, .goal-items small { color:var(--muted) }
 .calendar .fc-event { cursor:grab }
 .calendar .chosen .event { outline:2px solid #e2d6ff; outline-offset:1px }
 .calendar .fc-event:not(.chosen) .fc-event-resizer { display:none }

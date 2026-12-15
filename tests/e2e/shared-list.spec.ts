@@ -45,6 +45,8 @@ test('Tasks and To do list share untimed entries, ordering and dates', async ({}
     await expect(rows.first().getByRole('textbox')).toHaveValue('Buy groceries')
     await expect(rows.nth(1).getByRole('checkbox')).toBeChecked()
     await expect(page.locator('.event')).toHaveCount(6)
+    await page.setViewportSize({width:1050,height:760})
+    await page.screenshot({path:info.outputPath('sidebar-narrow.png')})
     await rows.last().scrollIntoViewIfNeeded()
     await expect(rows.last()).toBeInViewport()
     await rows.nth(1).getByRole('checkbox').uncheck()
@@ -59,5 +61,6 @@ test('Tasks and To do list share untimed entries, ordering and dates', async ({}
     await tasks.click()
     expect(await ids()).toEqual(pageIds.slice(1))
     await expect(rows.first().getByRole('checkbox')).not.toBeChecked()
+    await page.screenshot({path:info.outputPath('week-narrow.png')})
   } finally { await app.close() }
 })

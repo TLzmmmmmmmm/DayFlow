@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { DateTime } from 'luxon'
-import type { Task } from '../../shared/types'
+import type { Goal, Task } from '../../shared/types'
 import { sampleDay } from '../data/sampleDay'
 import { visibleEvents } from '../../shared/schedule'
 
@@ -8,6 +8,12 @@ export function usePlanning(date: DateTime<true>) {
   const [events, setEvents] = useState(() => sampleDay(date))
   const [selected, setSelected] = useState<string>()
   const [tasks, setTasks] = useState<Task[]>([])
+  const [goals, setGoals] = useState<Goal[]>([])
+  function saveGoal(goal: Goal) {
+    setGoals(previous => previous.some(item => item.id === goal.id)
+      ? previous.map(item => item.id === goal.id ? goal : item)
+      : [...previous, goal])
+  }
   const day = date.toISODate()
   const todayTasks = tasks.filter(task => task.planDate === day).sort((a,b) => a.sortOrder - b.sortOrder)
   function replaceDay(next: Task[]) {
@@ -26,6 +32,7 @@ export function usePlanning(date: DateTime<true>) {
     setSelected(id)
   }
   return {
+    goals, saveGoal,
     calendar: { events: visible, selected, setSelected, onRangeChange },
     checklist: { date: day, tasks: todayTasks, onChange: replaceDay }
   }

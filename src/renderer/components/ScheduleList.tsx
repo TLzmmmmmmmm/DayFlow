@@ -19,16 +19,3 @@ export function ScheduleList({events, selected, setSelected}: Props) {
     {!events.length && <p>No events</p>}
   </section>
 }
-
-export function GoalPreview() {
-  return <section className="panel goals">
-    <h3><span>◎</span>Goal</h3>
-    {(['完成 ML 课程', '健身提升', '发布个人项目']).map((name, i) => {
-      const value = [72, 60, 40][i]
-      return <div key={name}>
-        <span>{name}</span><small>{value}%</small>
-        <progress aria-label={name} max={100} value={value}/>
-      </div>
-    })}
-  </section>
-}

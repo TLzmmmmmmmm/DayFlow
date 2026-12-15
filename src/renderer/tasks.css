@@ -55,3 +55,30 @@ kbd { border:1px solid #645584; border-radius:5px; padding:0 .45rem; color:#c4bd
 .todos .entry, .todos .add-title { padding:.25rem; gap:.4rem; font-size:.94rem }
 .todos .entry:last-child { border:0 }
 .panel { flex-shrink:0 }
+
+.tasks-heading { justify-content:space-between; gap:1rem }
+.view-picker { display:flex; padding:3px; border-radius:11px; background:#1b1a34; border:1px solid var(--line) }
+.view-picker button { font-size:1rem; padding:0 1rem; color:var(--muted) }
+.view-picker [aria-pressed=true] { background:#41346d; color:white }
+.goals h3 button { margin-left:auto; font-size:1.15rem; color:var(--accent); background:#292346; border-radius:50%; width:2rem; height:2rem }
+.empty-goals { color:var(--muted); padding:.75rem .25rem }
+.goal-editor { display:grid; grid-template-columns:minmax(200px,32%) minmax(0,1fr); align-items:start; gap:2rem; margin-top:2rem }
+.goal-index .add-title { margin:0 0 1rem }
+.goal-items button { display:grid; width:100%; text-align:left; grid-template-columns:minmax(0,1fr) auto; align-items:center; padding:.9rem .3rem; gap:.55rem }
+.goal-items button span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.goal-items button + button { border-top:1px solid var(--line) }
+.goal-index .goal-items button { padding:1rem }
+.goal-items button[aria-pressed=true] { background:#2b214d; box-shadow:inset 0 0 0 1px #8062c8 }
+.goal-editor progress, .goals progress { appearance:none; grid-column:1/-1; width:100%; height:.6rem; border-radius:10px; overflow:hidden }
+progress::-webkit-progress-bar { background:#373357 }
+progress::-webkit-progress-value { border-radius:10px; background:linear-gradient(90deg,#8358fb,#b184ff) }
+.goal-detail { padding:1.4rem; min-width:0 }
+.goal-detail > .item-title { font-size:1.6rem; width:100%; font-weight:600; padding-left:0 }
+.progress-summary { margin-top:1.2rem; display:flex; justify-content:space-between; color:var(--muted) }
+.progress-summary strong { color:#c4aaff }
+.goal-detail progress { margin:.8rem 0 1.2rem }
+.goal-empty { padding:3rem 1rem; text-align:center; color:var(--muted) }
+.goal-empty span { color:var(--accent); font-size:3rem }
+@media(max-width:850px) {
+  .goal-editor { grid-template-columns:minmax(0,1fr); gap:1rem }
+}

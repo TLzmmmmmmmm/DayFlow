@@ -8,6 +8,11 @@ export function App() {
   const [date, select] = useState(localToday)
   const planning = usePlanning(date)
   const [page, navigate] = useState<'schedule' | 'tasks'>('schedule')
+  const [goalEntry, setGoalEntry] = useState<{id?: string}>()
+  function openTasks(goal?: {id?: string}) {
+    setGoalEntry(goal)
+    navigate('tasks')
+  }
   return <main>
     <aside>
       <h1><svg viewBox="0 0 56 36" aria-hidden="true">
@@ -18,7 +23,7 @@ export function App() {
         <button aria-current={page === 'schedule' ? 'page' : undefined} onClick={() => navigate('schedule')}>
           <b aria-hidden="true">▣</b> Schedule
         </button>
-        <button aria-current={page === 'tasks' ? 'page' : undefined} onClick={() => navigate('tasks')}>
+        <button aria-current={page === 'tasks' ? 'page' : undefined} onClick={() => openTasks()}>
           <b aria-hidden="true">☑</b> Tasks
         </button>
         <span><b>◎</b> Insights</span>
@@ -27,7 +32,7 @@ export function App() {
       <span className="settings"><b>⚙</b> Settings</span>
     </aside>
     {page === 'schedule'
-      ? <Schedule date={date} select={select} planning={planning}/>
-      : <Tasks planning={planning} date={date} select={select} openSchedule={() => navigate('schedule')}/>}
+      ? <Schedule openGoal={id => openTasks({id})} date={date} select={select} planning={planning}/>
+      : <Tasks goalEntry={goalEntry} planning={planning} date={date} select={select} openSchedule={() => navigate('schedule')}/>}
   </main>
 }

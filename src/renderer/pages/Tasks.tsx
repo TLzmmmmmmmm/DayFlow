@@ -1,19 +1,36 @@
+import { useState } from 'react'
 import type { Planning } from '../hooks/usePlanning'
 import { TaskList } from '../components/TaskList'
+import { GoalEditor } from '../components/GoalEditor'
 import { WeekPicker, type DateSelection } from '../components/WeekPicker'
 
-type Props = DateSelection & { planning: Planning, openSchedule: () => void }
+type Props = DateSelection & {
+  planning: Planning
+  openSchedule: () => void
+  goalEntry?: { id?: string }
+}
 
-export function Tasks({date, select, openSchedule, planning}: Props) {
+export function Tasks({ date, select, openSchedule, planning, goalEntry }: Props) {
+  const [showGoals, setShowGoals] = useState(Boolean(goalEntry))
   const count = planning.checklist.tasks.length
   return <section className="tasks-page">
-    <h2>Tasks</h2>
-    <WeekPicker date={date} select={select}/>
-    <header className="day-heading">
-      <h3>{date.toFormat('cccc, MMM d')}</h3>
-      <span>{count} {count === 1 ? 'task' : 'tasks'}</span>
-      <button onClick={openSchedule}>Open schedule <span aria-hidden="true">→</span></button>
+    <header className="tasks-heading">
+      <h2>Tasks</h2>
+      <div className="view-picker">
+        <button aria-pressed={!showGoals} onClick={() => setShowGoals(false)}>Week plan</button>
+        <button aria-pressed={showGoals} onClick={() => setShowGoals(true)}>Goals</button>
+      </div>
     </header>
-    <TaskList key={planning.checklist.date} {...planning.checklist}/>
+    {showGoals ?
+      <GoalEditor goals={planning.goals} initialId={goalEntry?.id} save={planning.saveGoal}/> :
+      <>
+        <WeekPicker date={date} select={select}/>
+        <header className="day-heading">
+          <h3>{date.toFormat('cccc, MMM d')}</h3>
+          <span>{count} {count === 1 ? 'task' : 'tasks'}</span>
+          <button onClick={openSchedule}>Open schedule <span aria-hidden="true">→</span></button>
+        </header>
+        <TaskList key={planning.checklist.date} {...planning.checklist}/>
+      </>}
   </section>
 }
