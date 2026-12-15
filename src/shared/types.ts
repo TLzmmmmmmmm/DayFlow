@@ -15,6 +15,7 @@ export interface GoalStep {
 }
 
 export interface Goal {
+  progress: number
   id: string
   title: string
   steps: GoalStep[]

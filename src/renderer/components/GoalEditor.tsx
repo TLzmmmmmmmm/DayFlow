@@ -15,7 +15,7 @@ export function GoalEditor({ goals, initialId, save }: Props) {
   const goal = goals.find(item => item.id === selected)
   function create(title: string) {
     const id = crypto.randomUUID()
-    save({ id, title, steps: [] })
+    save({ id, title, steps: [], progress: 0 })
     select(id)
   }
   return <div className="goal-editor">

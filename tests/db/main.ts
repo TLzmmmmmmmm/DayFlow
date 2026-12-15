@@ -8,6 +8,8 @@ import { eventDraft, taskDraft } from '../../src/shared/schemas'
 import { Tasks } from '../../src/main/db/task-repository'
 import { Events } from '../../src/main/db/event-repository'
 
+import { Goals } from '../../src/main/db/goal-repository'
+
 function run() {
   const path = join(app.getPath('userData'), 'test.sqlite')
   const broken = new Database(path)
@@ -56,6 +58,25 @@ function run() {
   assert.equal(events.list(midnight-1,midnight)[0].id,overnight.id)
   assert.deepEqual(events.list(midnight,midnight+1),[overnight])
   console.log('M3.2 independent CRUD, invalid writes, ordering and midnight passed')
+  let goals = new Goals(db)
+  const g = goals.create('Release')
+  const other = goals.create('Other')
+  for (let i=0; i<4; i++) goals.addStep(g.id, 'step '+i)
+  const steps = goals.get(g.id).steps
+  assert.throws(() => goals.setStepCompleted(other.id,steps[0].id,true))
+  assert.throws(() => goals.removeStep(other.id,steps[0].id))
+  assert.deepEqual(goals.get(other.id), other)
+  for (const s of steps.slice(0,3)) goals.setStepCompleted(g.id,s.id,true)
+  const before = goals.get(g.id)
+  assert.deepEqual(goals.setStepCompleted(g.id,steps[0].id,true),before)
+  db.close()
+  db = openDatabase(path)
+  goals = new Goals(db)
+  assert.deepEqual(goals.get(g.id),before)
+  assert.deepEqual(goals.get(other.id),other)
+  assert.equal(before.progress,75)
+  assert.equal(other.progress,0)
+  console.log('M3.3 restart 75%, unchanged step order, completion timestamps and empty sibling',before)
   db.close()
 }
 app.whenReady().then(() => { run(); app.exit(0) }).catch(error => { console.error(error); app.exit(1) })
