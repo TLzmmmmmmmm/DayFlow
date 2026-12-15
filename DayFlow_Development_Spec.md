@@ -28,7 +28,7 @@
 | M2 Manual Acceptance | PASSED |
 | M2 Author Approval | APPROVED |
 | M2 Learning | DEFERRED BY PROJECT OWNER |
-| M3 | M3.1–M3.5 已实现，标准 Electron 回归通过，独立打包 EXE 启动受阻。[验收记录](docs/acceptance/M3.md) · 待独立审查、人工验收和作者批准 |
+| M3 | M3.1–M3.5 已实现，标准 Electron、正式打包与独立 Preview 均通过开发回归，历史启动阻塞已在本机解除。[验收记录](docs/acceptance/M3.md) · 待独立审查、人工验收和作者批准 |
 
 ## 1. 背景与目标
 

@@ -1,0 +1,41 @@
+{
+  "launches": [
+    {
+      "profile": "C:\\Users\\35448\\AppData\\Local\\DayFlowPreview\\M3\\UserData",
+      "target": "C:\\Users\\35448\\AppData\\Local\\DayFlowPreview\\M3\\becbe7d\\packaged\\DayFlow M3 Preview.exe",
+      "pid": 12984,
+      "exit": 0
+    },
+    {
+      "profile": "C:\\Users\\35448\\AppData\\Local\\DayFlowPreview\\M3\\UserData",
+      "target": "C:\\Users\\35448\\AppData\\Local\\DayFlowPreview\\M3\\becbe7d\\packaged\\DayFlow M3 Preview.exe",
+      "pid": 46156,
+      "exit": 0
+    },
+    {
+      "profile": "C:\\Users\\35448\\AppData\\Local\\DayFlowPreview\\M3\\becbe7d\\PracticeData",
+      "target": "C:\\Users\\35448\\AppData\\Local\\DayFlowPreview\\M3\\becbe7d\\packaged\\DayFlow M3 Preview.exe",
+      "pid": 29248,
+      "exit": 0
+    },
+    {
+      "profile": "C:\\Users\\35448\\AppData\\Local\\DayFlowPreview\\M3\\becbe7d\\PracticeData",
+      "target": "C:\\Users\\35448\\AppData\\Local\\DayFlowPreview\\M3\\becbe7d\\packaged\\DayFlow M3 Preview.exe",
+      "pid": 45312,
+      "exit": 0
+    }
+  ],
+  "identicalFiles": 101,
+  "officialRegistration": {
+    "DisplayVersion": "0.1.0-alpha.0",
+    "DisplayIcon": "C:\\Users\\35448\\AppData\\Local\\Programs\\dayflow\\DayFlow.exe,0",
+    "UninstallString": "\"C:\\Users\\35448\\AppData\\Local\\Programs\\dayflow\\Uninstall DayFlow.exe\" /currentuser"
+  },
+  "officialDatabaseUnchanged": true,
+  "sha256": {
+    "DayFlow M3 Preview.exe": "15B78902757666A37801A52D1EE77B355D03A0422B4CE222F0E21FFCFB461D14",
+    "resources\\app.asar": "9A9AD683472737649E2948520E1999D5A9989A247ED8A3240B142C68F6403FAA",
+    "DayFlow M3 Preview Setup 0.1.0-alpha.0.exe": "8887EB5EB587FB3E94BFB8AE90412C35E700954F7086EA266C8465353D495E45"
+  },
+  "commit": "becbe7de16f3b65c88f6daa1d319d35097398a9f"
+}

@@ -1,0 +1,24 @@
+{
+  "target": "C:\\Users\\35448\\AppData\\Local\\Programs\\dayflow\\DayFlow.exe",
+  "appId": "com.tlzmmmmmmmm.dayflow",
+  "launches": [
+    {
+      "title": "DayFlow",
+      "responding": true,
+      "pid": 48312,
+      "path": "C:\\Users\\35448\\AppData\\Local\\Programs\\dayflow\\DayFlow.exe"
+    },
+    {
+      "title": "DayFlow",
+      "responding": true,
+      "pid": 50112,
+      "path": "C:\\Users\\35448\\AppData\\Local\\Programs\\dayflow\\DayFlow.exe"
+    }
+  ],
+  "databaseUnchanged": true,
+  "installerExit": 0,
+  "uninstaller": "Uninstall DayFlow.exe",
+  "appAsar": "265604149DB23EDC9DDF0095447360E3319A0553751B8C94F832C23CF9B7DC66",
+  "commit": "70103ea9e0431551b5e509e08c5e3cdb48a1098f",
+  "version": "0.1.0.0"
+}

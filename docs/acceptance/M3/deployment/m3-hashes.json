@@ -1,0 +1,14 @@
+{
+  "release/DayFlow Setup 0.1.0-alpha.0.exe": {
+    "bytes": 124733303,
+    "sha256": "4bbe33aee5a43bc742516e874063b9276a0c376db74c1b0da730687ff37a8bd9"
+  },
+  "release/win-unpacked/DayFlow.exe": {
+    "bytes": 250777600,
+    "sha256": "9eeb004fc6ed5f806b883dcae89c21dcecf8b525e1ac772e9658980a11fa6fb7"
+  },
+  "release/win-unpacked/resources/app.asar": {
+    "bytes": 24335629,
+    "sha256": "7b3019d3e99fb94d39f8b8f10a464f16ba39cea4de87b0090a36f2ff77a2971f"
+  }
+}

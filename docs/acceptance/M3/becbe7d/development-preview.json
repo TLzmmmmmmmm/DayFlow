@@ -1,0 +1,27 @@
+{
+  "testedCommit": "becbe7de16f3b65c88f6daa1d319d35097398a9f",
+  "developmentBuild": {
+    "out/main/index.js": "48bec775774dc367e2fbc37744ea32f72596ba3ac23c2318eeb4982f63193d9d",
+    "out/preload/index.js": "6a5ae804bf4a0329cb049e9f679409c3b71d9c8f2f5f06d40468df118dd743b7",
+    "out/renderer/index.html": "ac7d14e7cfee86b58c9e2a4cd537ddca5bf43faa973142fbf7b41b396c8ff72b",
+    "out/renderer/assets/index-BVsoR4OC.js": "320b4a0f53712646869d6421fd06cc99c97413a8b04ef3226beedbf9dcced654",
+    "out/renderer/assets/index-DPXOXi2J.css": "09489eccc2814b4f1fc1eceb88058811b087b9aeaab33bf2d6e4c4360c0e255d",
+    "node_modules/electron/dist/electron.exe": "ec4ab5bd768c11b5aa5768faabe122ccd007ebb17718c8280cff4b5c608bbe7e"
+  },
+  "previewProfiles": {
+    "preview": {
+      "tasks": 0,
+      "events": 0,
+      "goals": 0,
+      "goal_steps": 0,
+      "schema": 1
+    },
+    "practice": {
+      "tasks": 0,
+      "events": 2,
+      "goals": 0,
+      "goal_steps": 0,
+      "schema": 1
+    }
+  }
+}
