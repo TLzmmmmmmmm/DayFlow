@@ -240,3 +240,13 @@ M1 中参数主要来自 FullCalendar，因此当前风险有限。未来引入 
 | M1-R05 | Low–Medium | No | M4 前 |
 | M1-R06 | Low | No | M3 |
 | M1-R07 | Medium | Yes | M1 批准前 |
+
+## 最终复审与作者批准 · 2026-12-14
+
+**Review Decision: APPROVED** · M1 Approved / Completed
+
+独立 Reviewer 最终批准的提交为 [5389e3c06ef52109a252cbd80085414a7db79196](https://github.com/TLzmmmmmmmm/DayFlow/commit/5389e3c06ef52109a252cbd80085414a7db79196)。审查时已核对 GitHub SHA。干净环境实际被测提交 cce458e 至该提交之间的应用源码、测试、依赖及构建配置一致。后续 c711825 仅补充文档和原始设计资产。最终归档以 m1-approved 标签定位。
+
+Reviewer 核对了源码、测试、Git 差异、原始设计图、六张截图和原始执行日志，确认 7 项单测、10 项 Electron E2E（含 M0 回归）通过。Reviewer 未独立运行 Windows 程序。R02 示例迁移、R03 基础 DST 固定 UTC 端点与持续时间及双视图同步、R07 规格和编号追溯通过。当前无阻塞项。
+
+作者接受交付与非阻塞风险。R01 转 M2.1，R03 的重复及缺失本地时间转 M4，R04 与 R05 在 M4 前评估和复现，R06 转 M3。见[复审明细](M1-independent-re-review.md)和[M0 技术债](../acceptance/M0.md#最终复核)。

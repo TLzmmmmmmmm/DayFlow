@@ -2,7 +2,7 @@
 
 **PASS — Technical Acceptance for M1 Scope**
 
-ChatGPT Independent Reviewer 对 [5389e3c06ef52109a252cbd80085414a7db79196](https://github.com/TLzmmmmmmmm/DayFlow/commit/5389e3c06ef52109a252cbd80085414a7db79196) 完成复审。M1 技术范围内没有阻塞缺陷。作者批准仍待取得，合并尚未获授权。
+ChatGPT Independent Reviewer 对 [5389e3c06ef52109a252cbd80085414a7db79196](https://github.com/TLzmmmmmmmm/DayFlow/commit/5389e3c06ef52109a252cbd80085414a7db79196) 完成复审。M1 技术范围内没有阻塞缺陷。2026-12-14 作者批准交付并授权快进合并。
 
 [初审记录](M1-independent-review.md) 保留对 2120a1a 的 Conditional Pass 及原始发现。以下为后续复审结论。
 
@@ -36,10 +36,11 @@ Reviewer 审查了应用源码、测试源码、Git Diff、[开发侧原始执�
 
 | 项目 | 状态 |
 |---|---|
+| M1 | Approved / Completed |
 | M1 Implementation | COMPLETED |
 | M1 Developer Verification | PASSED |
 | M1 Independent Re-review | PASSED |
 | M1 Learning | NOT STARTED |
-| M1 Author Approval | PENDING |
-| M1 Merge | NOT AUTHORIZED |
-| M2 | NOT STARTED |
+| M1 Author Approval | APPROVED · 2026-12-14 |
+| M1 Merge | AUTHORIZED · fast-forward |
+| M2 | AUTHORIZED |
