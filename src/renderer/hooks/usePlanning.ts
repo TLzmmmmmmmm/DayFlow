@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { DateTime } from 'luxon'
-import { sampleDay } from '../../../tests/fixtures/day'
+import { sampleDay } from '../data/sampleDay'
 import { visibleEvents } from '../../shared/schedule'
 
 export function usePlanning(date: DateTime<true>) {

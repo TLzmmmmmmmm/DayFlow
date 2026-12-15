@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { DateTime } from 'luxon'
 import { visibleEvents } from '../../src/shared/schedule'
-import { sampleDay } from '../fixtures/day'
+import { sampleDay } from '../../src/renderer/data/sampleDay'
 
 test('a single overnight event appears on both days with exclusive end', () => {
   const date = DateTime.fromISO('2026-03-07', { zone: 'America/Los_Angeles' })

@@ -1,5 +1,5 @@
 import type { DateTime } from 'luxon'
-import type { ScheduleEvent } from '../../src/shared/schedule'
+import type { ScheduleEvent } from '../../shared/schedule'
 
 export function sampleDay(date: DateTime): ScheduleEvent[] {
   const items: [string, string, ScheduleEvent['category'], number, number][] = [

@@ -24,13 +24,24 @@ test('calendar and header share the selected local date', async ({}, info) => {
   } finally { await app.close() }
 })
 
-for (const date of ['2026-03-08','2026-11-01']) {
+const transitions = [
+  { date: '2026-03-08', label: '01:00 – 04:00', start: '2026-03-08T09:00:00Z', end: '2026-03-08T11:00:00Z' },
+  // The first 01:00 is PDT. The second occurrence would be 09:00 UTC.
+  { date: '2026-11-01', label: '01:00 – 02:00', start: '2026-11-01T08:00:00Z', end: '2026-11-01T10:00:00Z' }
+]
+
+for (const {date, label, start, end} of transitions) {
   test('local schedule on DST transition ' + date, async ({}, info) => {
     const app = await launchDayFlow(info.outputPath('profile'))
     try {
       const page = await app.firstWindow()
       await page.waitForLoadState('load')
       await expect(page.locator('.event')).toHaveCount(6)
+      const mainZone = await app.evaluate(() => Intl.DateTimeFormat().resolvedOptions().timeZone)
+      const rendererZone = await page.evaluate(() => Intl.DateTimeFormat().resolvedOptions().timeZone)
+      console.log({ mainZone, rendererZone })
+      expect(mainZone).toBe('America/Los_Angeles')
+      expect(rendererZone).toBe('America/Los_Angeles')
       // Seed Luxon's local date in the next renderer document only.
       await page.addInitScript(iso => {
         const instant = Date.parse(iso)
@@ -50,9 +61,18 @@ for (const date of ['2026-03-08','2026-11-01']) {
       await page.mouse.down()
       await page.mouse.move(box.x + 30, box.y + 12 - distance, { steps: 22 })
       await page.mouse.up()
-      const start = new Date(date + 'T01:00:00')
-      const end = new Date(start.getTime() + 7200000).toTimeString().slice(0, 5)
-      await expect(page.locator('.agenda [data-id=ml] time')).toHaveText('01:00 – ' + end)
+      await expect(page.locator('.fc-event-mirror')).toHaveCount(0)
+      const row = page.locator('.agenda [data-id=ml]')
+      await expect(row.locator('time')).toHaveText(label)
+      await expect(block.locator('time')).toHaveText(label)
+      const [actualStart, actualEnd] = await row.evaluate(el => [
+        Number(el.dataset.startMs), Number(el.dataset.endMs)
+      ])
+      const durationMs = actualEnd - actualStart
+      console.log({ date, label, actualStart, actualEnd, durationMs })
+      expect(actualStart).toBe(Date.parse(start))
+      expect(actualEnd).toBe(Date.parse(end))
+      expect(durationMs).toBe(7_200_000)
     } finally { await app.close() }
   })
 }
