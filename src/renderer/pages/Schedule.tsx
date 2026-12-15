@@ -1,14 +1,15 @@
 import { useState } from 'react'
-import type { DateTime } from 'luxon'
+import type { DateSelection } from '../components/WeekPicker'
 import { DateHeader } from '../components/DateNavigator'
 import { DayCalendar } from '../components/DayCalendar'
-import { usePlanning } from '../hooks/usePlanning'
+import type { usePlanning } from '../hooks/usePlanning'
 import { TodoPreview, GoalPreview, ScheduleList } from '../components/ScheduleList'
 
-export function Schedule({date, select}: {date: DateTime<true>, select: (date: DateTime<true>) => void}) {
+type Props = DateSelection & { planning: ReturnType<typeof usePlanning> }
+
+export function Schedule({date, select, planning}: Props) {
   const [zoom, setZoom] = useState(0)
   const [fitVersion, resetView] = useState(0)
-  const planning = usePlanning(date)
   return <section className="workspace">
     <section className="center">
       <div className="toolbar">

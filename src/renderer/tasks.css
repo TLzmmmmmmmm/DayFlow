@@ -1,0 +1,33 @@
+nav button { width:100% }
+.tasks-page {
+  min-width:0; min-height:0; overflow:auto;
+  padding:clamp(1rem, 3vw, 3rem);
+}
+.tasks-page h2 { font-size:2rem; letter-spacing:-.04em }
+.week-toolbar { margin:1.6rem 0 1.1rem; gap:1rem; flex-wrap:wrap }
+.week-toolbar .today { background:#222141; border:1px solid #393859; padding:0 1rem; font-size:1rem }
+.week { display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); gap:clamp(4px,1vw,16px) }
+.week button {
+  display:grid; justify-items:center; gap:.25rem; padding:1rem 0;
+  border:1px solid var(--line); background:linear-gradient(150deg,#1c1b37,#16162c);
+  color:#cecee7; border-radius:12px;
+}
+.week button:hover { border-color:#75649e }
+.week button[aria-pressed=true] {
+  color:white; border-color:#ae7dff; box-shadow:inset 0 0 0 1px #905cff,0 0 16px #8851ee25;
+  background:linear-gradient(130deg,#392564,#25194c);
+}
+.week strong { font-size:2rem; color:#fff }
+.day-heading { margin:2rem 0 1rem; border-bottom:1px solid var(--line); padding-bottom:1.1rem }
+.day-heading h3 { font-size:1.65rem; letter-spacing:-.02em }
+.day-heading > span { color:var(--muted) }
+.day-heading button { font-size:1rem; margin-left:auto; background:#32215a; padding:0 1rem; height:2.3rem }
+.day-heading button:hover { background:#462c81 }
+@media(max-width:680px) {
+  main { grid-template-rows:auto minmax(0,1fr) }
+  aside { display:block; padding:.3rem }
+  aside > :not(nav), nav span { display:none }
+  aside nav { display:flex; padding:0 }
+  .day-heading { flex-wrap:wrap }
+  .day-heading h3 { font-size:1.3rem }
+}
