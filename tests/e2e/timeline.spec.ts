@@ -10,10 +10,12 @@ test('fit, zoom and scroll retain six timed events', async ({}, info) => {
     const times = () => blocks.locator('time').allTextContents()
     const before = await times()
     const slot = page.locator('.fc-timegrid-slot-lane').first()
-    const height = async () => (await slot.boundingBox())!.height
+    const height = async () => page.locator('.fc-timegrid-slot-lane').evaluateAll(rows =>
+      (rows[28].getBoundingClientRect().top - rows[0].getBoundingClientRect().top) / 28)
     const fit = await height()
     const scroll = page.locator('.fc-scroller:has(.fc-timegrid-slots)').last()
-    await expect.poll(() => scroll.evaluate(el => el.scrollTop)).toBeCloseTo(7 * fit, -1)
+    await expect.poll(() => scroll.evaluate(el => el.scrollTop)).toBeCloseTo(28 * fit, -1)
+    expect(await scroll.evaluate(el => el.scrollHeight - el.clientHeight - el.scrollTop)).toBeLessThan(22)
     await page.getByLabel('Zoom in').click()
     await expect.poll(height).toBeGreaterThan(fit)
     await scroll.evaluate(el => el.scrollTop = 0)
@@ -25,7 +27,7 @@ test('fit, zoom and scroll retain six timed events', async ({}, info) => {
     await expect.poll(height).toBe(fit)
     await scroll.evaluate(el => el.scrollTop = 0)
     await page.getByText('Fit day').click()
-    await expect.poll(() => scroll.evaluate(el => el.scrollTop)).toBeCloseTo(7 * fit, -1)
+    await expect.poll(() => scroll.evaluate(el => el.scrollTop)).toBeCloseTo(28 * fit, -1)
     const study = (await blocks.first().boundingBox())!
     const code = (await blocks.nth(1).boundingBox())!
     expect(code.y - study.y - study.height).toBeGreaterThan(2)

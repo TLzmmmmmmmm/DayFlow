@@ -84,9 +84,11 @@ footer { color:var(--muted); font-size:.9rem; border-top:1px solid var(--line); 
   font-size:.94rem;
 }
 .calendar .fc-scrollgrid, .calendar .fc-scrollgrid-section > td { border:0 }
-.calendar .fc-timegrid-slot { height:var(--hour) }
+
+.calendar .fc-timegrid-slot-label-frame { height:0; position:relative }
+
 .calendar .fc-timegrid-slot-label { border:0; color:#c5c5dd; vertical-align:top; padding-right:.75em }
-.calendar .fc-timegrid-slot-label-cushion { padding-top:1px }
+
 .calendar .fc-timegrid-col-events { margin:0 4px }
 .calendar .fc-scroller { scrollbar-width:thin; scrollbar-color:#393850 transparent }
 .calendar .fc-timegrid-event { margin:3px 2px; background:transparent; border:0; box-shadow:none }
@@ -113,3 +115,58 @@ footer { color:var(--muted); font-size:.9rem; border-top:1px solid var(--line); 
   .zoom button { padding:0 .4rem }
   .center { gap:.85rem }
 }
+.workspace { grid-template-columns:minmax(0,1fr) clamp(265px,27vw,410px) }
+.panels { display:flex; flex-direction:column; gap:.92rem; padding-top:3rem; overflow:auto; min-height:0 }
+.panel {
+  border-radius:14px; border:1px solid var(--line);
+  background:linear-gradient(135deg,#1c1b38,#15152d);
+  padding:.7rem 1.1rem;
+}
+.panel h3 { display:flex; align-items:center; gap:.8rem; font-size:1.25rem; padding-bottom:.6rem; border-bottom:1px solid var(--line) }
+.panel h3 span { font:1.6rem 'Segoe UI Symbol'; color:var(--accent) }
+.todos div, .agenda button { display:flex; align-items:center; gap:.8rem; padding:.55rem .25rem; width:100%; text-align:left }
+.todos div + div, .agenda button + button, .goals div + div { border-top:1px solid #34334c }
+.todos input { appearance:none; width:1.1rem; height:1.1rem; border:1px solid #b8b4df; border-radius:3px }
+.agenda button { font-size:.94rem; border-radius:3px; gap:.6rem; padding-block:.48rem }
+.agenda button[aria-pressed=true] { background:#8e62ff2b; color:white }
+.agenda i { background:var(--tone); height:1.12rem; width:.45rem; border-radius:6px; flex:none }
+.agenda button span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.agenda time { font-size:.86rem; color:#cec2ee; margin-left:auto; white-space:nowrap }
+.agenda p, .goals small { color:var(--muted) }
+.goals div { display:grid; grid-template-columns:1fr auto; gap:.65rem; padding:.8rem .25rem }
+.goals progress { grid-column:1 / -1; appearance:none; width:100%; height:.65rem; border-radius:1rem; overflow:hidden }
+.goals progress::-webkit-progress-bar { background:#353257 }
+.goals progress::-webkit-progress-value { background:linear-gradient(90deg,#9b62fa,#8862f8); border-radius:1rem }
+.goals div:nth-of-type(2) progress::-webkit-progress-value { background:#58def4 }
+.goals div:nth-of-type(3) progress::-webkit-progress-value { background:#f175bb }
+.calendar .fc-event { cursor:grab }
+.calendar .chosen .event { outline:2px solid #e2d6ff; outline-offset:1px }
+.calendar .fc-event:not(.chosen) .fc-event-resizer { display:none }
+.calendar .fc .fc-timegrid-event.chosen .fc-event-resizer {
+  position:absolute; left:calc(50% - 15px); width:30px; height:9px;
+  background:#d9c8ff; border-radius:6px; cursor:ns-resize; z-index:5;
+  display:block; box-shadow:0 0 0 1px #221c43;
+}
+.calendar .chosen .fc-event-resizer-start { top:-4px }
+.calendar .chosen .fc-event-resizer-end { bottom:-4px }
+@media(max-width:960px) {
+  .workspace { gap:.65rem; grid-template-columns:minmax(0,1fr) 228px }
+  .panel { padding:.5rem .65rem }
+  .panels { padding-top:0 }
+  .agenda button { font-size:.91rem }
+  .zoom { margin-left:auto }
+  footer { font-size:.8rem }
+}
+@media(max-width:770px) {
+  .workspace { grid-template-columns:minmax(0,1fr); overflow:auto; grid-template-rows:85vh auto }
+  .panels { overflow:visible }
+}
+.calendar .fc .fc-timegrid-slot:empty::before { content:none }
+.calendar .fc .fc-timegrid-slot { height:calc(var(--hour) / 4); line-height:0 }
+.calendar .fc .fc-timegrid-slot-label { vertical-align:top }
+.calendar .fc .fc-timegrid-slot-label-cushion { position:relative; line-height:1; top:-.45em; z-index:1 }
+.calendar .fc .fc-timegrid-slot-label-minor { font-size:0 }
+.calendar .fc .fc-timegrid-slot-minor { border-top:0 }
+.calendar .fc .fc-timegrid-slot-label { overflow:visible }
+
+.calendar .fc .fc-timegrid-slots tr:first-child .fc-timegrid-slot-label-cushion { top:0 }

@@ -23,3 +23,24 @@ test('calendar and header share the selected local date', async ({}, info) => {
     await expect(page.locator('.now')).toHaveCount(1)
   } finally { await app.close() }
 })
+
+for (const date of ['2026-03-08','2026-11-01']) {
+  test('local schedule on DST transition ' + date, async ({}, info) => {
+    const app = await launchDayFlow(info.outputPath('profile'))
+    try {
+      const page = await app.firstWindow()
+      await page.waitForLoadState('load')
+      await expect(page.locator('.event')).toHaveCount(6)
+      // Seed Luxon's local date in the next renderer document only.
+      await page.addInitScript(iso => {
+        const instant = Date.parse(iso)
+        Date.now = () => instant
+      }, date + 'T17:00:00Z')
+      await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].webContents.reload())
+      await expect(page.locator('.month [aria-pressed=true]')).toHaveAttribute('data-date', date)
+      await expect(page.locator('.event')).toHaveCount(6)
+      await expect(page.locator('.agenda [data-id=ml] time')).toHaveText('09:00 – 11:00')
+      await expect(page.locator('.event[data-id=ml] time')).toHaveText('09:00 – 11:00')
+    } finally { await app.close() }
+  })
+}

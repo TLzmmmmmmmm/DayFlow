@@ -1,3 +1,6 @@
+import type { DateTime } from 'luxon'
+import { dayRange } from './time'
+
 export interface ScheduleEvent {
   id: string
   title: string
@@ -12,4 +15,10 @@ export interface ScheduleEvent {
 export function eventTime(event: ScheduleEvent) {
   const clock = (ms: number) => new Date(ms).toTimeString().slice(0, 5)
   return clock(event.startAtMs) + ' – ' + clock(event.endAtMs)
+}
+
+export function visibleEvents(events: ScheduleEvent[], date: DateTime) {
+  const { startMs, endMs } = dayRange(date.toISODate()!, date.zoneName!)
+  return events.filter(item => item.startAtMs < endMs && item.endAtMs > startMs)
+    .sort((a,b) => a.startAtMs - b.startAtMs)
 }

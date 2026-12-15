@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
+import type { EventChangeArg } from '@fullcalendar/core'
 import FullCalendar from '@fullcalendar/react'
 import timeGridPlugin from '@fullcalendar/timegrid'
 import interactionPlugin from '@fullcalendar/interaction'
@@ -7,9 +8,16 @@ import { eventTime, type ScheduleEvent } from '../../shared/schedule'
 const plugins = [timeGridPlugin, interactionPlugin]
 const icons = { study: '◫', work: '‹/›', personal: '♨', health: '↔', project: '◇', other: '○' }
 
-type Props = { date: string, events: ScheduleEvent[], zoom: number }
+type Props = {
+  date: string
+  events: ScheduleEvent[]
+  zoom: number
+  selected?: string
+  setSelected: (id: string) => void
+  onRangeChange: (id: string, startAtMs: number, endAtMs: number) => void
+}
 
-export function DayCalendar({ date, events, zoom }: Props) {
+export function DayCalendar({ date, events, zoom, selected, setSelected, onRangeChange }: Props) {
   const container = useRef<HTMLDivElement>(null)
   const [height, setHeight] = useState(0)
   useLayoutEffect(() => {
@@ -17,6 +25,11 @@ export function DayCalendar({ date, events, zoom }: Props) {
     observer.observe(container.current!)
     return () => observer.disconnect()
   }, [])
+  function commit({ event, revert }: EventChangeArg) {
+    if (!event.start || !event.end || event.end <= event.start) return revert()
+    onRangeChange(event.id, event.start.getTime(), event.end.getTime())
+  }
+  // Match the 15-minute hit grid so centered drags stay on their intended snap.
   const hour = Math.max(26, Math.ceil(height / 17 * Math.pow(1.25, zoom)))
   return <div className="calendar" ref={container} style={{ '--hour': hour + 'px' } as React.CSSProperties}>
     {height > 0 && <FullCalendar key={date + ':' + hour}
@@ -24,14 +37,17 @@ export function DayCalendar({ date, events, zoom }: Props) {
       headerToolbar={false} dayHeaders={false} allDaySlot={false}
       height="100%" scrollTime="07:00" nowIndicator
       nowIndicatorClassNames={arg => arg.isAxis ? [] : ['now']}
-      slotDuration="01:00" slotLabelFormat={{ hour: '2-digit', minute: '2-digit', hour12: false }}
+      slotDuration="00:15" slotLabelInterval="01:00" slotLabelFormat={{ hour: '2-digit', minute: '2-digit', hour12: false }}
+      editable eventResizableFromStart snapDuration="00:15" dragRevertDuration={0}
+      eventClick={({event}) => setSelected(event.id)}
+      eventChange={commit}
       slotEventOverlap={false} eventMinHeight={22} eventShortHeight={24}
       events={events.map(event => ({
         id: event.id, start: event.startAtMs, end: event.endAtMs, title: event.title,
-        classNames: [event.category], extendedProps: { item: event }
+        classNames: event.id === selected ? [event.category, 'chosen'] : [event.category], extendedProps: { item: event }
       }))}
       eventContent={({event}) => {
-        const item: ScheduleEvent = event.extendedProps.item
+        const item: ScheduleEvent = { ...event.extendedProps.item, startAtMs: event.start!.getTime(), endAtMs: event.end!.getTime() }
         const label = event.title + ' ' + eventTime(item)
         return <div className="event" data-id={event.id} title={label}>
           <span aria-hidden="true">{icons[item.category]}</span>
