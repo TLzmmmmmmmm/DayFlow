@@ -24,6 +24,12 @@ export function App() {
     window.addEventListener('keydown',shortcut)
     return () => window.removeEventListener('keydown',shortcut)
   },[undo])
+  if (planning.reloadRequired) return <main>
+    <div role="alert" className="storage-error">
+      Undo saved. Reload to see the restored data.
+      <button onClick={() => void planning.refresh()}>Reload</button>
+    </div>
+  </main>
   return <main>
     {planning.error && <div role="alert" className="storage-error">
       {planning.error}

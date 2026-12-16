@@ -22,7 +22,7 @@ function run(name:string, profile:string) {
       const first = [two,one,three,four]
       const second = [one,two,four,three]
       const order = (service:PlanningService, keys:string[], base:string[]) =>
-        service.write(s => Reflect.apply(s.tasks.reorder,s.tasks,[day,keys,base]))
+        service.write(s => s.tasks.reorder(day,keys,base))
       order(a,first,ids)
       assert.throws(() => order(b,second,ids))
       assert.throws(() => order(a,second,ids))

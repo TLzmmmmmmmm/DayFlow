@@ -329,7 +329,7 @@ type Result<T> = { ok: true; data: T } | {
 | tasks:create | TaskDraft | Result<Task> |
 | tasks:update | id, partial TaskDraft | Result<Task> |
 | tasks:delete | id | Result<void> |
-| tasks:reorder | planDate, orderedIds | Result<void> |
+| tasks:reorder | planDate, orderedIds, expectedIds（操作前有序 ID） | Result<void>，顺序过期时返回 ORDER_CONFLICT |
 | tasks:setCompleted | taskId, completed | Result<Task> |
 | goals:list | none | Result<Goal[]> |
 | goals:create | title | Result<Goal> |

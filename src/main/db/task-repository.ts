@@ -43,10 +43,21 @@ export class Tasks extends Repository {
   delete(key:string) {
     this.change('tasks',key,'DELETE FROM tasks WHERE id=?',id.parse(key))
   }
-  reorder(date:string, keys:string[]) {
-    const current = this.db.prepare('SELECT id FROM tasks WHERE plan_date=?').pluck().all(day.parse(date))
-    const requested = new Set(keys)
-    if (keys.length !== current.length || !current.every(k => requested.has(k as string))) throw new Error('Invalid order')
-    keys.forEach((key,i) => this.change('tasks',key,'UPDATE tasks SET sort_order=? WHERE id=?',i,key))
+  reorder(date:string, keys:string[], expected:string[]) {
+    this.db.transaction(() => {
+      const current = this.db.prepare(
+        'SELECT id FROM tasks WHERE plan_date=? ORDER BY sort_order,id'
+      ).pluck().all(day.parse(date))
+      const requested = new Set(keys)
+      if (keys.length !== current.length || !current.every(k => requested.has(k as string))) {
+        throw new Error('Invalid order')
+      }
+      if (expected.length !== current.length || current.some((k,i) => k !== expected[i])) {
+        throw new OrderConflict()
+      }
+      keys.forEach((key,i) => this.change('tasks',key,'UPDATE tasks SET sort_order=? WHERE id=?',i,key))
+    }).immediate()
   }
 }
+
+export class OrderConflict extends Error {}

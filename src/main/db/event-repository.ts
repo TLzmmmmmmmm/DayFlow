@@ -26,8 +26,11 @@ export class Events extends Repository {
     return this.get(key)
   }
   update(key:string,patch:Partial<Draft>) {
-    const {title,startAtMs,endAtMs,category,notes} = this.get(key)
+    const current = this.get(key)
+    const {title,startAtMs,endAtMs,category,notes} = current
     const e = eventDraft.parse({title,startAtMs,endAtMs,category,notes,...patch})
+    if (e.title === title && e.startAtMs === startAtMs && e.endAtMs === endAtMs &&
+        e.category === category && e.notes === notes) return current
     this.change('events',key,`UPDATE events SET title=?,start_at_ms=?,end_at_ms=?,category=?,notes=?,updated_at_ms=? WHERE id=?`,
       e.title,e.startAtMs,e.endAtMs,e.category,e.notes,Date.now(),key)
     return this.get(key)

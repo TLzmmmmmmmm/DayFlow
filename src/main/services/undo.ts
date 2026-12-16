@@ -50,6 +50,16 @@ export class Undo {
         }
         if (!isDeepStrictEqual(this.read(table,id),before)) throw new Error('Restore failed')
       }
+      // A swap may temporarily occupy the same slot twice. Check the final
+      // positions before commit so a conflict rolls back the entire undo.
+      for (const {table,id,before} of changes) {
+        if (!before || (table !== 'tasks' && table !== 'goal_steps')) continue
+        const owner = table === 'tasks' ? 'plan_date' : 'goal_id'
+        const other = this.db.prepare(
+          'SELECT 1 FROM '+table+' WHERE '+owner+'=? AND sort_order=? AND id<>? LIMIT 1'
+        ).get(before[owner],before.sort_order,id)
+        if (other) throw new Error('Ordering position is occupied')
+      }
     }).immediate()
     this.stack.pop()
   }

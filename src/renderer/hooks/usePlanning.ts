@@ -6,6 +6,18 @@ import { dayRange } from '../../shared/time'
 import { latestOnly } from './latest'
 
 interface Snapshot { day:string, tasks:Task[], events:ScheduleEvent[], goals:Goal[] }
+type Commit<T> = (data:Snapshot,value:T) => Snapshot
+
+function upsert<T extends {id:string}>(rows:T[], value:T) {
+  return rows.some(row => row.id === value.id)
+    ? rows.map(row => row.id === value.id ? value : row)
+    : [...rows,value]
+}
+
+const taskSaved:Commit<Task> = (data,task) => task.planDate === data.day
+  ? {...data,tasks:upsert(data.tasks,task)}
+  : data
+const goalSaved:Commit<Goal> = (data,goal) => ({...data,goals:upsert(data.goals,goal)})
 
 export function usePlanning(date: DateTime<true>) {
   const api = window.dayflow
@@ -13,21 +25,31 @@ export function usePlanning(date: DateTime<true>) {
   const [error,setError] = useState('')
   const [selected,setSelected] = useState<string>()
   const current = useRef(date)
+  const undoNeedsSnapshot = useRef(false)
+  const [reloadRequired,setReloadRequired] = useState(false)
   const [requests] = useState(() => latestOnly<Snapshot>())
+  const acknowledgements = useRef(Promise.resolve())
   const day = date.toISODate()
 
   const refresh = useCallback(() => requests.run(async () => {
-    const date = current.current
-    const day = date.toISODate()
-    const {startMs,endMs} = dayRange(day,date.zoneName)
+    const selectedDate = current.current
+    const day = selectedDate.toISODate()
+    const {startMs,endMs} = dayRange(day,selectedDate.zoneName)
     const [tasks,events,goals] = await Promise.all([
-      api['tasks:list'](day,date.plus({days:1}).toISODate()),
+      api['tasks:list'](day,selectedDate.plus({days:1}).toISODate()),
       api['events:list'](startMs,endMs),
       api['goals:list']()
     ])
     if (!tasks.ok || !events.ok || !goals.ok) throw new Error()
     return {day,tasks:tasks.data,events:events.data,goals:goals.data}
-  },setData,() => setError('Could not load local data. Please retry.')), [api,requests])
+  }, snapshot => {
+    undoNeedsSnapshot.current = false
+    setReloadRequired(false)
+    setData(snapshot)
+  }, () => {
+    if (undoNeedsSnapshot.current) setReloadRequired(true)
+    else setError('Could not refresh local data. Reload to check the latest state.')
+  }), [api,requests])
 
   useLayoutEffect(() => {
     current.current = date
@@ -35,44 +57,76 @@ export function usePlanning(date: DateTime<true>) {
     return requests.cancel
   },[date,refresh,requests])
 
-  // Send individual commands in submission order. Never save a renderer snapshot.
-  async function save<T>(request:Promise<Result<T>>) {
+  // Dispatch immediately, consume acknowledgements in submission order. An unrelated
+  // refresh can be superseded without losing the entity confirmed by SQLite.
+  const save = useCallback(<T,>(request:Promise<Result<T>>, commit?:Commit<T>) => {
     requests.cancel()
-    let result:Result<T>
-    try { result = await request }
-    catch { result = {ok:false,error:{code:'IPC',message:'Lost connection to DayFlow.'}} }
-    if (!result.ok) setError(result.error.message)
-    await refresh()
-    return result
-  }
+    const response = request.catch(():Result<T> =>
+      ({ok:false,error:{code:'IPC',message:'Lost connection to DayFlow.'}}))
+    const acknowledged = acknowledgements.current.then(async () => {
+      const result = await response
+      requests.cancel()
+      if (!result.ok) setError(result.error.message)
+      else if (commit) {
+        const activeDay = current.current.toISODate()
+        setData(previous => commit(previous ?? {day:activeDay,tasks:[],events:[],goals:[]},result.data))
+      }
+      // Undo returns no entity. Keep this flag across cancelled reads until a
+      // successful snapshot arrives, so a read failure cannot invite a second undo.
+      else undoNeedsSnapshot.current = true
+      void refresh()
+      return result
+    })
+    acknowledgements.current = acknowledged.then(() => undefined)
+    return acknowledged
+  },[requests,refresh])
+
   const undo = useCallback(() => {
+    if (reloadRequired) return
     setError('')
     void save(api['planning:undo']())
-  },[api,refresh,requests])
+  },[api,save,reloadRequired])
   const visible = data?.day === day ? data : undefined
   function onRangeChange(id:string,startAtMs:number,endAtMs:number) {
     setSelected(id)
-    void save(api['events:update'](id,{startAtMs,endAtMs}))
+    void save(api['events:update'](id,{startAtMs,endAtMs}), (view,event) => {
+      if (view.day !== day) return view
+      const {startMs,endMs} = dayRange(day,date.zoneName)
+      const events = upsert(view.events,event)
+        .filter(item => item.startAtMs < endMs && item.endAtMs > startMs)
+        .sort((a,b) => a.startAtMs-b.startAtMs || a.id.localeCompare(b.id))
+      return {...view,events}
+    })
+  }
+  function reorder(ids:string[]) {
+    const expected = visible?.tasks.map(task => task.id) ?? []
+    return save(api['tasks:reorder'](day,ids,expected),view => {
+      if (view.day !== day) return view
+      const positions = new Map(ids.map((id,i) => [id,i]))
+      const tasks = view.tasks.map(t => ({...t,sortOrder:positions.get(t.id) ?? t.sortOrder}))
+      return {...view,tasks:tasks.sort((a,b) => a.sortOrder-b.sortOrder)}
+    })
   }
   return {
-    undo,error,dismiss:() => setError(''),refresh,
+    undo,reloadRequired,error,dismiss:() => setError(''),refresh,
     calendar: { events:visible?.events ?? [],selected,setSelected,onRangeChange },
     checklist: {
       tasks:visible?.tasks ?? [],date:day,
-      add:(title:string) => save(api['tasks:create']({title,planDate:day})),
-      rename:(key:string,name:string) => save(api['tasks:update'](key,{title:name})),
-      remove:(key:string) => save(api['tasks:delete'](key)),
-      check:(key:string,value:boolean) => save(api['tasks:setCompleted'](key,value)),
-      reorder:(ids:string[]) => save(api['tasks:reorder'](day,ids))
+      add:(title:string) => save(api['tasks:create']({title,planDate:day}),taskSaved),
+      rename:(key:string,name:string) => save(api['tasks:update'](key,{title:name}),taskSaved),
+      remove:(key:string) => save(api['tasks:delete'](key),view =>
+        ({...view,tasks:view.tasks.filter(t => t.id !== key)})),
+      check:(key:string,value:boolean) => save(api['tasks:setCompleted'](key,value),taskSaved),
+      reorder
     },
     goals:data?.goals ?? [],
     goalActions: {
-      create:(name:string) => save(api['goals:create'](name)),
-      rename:(key:string,name:string) => save(api['goals:rename'](key,name)),
-      addStep:(g:string,name:string) => save(api['goals:addStep'](g,name)),
-      renameStep:(g:string,k:string,name:string) => save(api['goals:renameStep'](g,k,name)),
-      removeStep:(g:string,k:string) => save(api['goals:removeStep'](g,k)),
-      check:(g:string,k:string,value:boolean) => save(api['goals:setStepCompleted'](g,k,value))
+      create:(name:string) => save(api['goals:create'](name),goalSaved),
+      rename:(key:string,name:string) => save(api['goals:rename'](key,name),goalSaved),
+      addStep:(g:string,name:string) => save(api['goals:addStep'](g,name),goalSaved),
+      renameStep:(g:string,k:string,name:string) => save(api['goals:renameStep'](g,k,name),goalSaved),
+      removeStep:(g:string,k:string) => save(api['goals:removeStep'](g,k),goalSaved),
+      check:(g:string,k:string,value:boolean) => save(api['goals:setStepCompleted'](g,k,value),goalSaved)
     }
   }
 }

@@ -1,16 +1,21 @@
-// A date change or a new command invalidates all outstanding reads, including failures.
+// A date change or a new command invalidates outstanding reads, including failures.
 export function latestOnly<T>() {
   let revision = 0
   return {
     cancel() { revision++ },
     async run(read:() => Promise<T>, apply:(data:T) => void, fail:() => void) {
       const ticket = ++revision
+      let value:T
       try {
-        const value = await read()
-        if (ticket === revision) apply(value)
+        value = await read()
       } catch {
-        if (ticket === revision) fail()
+        if (ticket !== revision) return 'cancelled'
+        fail()
+        return 'failed'
       }
+      if (ticket !== revision) return 'cancelled'
+      apply(value)
+      return 'applied'
     }
   }
 }

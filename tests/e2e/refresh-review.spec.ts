@@ -118,3 +118,100 @@ for (const field of ['task','completion','goal','step','step completion']) {
     } finally {await app.close()}
   })
 }
+
+test('M3-R01 simultaneous IPC reorders reject an obsolete base, retry and undo one change at a time',async ({},info) => {
+  const app = await launchDayFlow(info.outputPath('order'))
+  try {
+    const page = await app.firstWindow()
+    await expect(page.locator('.agenda p')).toHaveText('No events')
+    const state = await page.evaluate(async () => {
+      const api = window.dayflow
+      const day = '2026-12-15'
+      const list = async () => {
+        const result = await api['tasks:list'](day,'2026-12-16')
+        if (!result.ok) throw Error('Read failed')
+        return result.data.map(item => item.id)
+      }
+      for (const title of 'ABCD') await api['tasks:create']({title,planDate:day})
+      const initial = await list()
+      const [a,b,c,d] = initial
+      const first = [b,a,c,d]
+      const target = [a,b,d,c]
+      const [one,two] = await Promise.all([
+        api['tasks:reorder'](day,first,initial),api['tasks:reorder'](day,target,initial)
+      ])
+      const saved = await list()
+      const retry = await api['tasks:reorder'](day,target,saved)
+      const retried = await list()
+      await api['planning:undo']()
+      const undoOne = await list()
+      await api['planning:undo']()
+      return {initial,first,target,one,two,saved,retry,retried,undoOne,undoTwo:await list()}
+    })
+    expect(state.one.ok).toBe(true)
+    expect(state.two).toMatchObject({ok:false,error:{code:'ORDER_CONFLICT'}})
+    expect(state.saved).toEqual(state.first)
+    expect(state.retry.ok).toBe(true)
+    expect(state.retried).toEqual(state.target)
+    expect(state.undoOne).toEqual(state.first)
+    expect(state.undoTwo).toEqual(state.initial)
+    console.log('R01 IPC: ABCD -> BACD -> conflict -> ABDC -> BACD -> ABCD')
+  } finally {await app.close()}
+})
+
+test('M3-R02 goal, step and completion survive superseded reads and a failed final refresh', async ({},info) => {
+  const app = await launchDayFlow(info.outputPath('goal-overlap'))
+  try {
+    const page = await app.firstWindow()
+    await page.getByLabel('New goal').click()
+    await add(page,'Add a goal','Goal')
+    await add(page,'Add step','Step')
+    const goal = page.getByLabel('Goal name')
+    const step = page.getByLabel('Step name')
+    await expect(step).toHaveValue('Step')
+    await holdReads(page)
+    await goal.fill('Renamed')
+    await goal.press('Enter')
+    await pending(page,1)
+    await step.fill('Updated')
+    await step.press('Enter')
+    await pending(page,2)
+    await page.getByRole('checkbox').click()
+    await pending(page,3)
+    await release(page,1,true)
+    await release(page)
+    await expect(page.getByRole('alert')).toHaveCount(0)
+    await release(page,0,true)
+    await expect(page.getByRole('alert')).toBeVisible()
+    await expect(goal).toHaveValue('Renamed')
+    await expect(step).toHaveValue('Updated')
+    await expect(page.getByRole('checkbox')).toBeChecked()
+    await page.getByRole('button',{name:'Schedule',exact:true}).click()
+    await expect(page.locator('.goals progress')).toHaveAttribute('value','100')
+    await page.getByText('Renamed',{exact:true}).click()
+    await expect(step).toHaveValue('Updated')
+    await page.screenshot({path:info.outputPath('confirmed-goal.png')})
+  } finally {await app.close()}
+})
+
+test('M3-R02 failed read after committed undo requires reload, not a second undo',async ({},info) => {
+  const app = await launchDayFlow(info.outputPath('undo-refresh'))
+  try {
+    const page = await app.firstWindow()
+    await add(page,'Add a task','Keep')
+    await add(page,'Add a task','Remove')
+    const rows = page.getByLabel('Task name')
+    await expect(rows).toHaveCount(2)
+    await holdReads(page)
+    await page.getByRole('button',{name:'Undo',exact:true}).click()
+    await pending(page,1)
+    await release(page,0,true)
+    await expect(page.getByRole('alert')).toContainText('Undo saved')
+    await page.keyboard.press('Control+z')
+    await page.getByRole('button',{name:'Reload'}).click()
+    await pending(page,1)
+    await release(page)
+    await expect(rows).toHaveCount(1)
+    await expect(rows).toHaveValue('Keep')
+  } finally { await app.close() }
+})

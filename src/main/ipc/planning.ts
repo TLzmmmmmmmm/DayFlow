@@ -2,6 +2,7 @@ import { ipcMain, type BrowserWindow } from 'electron'
 import type Database from 'better-sqlite3'
 import { z } from 'zod'
 import { dateRange, eventRange, taskDraft, eventDraft, eventFields, title, day, id } from '../../shared/schemas'
+import { OrderConflict } from '../db/task-repository'
 import { PlanningService } from '../services/planning-service'
 
 function validated<A extends unknown[], T>(schema: z.ZodType<A>, run: (...args:A) => T) {
@@ -18,7 +19,8 @@ function handlers(db: Database.Database) {
     'tasks:update': validated(z.tuple([id,taskDraft.partial()]),(k,p) => service.write(s => s.tasks.update(k,p))),
     'tasks:delete': validated(z.tuple([id]),k => service.write(s => s.tasks.delete(k))),
     'tasks:setCompleted': validated(z.tuple([id,z.boolean()]),(k,v) => service.write(s => s.tasks.setCompleted(k,v))),
-    'tasks:reorder': validated(z.tuple([day,z.array(id)]),(d,ids) => service.write(s => s.tasks.reorder(d,ids))),
+    'tasks:reorder': validated(z.tuple([day,z.array(id),z.array(id)]),
+      (d,ids,expected) => service.write(s => s.tasks.reorder(d,ids,expected))),
     'events:list': validated(eventRange,(a,b) => service.lists.events.list(a,b)),
     'events:create': validated(z.tuple([eventDraft]),d => service.write(s => s.events.create(d))),
     'events:update': validated(z.tuple([id,eventFields.partial()]),(k,p) => service.write(s => s.events.update(k,p))),
@@ -53,6 +55,9 @@ export function registerPlanning(win:BrowserWindow, trusted:string, db:Database.
       try {
         return {ok:true,data:Reflect.apply(run,undefined,args)}
       } catch (error) {
+        if (error instanceof OrderConflict) {
+          return {ok:false,error:{code:'ORDER_CONFLICT',message:'The list changed. Check its order and try again.'}}
+        }
         const undo = channel === 'planning:undo'
         const invalid = error instanceof z.ZodError
         return {ok:false,error:{

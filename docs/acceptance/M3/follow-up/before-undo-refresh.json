@@ -1,0 +1,17 @@
+{
+  "commit": "ab453cdd85a647964a9c96b9812db59958479bc5",
+  "command": [
+    "npx.cmd",
+    "playwright",
+    "test",
+    "tests/e2e/refresh-review.spec.ts",
+    "-g",
+    "committed undo"
+  ],
+  "executable": null,
+  "start": "2026-12-15T16:29:30.829903-08:00",
+  "end": "2026-12-15T16:29:39.891605-08:00",
+  "exitCode": 1,
+  "stdout": "\nRunning 1 test using 1 worker\n\n  x  1 tests\\e2e\\refresh-review.spec.ts:197:1 › M3-R02 failed read after committed undo requires reload, not a second undo (5.8s)\n\n\n  1) tests\\e2e\\refresh-review.spec.ts:197:1 › M3-R02 failed read after committed undo requires reload, not a second undo \n\n    Error: expect(locator).toContainText(expected) failed\n\n    Locator: getByRole('alert')\n    Expected substring: \"Undo saved\"\n    Received string:    \"Could not refresh local data. Reload to check the latest state.Reload×\"\n    Timeout: 5000ms\n\n    Call log:\n      - Expect \"toContainText\" getByRole('alert') with timeout 5000ms\n      - waiting for getByRole('alert')\n        14 × locator resolved to <div role=\"alert\" class=\"storage-error\">…</div>\n           - unexpected value \"Could not refresh local data. Reload to check the latest state.Reload×\"\n\n\n      207 |     await pending(page,1)\n      208 |     await release(page,0,true)\n    > 209 |     await expect(page.getByRole('alert')).toContainText('Undo saved')\n          |                                           ^\n      210 |     await page.keyboard.press('Control+z')\n      211 |     await page.getByRole('button',{name:'Reload'}).click()\n      212 |     await pending(page,1)\n        at C:\\DayFlow\\tests\\e2e\\refresh-review.spec.ts:209:43\n\n    Error Context: test-results\\refresh-review-M3-R02-fail-50f9f-es-reload-not-a-second-undo\\error-context.md\n\n  1 failed\n    tests\\e2e\\refresh-review.spec.ts:197:1 › M3-R02 failed read after committed undo requires reload, not a second undo \n",
+  "stderr": "(node:2392) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n"
+}

@@ -147,7 +147,7 @@ test('rapid edits preserve independent fields and never mix selected dates',asyn
       return Promise.all([
         ...Array.from({length:20},(_,i) => api['tasks:create']({planDate,title:'T'+i})),
         api['tasks:update'](id,{title:'Renamed'}),api['tasks:setCompleted'](id,true),
-        api['tasks:reorder'](planDate,[id])
+        api['tasks:reorder'](planDate,[id],[id])
       ])
     },date!)
     expect(results.slice(0,-1).every(r => r.ok)).toBe(true)
