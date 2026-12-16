@@ -1,0 +1,10 @@
+{
+  "before": 0,
+  "restored": 1,
+  "integrity": "ok",
+  "businessRowsEqual": true,
+  "foreignKeys": "ok",
+  "sidecars": [
+    ".sqlite"
+  ]
+}
