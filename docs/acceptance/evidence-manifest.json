@@ -57,6 +57,34 @@
         "workspace/74230730c01cf61559d4e47e65ad5dabf3e2d3e9": 49
       },
       "results": "Initial Electron and packaged 65/65 each. Repeat failures 47/50 and 49/50. Intermediate 73/74. Follow-ups 80/80 then 90/90 each. Latest dialog targeted 4/4 only. Conditional Pass."
+    },
+    {
+      "milestone": "M5",
+      "snapshotCommit": "4bb45dce17e3fd5cccbb7cc509f64293a3352896",
+      "testedCommitSHA": [
+        "4bb45dce17e3fd5cccbb7cc509f64293a3352896",
+        "2d1a4ca4ecadfc5a25605482e5d1f1396b24a963"
+      ],
+      "upgradeFrom": "e0433b5f6dd3da3c9fb0eb11ecc2980ba86a2aea",
+      "archiveFilename": "DayFlow-M5-evidence-4bb45dc.zip",
+      "sha256": "92667175dcc3007925f0bc6829211736e4215e9dcb09fabfe8af0168fe85cbfd",
+      "fileCount": 545,
+      "archiveSizeBytes": 104619648,
+      "sourceBytes": 107006670,
+      "verificationSummary": "Primary and backup CRC and SHA-256 verified. All indexed files extracted separately and matched by size and SHA-256. Count excludes index.json.",
+      "archiveLocation": "M5/4bb45dc/DayFlow-M5-evidence-4bb45dc.zip",
+      "created": "2026-12-16T12:30:29-08:00",
+      "groups": {
+        "tested/2d1a4ca4ecadfc5a25605482e5d1f1396b24a963": 169,
+        "lab/e0433b5f6dd3da3c9fb0eb11ecc2980ba86a2aea": 9,
+        "lab/2d1a4ca4ecadfc5a25605482e5d1f1396b24a963": 3,
+        "tested/4bb45dce17e3fd5cccbb7cc509f64293a3352896": 339,
+        "lab/4bb45dce17e3fd5cccbb7cc509f64293a3352896": 9,
+        "workspace/2d1a4ca4ecadfc5a25605482e5d1f1396b24a963": 4,
+        "workspace/3d528c7c7474661aa7fcb1203f42ca4116149639": 12
+      },
+      "results": "19/19 unit. Initial development 95/96 (SQLite child exit), packaged 95/96 (retry not committed). Separate full controls 96/96 each, SQLite 5/5, observed resize retry 3/3. Isolated NSIS upgrade and offline renderer passed. Original installer offline, real IME and owner cycle pending. Full audit 12 moderate and 1 high.",
+      "installerSHA256": "ecc702ce29da7a3f40346e90b686d9de704303f0abbf17bf5361e9b2dd1e4cbf"
     }
   ]
 }

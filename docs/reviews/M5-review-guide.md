@@ -1,0 +1,15 @@
+# M5 独立审查入口
+
+状态为待审。请先固定远端 codex/m5-release 的 SHA。批准的 M4 基线为 3d528c7c7474661aa7fcb1203f42ca4116149639。交付物、验收状态和预期行为见[报告](../reports/M5.md)、[验收矩阵](../acceptance/v0.1.0.md)、[人工清单](../acceptance/M5/Manual-Acceptance.html)和[证据清单](../acceptance/evidence-manifest.json)。
+
+```powershell
+git diff --check m4-approved HEAD
+git diff m4-approved HEAD -- src package.json package-lock.json electron-builder.yml tests
+git diff --exit-code 4bb45dce17e3fd5cccbb7cc509f64293a3352896 HEAD -- src tests build package.json package-lock.json electron-builder.yml
+```
+
+1. 确认运行代码与 M4 相同，版本、图标、依赖打包规则和测试增量可解释。锁文件只改根版本。按 README 在独立克隆执行，避免把含私人信息的原始日志加入 Git。
+2. 在获准的本机按[规范](../evidence-management.md)检查主包、备份、索引和各文件哈希。ZIP 以 tested、workspace 和 lab 分组。M3 的隔离构建以 lab-meta-M3 中源码 SHA 为准，原始 lab-ci-M3 和 lab-build-M3 日志的 commit 字段为调用脚本所在的 M5 HEAD。隔离身份在测试副本修改，仅用于升级实验。临时预检有未提交测试，不能代替干净克隆。
+3. 审核命令编号 00–15、16-contents、18-version 及 20–29。分开评估初跑和对照。关注 R04-view 打印通过后异常退出，以及从外部改结束时间至 12:00 后，用户再次调整开始边缘的路径。不得凭一次复测通过认定风险消失。
+4. 从冻结源码运行 `npm.cmd run test:e2e -- tests/e2e/db-review.spec.ts -g R04-view`。验证缺视图时拒绝打开、保留结构和记录。运行 `npm.cmd run test:e2e -- tests/e2e/range-race.spec.ts -g end-only`，确认旧操作被拒绝，重试得到 09:30–12:00，撤销回 09:00–12:00。需要打包版时按 README 指定 DAYFLOW_TEST_EXE。诊断副本只增加手势和 IPC 观测，见 ZIP 内 probe-source.ts。
+5. 区分原版 NSIS、隔离身份安装与 win-unpacked。试用无需安装。未获许可不要用正式安装器覆盖日常程序。断网安装、真实中文选词、实际一轮计划、独立结论和作者批准须单独记录。不要向公共仓库上传私有 ZIP、数据库或真实截图。
