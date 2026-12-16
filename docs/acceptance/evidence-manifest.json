@@ -1,0 +1,62 @@
+{
+  "snapshotCommit": "c1e967a6583417d0f621cc670ba02bbfc5dcd1b2",
+  "created": "2026-12-16T11:25:00-08:00",
+  "locationBase": "%USERPROFILE%/DayFlowEvidence",
+  "backupBase": "%LOCALAPPDATA%/DayFlowEvidenceBackup",
+  "archives": [
+    {
+      "milestone": "M3",
+      "testedCommitSHA": [
+        "e0433b5f6dd3da3c9fb0eb11ecc2980ba86a2aea"
+      ],
+      "archiveFilename": "DayFlow-M3-official-evidence-c1e967a.zip",
+      "sha256": "8712dcd740399d96fc89226ddef8dc769cfb4a7472ecf07e25a7abdb79c8abfd",
+      "fileCount": 11,
+      "archiveSizeBytes": 16497,
+      "sourceBytes": 44457,
+      "verificationSummary": "ZIP CRC and backup SHA-256 matched. All source files extracted and SHA-256 matched individually. File count excludes embedded index.json.",
+      "archiveLocation": "M3/c1e967a/DayFlow-M3-official-evidence-c1e967a.zip",
+      "created": "2026-12-16T11:25:00-08:00",
+      "groups": {
+        "release/e0433b5f6dd3da3c9fb0eb11ecc2980ba86a2aea": 11
+      },
+      "results": "M3 installed 55/56, dedicated 3/3 and follow-up 56/56. First exit unresolved."
+    },
+    {
+      "milestone": "M4",
+      "testedCommitSHA": [
+        "1058dd91a8c82d3bfc24b79ac824f1a96e0118ca",
+        "265aa53629ddf3f9560ccb96c92844c7c973549b",
+        "4b462e7623a903990ffa9b596682569f9a4ed2da",
+        "559ebe6626b43bc93e911a781fcc4ab2286f5bdc",
+        "74230730c01cf61559d4e47e65ad5dabf3e2d3e9",
+        "de04da8353e880b64dbd19afc39f839e40818162"
+      ],
+      "archiveFilename": "DayFlow-M4-evidence-c1e967a.zip",
+      "sha256": "5cdecd4f1111efcca5721989f7751cde9577f79983bf92bba51b1cfe8863fa6a",
+      "fileCount": 726,
+      "archiveSizeBytes": 77801265,
+      "sourceBytes": 83329056,
+      "verificationSummary": "ZIP CRC and backup SHA-256 matched. All source files extracted and SHA-256 matched individually. File count excludes embedded index.json.",
+      "archiveLocation": "M4/c1e967a/DayFlow-M4-evidence-c1e967a.zip",
+      "created": "2026-12-16T11:25:00-08:00",
+      "groups": {
+        "context": 3,
+        "checklist/265aa53629ddf3f9560ccb96c92844c7c973549b": 1,
+        "tested/265aa53629ddf3f9560ccb96c92844c7c973549b": 5,
+        "tested/4b462e7623a903990ffa9b596682569f9a4ed2da": 5,
+        "tested/559ebe6626b43bc93e911a781fcc4ab2286f5bdc": 100,
+        "workspace/0f6875f62c91c0d1a7d1717cbaf9bcdc378ccee9": 114,
+        "tested/de04da8353e880b64dbd19afc39f839e40818162": 183,
+        "workspace/51afb8fbf7276346f8857747d8b0cc5803e6105c": 10,
+        "workspace/6f96795b76868b00a5ff8db32cb5be36f0ce3343": 13,
+        "workspace/e0433b5f6dd3da3c9fb0eb11ecc2980ba86a2aea": 4,
+        "tested/1058dd91a8c82d3bfc24b79ac824f1a96e0118ca": 110,
+        "tested/74230730c01cf61559d4e47e65ad5dabf3e2d3e9": 83,
+        "workspace/6152b31537c9ad42f9a9b629475c532160199a3a": 46,
+        "workspace/74230730c01cf61559d4e47e65ad5dabf3e2d3e9": 49
+      },
+      "results": "Initial Electron and packaged 65/65 each. Repeat failures 47/50 and 49/50. Intermediate 73/74. Follow-ups 80/80 then 90/90 each. Latest dialog targeted 4/4 only. Conditional Pass."
+    }
+  ]
+}

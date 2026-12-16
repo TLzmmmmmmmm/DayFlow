@@ -1,8 +1,0 @@
-{
-  "backup": "C:\\Users\\35448\\AppData\\Local\\DayFlowBackup\\M4-before-7423073",
-  "method": "SQLite online backup including committed WAL, independently reopened restore copy",
-  "schema": 1,
-  "integrity": "ok",
-  "foreignKeyErrors": 0,
-  "allFiveTablesEqual": true
-}

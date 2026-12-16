@@ -22,3 +22,21 @@ playwright-report/
 *.tsbuildinfo
 Thumbs.db
 .DS_Store
+
+# DayFlow: verification artifacts live outside Git. Keep fixtures and approved keys.
+/docs/acceptance/**/raw/
+/docs/acceptance/**/traces/
+/docs/acceptance/**/screenshots/
+/docs/acceptance/**/*.json
+/docs/acceptance/**/*.png
+/docs/acceptance/**/*.zip
+/docs/acceptance/**/*.log
+/docs/acceptance/**/*.trace
+/docs/acceptance/**/*.jsonl
+/docs/acceptance/**/test-results/
+/docs/acceptance/**/videos/
+!/docs/acceptance/**/key/*.png
+!/docs/acceptance/**/evidence-manifest.json
+/DayFlowEvidence/
+/DayFlowEvidenceBackup/
+DayFlow-*-evidence-*.zip

@@ -1,1 +1,0 @@
-{"markdown": "# Instructions\n\n- Following Playwright test failed.\n- Explain why, be concise, respect Playwright best practices.\n- Provide a snippet of code with the fix, if possible.\n\n# Test info\n\n- Name: revision-ui.spec.ts >> M4-U01 U03 U04 geometry 1421\n- Location: tests\\e2e\\revision-ui.spec.ts:28:3\n\n# Error details\n\n```\nTest timeout of 30000ms exceeded.\n```"}
