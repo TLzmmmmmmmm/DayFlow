@@ -96,7 +96,8 @@ export function DayCalendar({ date, events, zoom, selected, setSelected, onRange
       eventContent={({event}) => {
         const item: ScheduleEvent = { ...event.extendedProps.item, startAtMs: event.start!.getTime(), endAtMs: event.end!.getTime() }
         const label = event.title + ' ' + eventTime(item)
-        return <div className="event" data-id={event.id} title={label}>
+        const tiny = hour*(item.endAtMs-item.startAtMs)/3600000 < 9
+        return <div className={tiny ? 'event tiny-event' : 'event'} data-id={event.id} title={label}>
           <span aria-hidden="true">{icons[item.category]}</span>
           <strong>{event.title}</strong><time>{eventTime(item)}</time>
         </div>

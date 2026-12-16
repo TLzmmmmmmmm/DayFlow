@@ -212,3 +212,17 @@ footer { color:var(--muted); font-size:.9rem; border-top:1px solid var(--line); 
 @media(max-width:570px) { .event-times { grid-template-columns:1fr; gap:0 } }
 
 .fold-offset { display:block; color:#e2c9ff; font-size:.78rem }
+
+.save-state { color:#c9bbff; font-size:.87rem; white-space:nowrap }
+.tasks-heading .save-state { margin-right:auto }
+footer { gap:.5rem }
+footer span:last-child { text-align:right }
+@media (max-width:900px) { footer span:last-child { display:none } }
+.task-list button:disabled,.task-list input:disabled { opacity:.55; cursor:default }
+.task-rows [role=alert] button { color:#c8a6ff; text-decoration:underline }
+
+.calendar .fc .fc-timegrid-event:has(.tiny-event) { margin-block:0 }
+.calendar .tiny-event { min-height:1px; background:var(--tone); padding:0 }
+.calendar .tiny-event strong { visibility:hidden }
+footer .selected-time { display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; color:#e6dcff }
+.agenda button[data-id] time { flex:none }

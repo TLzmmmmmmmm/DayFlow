@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
+import { useComposition } from '../hooks/useShortcuts'
 import { resolveLocal } from '../../shared/time'
 import { DateTime } from 'luxon'
 import type { ScheduleEvent } from '../../shared/schedule'
@@ -14,6 +15,7 @@ function later(local:string) {
 type Props = {seed:EditorSeed,zone:string,planning:Planning,close:()=>void}
 
 export function EventEditor({seed,zone,planning,close}:Props) {
+  const ime = useComposition()
   const item = 'item' in seed ? seed.item : undefined
   const local = (ms:number) => DateTime.fromMillis(ms,{zone}).toFormat(format)
   const initial = 'start' in seed ? seed.start : local(seed.item.startAtMs)
@@ -71,13 +73,16 @@ export function EventEditor({seed,zone,planning,close}:Props) {
     }
   }
 
-  return <dialog className="event-editor" ref={dialog} aria-labelledby="editor-heading"
+  return <dialog {...ime.handlers} className="event-editor" ref={dialog} aria-labelledby="editor-heading"
     onCancel={e => { e.preventDefault(); if (!busy.current) close() }}
     onKeyDown={e => {
-      if (e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229) return
+      if (ime.composing(e.nativeEvent)) {
+        if (e.key === 'Escape') e.preventDefault()
+        return
+      }
       if (e.key === 'Enter' && !e.shiftKey && !(e.target instanceof HTMLButtonElement)) {
         e.preventDefault()
-        void submit()
+        if (!e.repeat) void submit()
       }
     }}>
     <header><h2 id="editor-heading">{item ? 'Edit event' : 'New event'}</h2>

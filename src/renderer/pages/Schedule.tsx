@@ -1,3 +1,4 @@
+import { eventTime } from '../../shared/schedule'
 import { EventEditor, type EditorSeed } from '../components/EventEditor'
 import { useState } from 'react'
 import type { DateSelection } from '../components/WeekPicker'
@@ -14,7 +15,12 @@ export function Schedule({date, select, planning, openGoal}: Props) {
   const [zoom, setZoom] = useState(0)
   const [fitVersion, resetView] = useState(0)
   const [editor,setEditor] = useState<EditorSeed>()
+  const selected = planning.calendar.events.find(event => event.id === planning.calendar.selected)
   function create(start = date.toISODate()+'T09:00',end?:string) {
+    if (!planning.checklist.ready) {
+      planning.calendar.reportTimeError('Load this day before adding an event.')
+      return
+    }
     planning.calendar.setSelected(undefined)
     setEditor({start,end})
   }
@@ -22,7 +28,11 @@ export function Schedule({date, select, planning, openGoal}: Props) {
     const item = planning.calendar.events.find(e => e.id === id)
     if (item) setEditor({item})
   }
-  return <section className="workspace">
+  return <section className="workspace" onPointerDownCapture={e => {
+    if (!(e.target as Element).closest('.fc-event,.agenda [data-id],dialog,.zoom')) {
+      planning.calendar.setSelected(undefined)
+    }
+  }}>
     {editor && <EventEditor seed={editor} zone={date.zoneName} planning={planning}
       close={() => setEditor(undefined)}/>}
     <section className="center">
@@ -35,7 +45,12 @@ export function Schedule({date, select, planning, openGoal}: Props) {
         </div>
       </div>
       <DayCalendar create={create} edit={edit} key={fitVersion} date={date.toISODate()} {...planning.calendar} zoom={zoom}/>
-      <footer><span>Local SQLite</span><span>Drag to move · Select to resize</span></footer>
+      <footer>
+        <span className="save-state" aria-live="polite">{planning.status || 'Local SQLite'}</span>
+        {selected && selected.endAtMs-selected.startAtMs <= 15*60000
+          ? <span className="selected-time" title={selected.title}>{eventTime(selected)} · {selected.title}</span>
+          : <span>Drag to create · Double-click to edit · Ctrl+Z Undo</span>}
+      </footer>
     </section>
     <div className="panels">
       <section className="panel todos">

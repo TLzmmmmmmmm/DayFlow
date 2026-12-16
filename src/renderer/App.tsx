@@ -1,7 +1,8 @@
 import { Tasks } from './pages/Tasks'
 import { usePlanning } from './hooks/usePlanning'
 import { Schedule } from './pages/Schedule'
-import { useState, useEffect } from 'react'
+import { useShortcuts } from './hooks/useShortcuts'
+import { useState } from 'react'
 import { DateNavigator, localToday } from './components/DateNavigator'
 
 export function App() {
@@ -14,16 +15,7 @@ export function App() {
     navigate('tasks')
   }
   const {undo} = planning
-  useEffect(() => {
-    function shortcut(e:KeyboardEvent) {
-      if (!e.ctrlKey || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'z' || e.isComposing) return
-      if (e.target instanceof HTMLElement && (e.target.matches('input:not([type=checkbox]),textarea') || e.target.isContentEditable)) return
-      e.preventDefault()
-      undo()
-    }
-    window.addEventListener('keydown',shortcut)
-    return () => window.removeEventListener('keydown',shortcut)
-  },[undo])
+  useShortcuts(planning,page === 'schedule')
   if (planning.reloadRequired) return <main>
     <div role="alert" className="storage-error">
       Undo saved. Reload to see the restored data.
