@@ -64,6 +64,12 @@ nav button { width:100% }
 .panel { flex-shrink:0 }
 
 .tasks-heading { justify-content:space-between; gap:1rem }
+.tasks-heading h2 { line-height:1.15 }
+.tasks-heading .saved {
+  display:inline-grid; place-items:center; line-height:1; padding:.32rem .68rem;
+  border:1px solid #79ce9f; border-radius:999px; color:#135d38;
+  background:#d6f7e2; font-size:.8rem; font-weight:600;
+}
 .view-picker { display:flex; padding:3px; border-radius:11px; background:#1b1a34; border:1px solid var(--line) }
 .view-picker button { font-size:1rem; padding:0 1rem; color:var(--muted) }
 .view-picker [aria-pressed=true] { background:#41346d; color:white }
@@ -89,7 +95,11 @@ progress::-webkit-progress-value { border-radius:10px; background:linear-gradien
   .goal-editor { grid-template-columns:minmax(0,1fr); gap:1rem }
 }
 
-.delete-goal { display:block; margin:1rem 0 0 auto; padding:.45rem .6rem; color:#ffacbb; font-size:.9rem }
+.delete-goal {
+  display:block; margin:1rem 0 0 auto; padding:.56rem .95rem; font-size:.9rem;
+  color:#ffc1ce; background:#422039; border:1px solid #97445e; border-radius:.55rem;
+}
+.delete-goal:hover { background:#622742; border-color:#d06685 }
 .event-editor.confirm-goal {
   width:min(26rem,92vw); padding:1.5rem;
   text-align:center;

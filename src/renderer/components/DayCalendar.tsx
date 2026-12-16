@@ -9,7 +9,20 @@ import interactionPlugin from '@fullcalendar/interaction'
 import { eventTime, type ScheduleEvent } from '../../shared/schedule'
 
 const plugins = [timeGridPlugin, interactionPlugin]
-const icons = { study: '◫', work: '‹/›', personal: '♨', health: '↔', project: '◇', other: '○' }
+const icons = {
+  study: <path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/>,
+  work: <path d="M9 7V4h6v3M2 9q0-2 2-2h16q2 0 2 2v9q0 2-2 2H4q-2 0-2-2ZM2 12q10 4 20 0M12 13v3"/>,
+  health: <path d="M12 21 4 13C-2 6 7 0 12 6c5-6 14 0 8 7ZM6 12h3l2-3 2 6 2-3h3"/>,
+  other: <g fill="currentColor" stroke="none">{[5,12,19].map(x => <circle key={x} cx={x} cy="12" r="2"/>)}</g>
+}
+
+function CategoryIcon({category}:{category:ScheduleEvent['category']}) {
+  return <span className="category-icon" aria-hidden="true">
+    {category === 'personal' ? '♨' : category === 'project' ? '◇' :
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
+        strokeLinejoin="round" strokeLinecap="round">{icons[category]}</svg>}
+  </span>
+}
 
 function repeated(ms:number) {
   return DateTime.fromMillis(ms).getPossibleOffsets().length > 1
@@ -35,11 +48,12 @@ type Props = {
   zoom: number
   selected?: string
   setSelected: (id: string) => void
+  clearSaved: () => void
   reportTimeError: (message:string) => void
   onRangeChange: (original: ScheduleEvent, startAtMs: number, endAtMs: number) => Promise<{ok:boolean}>
 }
 
-export function DayCalendar({ date, events, zoom, selected, setSelected, onRangeChange,create,edit,reportTimeError }: Props) {
+export function DayCalendar({ date, events, zoom, selected, setSelected, onRangeChange,create,edit,clearSaved,reportTimeError }: Props) {
   const day = DateTime.fromISO(date)
   const fall = day.plus({days:1}).offset < day.offset
   // FullCalendar needs the last attempted range for a second gesture while
@@ -136,6 +150,8 @@ export function DayCalendar({ date, events, zoom, selected, setSelected, onRange
         create(arg.startStr.slice(0,16),arg.endStr.slice(0,16))
       }}
       eventClick={({event}) => setSelected(event.id)}
+      eventResizeStop={clearSaved}
+      eventDragStop={clearSaved}
       eventDrop={change => {
         const press = origin.current
         origin.current = undefined
@@ -150,7 +166,13 @@ export function DayCalendar({ date, events, zoom, selected, setSelected, onRange
         const press = origin.current
         origin.current = undefined
         const item = displayed.find(row => row.id === change.event.id)
-        if (!matchesRelease(press,change,item)) return change.revert()
+        if (!matchesRelease(press,change,item)) {
+          change.revert()
+          // FullCalendar restores the press-time event, which may predate
+          // a conflict refresh. Reapply the current controlled event list.
+          setPreviews(current => new Map(current))
+          return
+        }
         commit(change)
       }}
       slotEventOverlap={false} eventMinHeight={1} eventShortHeight={24}
@@ -165,7 +187,7 @@ export function DayCalendar({ date, events, zoom, selected, setSelected, onRange
         const label = event.title + ' ' + eventTime(item)
         const tiny = hour*(item.endAtMs-item.startAtMs)/3600000 < 9
         return <div className={tiny ? 'event tiny-event' : 'event'} data-id={event.id} title={item.notes.trim()?undefined:label}>
-          <span aria-hidden="true">{icons[item.category]}</span>
+          <CategoryIcon category={item.category}/>
           <strong>{event.title}</strong><NoteIcon notes={item.notes}/><time>{eventTime(item)}</time>
         </div>
       }}

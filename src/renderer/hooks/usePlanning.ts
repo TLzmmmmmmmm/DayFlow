@@ -161,7 +161,8 @@ export function usePlanning(date: DateTime<true>) {
     dismiss:() => { setError(''); if (visible) setFailedDay(undefined) },
     saveEvent,deleteEvent,
     calendar: { events:visible?.events ?? [],selected:visible?.events.some(e => e.id===selected) ? selected : undefined,
-      setSelected,onRangeChange,reportTimeError:setError },
+      setSelected,onRangeChange,reportTimeError:setError,
+      clearSaved:() => setLastWrite(previous => previous === 'Saved' ? '' : previous) },
     checklist: {
       tasks:visible?.tasks ?? [],date:day,
       ready:Boolean(visible), loadFailed:!visible && readError, reload,

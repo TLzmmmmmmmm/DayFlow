@@ -21,6 +21,10 @@ for (const kind of ['outside','wrong slot']) {
       await testSQL(app,`UPDATE events SET start_at_ms=${from},end_at_ms=${to} WHERE id='${id}'`)
       await page.reload()
       await expect(agenda).toHaveText('14:00 – 15:30')
+      const input = page.getByPlaceholder('Add a task…')
+      await input.fill('Earlier success')
+      await input.press('Enter')
+      await expect(page.locator('.save-state')).toHaveText('Saved')
       await block.click()
       await observe(app,page)
       const top = page.locator('.chosen .fc-event-resizer-start')
@@ -47,6 +51,7 @@ for (const kind of ['outside','wrong slot']) {
       const trace = await page.evaluate(() => Reflect.get(window,'resizeTrace')) as {name:string,start:number,end:number,slot:number,mounted:boolean,scroll:number}[]
       const views = [await block.locator('time').innerText(),await agenda.innerText()]
       writeFileSync(info.outputPath('guard.json'),JSON.stringify({kind,from,to,trace,...main,views})+'\n')
+      await expect(page.locator('.save-state')).toHaveText('Local SQLite')
       const down = trace.find(t => t.name === 'mousedown')!
       const up = trace.find(t => t.name === 'mouseup')!
       expect(up.slot-down.slot).toBe(6)

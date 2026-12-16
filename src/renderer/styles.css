@@ -104,7 +104,11 @@ footer { color:var(--muted); font-size:.9rem; border-top:1px solid var(--line); 
   border:1px solid var(--tone); border-left-width:6px;
   font-size:1.04rem; container-type:inline-size;
 }
-.event span { color:var(--tone); font:1.4rem 'Segoe UI Symbol' }
+.event span {
+  display:grid; place-items:center; flex:none; pointer-events:none;
+  color:var(--tone); font:1.4rem/1 'Segoe UI Symbol';
+}
+.category-icon svg { display:block; width:1.15rem; height:1.15rem }
 .event strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600 }
 .event time { margin-left:auto; color:#e0daf4; white-space:nowrap; font-size:.88rem }
 @container (width < 300px) { .event time { display:none } }

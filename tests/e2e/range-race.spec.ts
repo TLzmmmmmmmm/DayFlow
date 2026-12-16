@@ -29,7 +29,9 @@ async function record(app:ElectronApplication,page:Page,info:TestInfo) {
   const actual=await stored(page)
   const timeline=await block(page).locator('time').innerText()
   const agenda=await row(page).locator('time').innerText()
-  writeFileSync(info.outputPath('range.json'),JSON.stringify({calls,trace,actual,timeline,agenda},null,2)+'\n')
+  const status=await page.locator('.save-state').allTextContents()
+  const alert=await page.getByRole('alert').allTextContents()
+  writeFileSync(info.outputPath('range.json'),JSON.stringify({calls,trace,actual,timeline,agenda,status,alert},null,2)+'\n')
   console.log({calls:JSON.stringify(calls),actual,timeline,agenda})
   return calls
 }
@@ -182,8 +184,9 @@ test('M4-R05 rapid moves and resize while first acknowledgement is held',async (
 
 test('M4-R05 end-only conflict refreshes both views and a direct retry clears the hint',async ({},info)=>{
   const app=await launchSample(info.outputPath('retry'))
+  const page=await app.firstWindow()
   try {
-    const page=await app.firstWindow()
+    await observe(app,page)
     await views(page,'09:00 – 11:00')
     await block(page).click()
     await testSQL(app,`UPDATE events SET end_at_ms=end_at_ms+3600000 WHERE id='${id}'`)
@@ -195,8 +198,42 @@ test('M4-R05 end-only conflict refreshes both views and a direct retry clears th
     await drag(page,handle(page,'start'),.5)
     await views(page,'09:30 – 12:00')
     await expect(page.getByRole('alert')).toHaveCount(0)
+    await expect(page.locator('.save-state')).toHaveText('Saved')
+    const calls=await record(app,page,info)
+    expect(calls.map((call:{ok:boolean})=>call.ok)).toEqual([false,true])
     await page.getByLabel('Undo').click()
     await views(page,'09:00 – 12:00')
     expect(await stored(page)).toEqual(changed)
+  } finally {
+    try { if (info.errors.length) await record(app,page,info) }
+    finally { await app.close() }
+  }
+})
+
+test('M5-R02 refresh arriving during retry must not restore the stale grid',async ({},info)=>{
+  const app=await launchSample(info.outputPath('refresh'))
+  const page=await app.firstWindow()
+  try {
+    await views(page,'09:00 – 11:00')
+    await block(page).click()
+    await observe(app,page)
+    await testSQL(app,`UPDATE events SET end_at_ms=end_at_ms+3600000 WHERE id='${id}'`)
+    const changed=await stored(page)
+    await holdReads(page)
+    await drag(page,handle(page,'start'),.5)
+    await expect(page.getByRole('alert')).toContainText('time changed')
+    await pending(page,1)
+    await drag(page,handle(page,'start'),.5,()=>release(page))
+    await views(page,'09:00 – 12:00')
+    await expect(page.locator('.save-state')).toHaveText('Save failed')
+    expect(await stored(page)).toEqual(changed)
+    const calls=await record(app,page,info)
+    expect(calls.map((call:{ok:boolean})=>call.ok)).toEqual([false])
+    await drag(page,handle(page,'start'),.5)
+    await views(page,'09:30 – 12:00')
+    await expect(page.locator('.save-state')).toHaveText('Saved')
+    const saved=await stored(page)
+    expect(saved.updatedAtMs).toBeGreaterThan(changed.updatedAtMs)
+    expect(saved).toEqual({...changed,startAtMs:changed.startAtMs+1800000,updatedAtMs:saved.updatedAtMs})
   } finally {await app.close()}
 })

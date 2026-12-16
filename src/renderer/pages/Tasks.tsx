@@ -15,7 +15,8 @@ export function Tasks({ date, select, openSchedule, planning, goalEntry }: Props
   const count = planning.checklist.tasks.length
   return <section className="tasks-page">
     <header className="tasks-heading">
-      <h2>Tasks</h2><span className="save-state" aria-live="polite">{planning.status}</span>
+      <h2>Tasks</h2>
+      <span className={planning.status === 'Saved' ? 'save-state saved' : 'save-state'} aria-live="polite">{planning.status}</span>
       <div className="view-picker">
         <button aria-pressed={!showGoals} onClick={() => setShowGoals(false)}>Week plan</button>
         <button aria-pressed={showGoals} onClick={() => setShowGoals(true)}>Goals</button>
