@@ -109,8 +109,24 @@ export function usePlanning(date: DateTime<true>) {
       .sort((a,b) => a.startAtMs-b.startAtMs || a.id.localeCompare(b.id))
     return {...view,events}
   }
-  function saveEvent(draft:EventDraft,id?:string) {
-    return save(id ? api['events:update'](id,draft) : api['events:create'](draft),eventSaved)
+  function saveEvent(draft:EventDraft,seed?:ScheduleEvent) {
+    if (!seed) return save(api['events:create'](draft),eventSaved)
+    // Compare against what opened the dialog, never the latest React snapshot.
+    // The repository merges with the current row inside the write transaction.
+    const patch:Partial<EventDraft> = {}
+    const expected:Partial<EventDraft> = {}
+    const compare = <K extends keyof EventDraft,>(field:K) => {
+      if (draft[field] !== seed[field]) {
+        patch[field] = draft[field]
+        expected[field] = seed[field]
+      }
+    }
+    compare('title')
+    compare('notes')
+    compare('category')
+    compare('startAtMs')
+    compare('endAtMs')
+    return save(api['events:update'](seed.id,patch,expected),eventSaved)
   }
   function deleteEvent(id:string) {
     return save(api['events:delete'](id),view =>

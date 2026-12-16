@@ -29,7 +29,7 @@ export function Schedule({date, select, planning, openGoal}: Props) {
     if (item) setEditor({item})
   }
   return <section className="workspace" onPointerDownCapture={e => {
-    if (!(e.target as Element).closest('.fc-event,.agenda [data-id],dialog,.zoom')) {
+    if (!(e.target as Element).closest('.fc-event,.fold-rows,.agenda [data-id],dialog,.zoom')) {
       planning.calendar.setSelected(undefined)
     }
   }}>

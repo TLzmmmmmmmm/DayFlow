@@ -7,6 +7,8 @@ const columns = `SELECT id,title,category,notes,start_at_ms AS startAtMs,end_at_
   created_at_ms AS createdAtMs,updated_at_ms AS updatedAtMs FROM events`
 type Draft = Omit<ScheduleEvent,'id'|'createdAtMs'|'updatedAtMs'>
 
+export class EventConflict extends Error {}
+
 export class Events extends Repository {
   list(start:number,end:number) {
     eventRange.parse([start,end])
@@ -25,8 +27,14 @@ export class Events extends Repository {
       key,e.title,e.startAtMs,e.endAtMs,e.category,e.notes,now,now)
     return this.get(key)
   }
-  update(key:string,patch:Partial<Draft>) {
+  update(key:string,patch:Partial<Draft>,expected?:Partial<Draft>) {
     const current = this.get(key)
+    // Only compare the fields the editor changed, in the same transaction as the merge.
+    if (expected) {
+      for (const field of Object.keys(expected) as (keyof Draft)[]) {
+        if (expected[field] !== current[field] && patch[field] !== current[field]) throw new EventConflict()
+      }
+    }
     const {title,startAtMs,endAtMs,category,notes} = current
     const e = eventDraft.parse({title,startAtMs,endAtMs,category,notes,...patch})
     if (e.title === title && e.startAtMs === startAtMs && e.endAtMs === endAtMs &&

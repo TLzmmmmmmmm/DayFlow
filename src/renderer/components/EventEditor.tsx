@@ -29,7 +29,8 @@ export function EventEditor({seed,zone,planning,close}:Props) {
   const [title,setTitle] = useState(item?.title ?? '')
   const [notes,setNotes] = useState(item?.notes ?? '')
   const [category,setCategory] = useState<ScheduleEvent['category']>(item?.category ?? 'other')
-  const [error,setError] = useState('')
+  const [attempted,setAttempted] = useState(false)
+  const [storageError,setStorageError] = useState('')
   const [saving,setSaving] = useState(false)
   const busy = useRef(false)
   const dialog = useRef<HTMLDialogElement>(null)
@@ -41,26 +42,34 @@ export function EventEditor({seed,zone,planning,close}:Props) {
     return () => el.close()
   },[])
 
+  // Preserve database precision for an untouched minute, including the second fold.
+  function instant(options:number[],choice?:number) {
+    if (choice !== undefined && options.includes(Math.floor(choice/60000)*60000)) return choice
+    return options.length === 1 ? options[0] : undefined
+  }
+  const startAtMs = instant(starts,startChoice)
+  const endAtMs = instant(ends,endChoice)
+  function validate() {
+    if (!title.trim()) return 'Enter an event title.'
+    if (!starts.length || !ends.length) return (
+      (!starts.length ? 'Start' : 'End')+' time is missing or does not exist in '+zone+'. Choose another time.')
+    if (startAtMs === undefined || endAtMs === undefined) return 'Choose a UTC offset for each repeated time.'
+    if (startAtMs >= endAtMs) return 'End must be later than start.'
+    return ''
+  }
+  const validation = validate()
   async function submit(remove = false) {
     if (busy.current) return
-    const startAtMs = starts.length === 1 ? starts[0] : starts.find(ms => ms === startChoice)
-    const endAtMs = ends.length === 1 ? ends[0] : ends.find(ms => ms === endChoice)
-    if (!remove && !title.trim()) {
-      setError('Enter an event title.')
-      input.current?.focus()
+    if (!remove && validation) {
+      setAttempted(true)
+      if (!title.trim()) input.current?.focus()
       return
-    }
-    if (!remove) {
-      if (!starts.length || !ends.length) return setError(
-        (!starts.length ? 'Start' : 'End')+' time is missing or does not exist in '+zone+'. Choose another time.')
-      if (startAtMs === undefined || endAtMs === undefined) return setError('Choose a UTC offset for each repeated time.')
-      if (startAtMs >= endAtMs) return setError('End must be later than start.')
     }
     busy.current = true
     setSaving(true)
     const result = remove && item
       ? await planning.deleteEvent(item.id)
-      : await planning.saveEvent({title:title.trim(),startAtMs:startAtMs!,endAtMs:endAtMs!,category,notes},item?.id)
+      : await planning.saveEvent({title:title.trim(),startAtMs:startAtMs!,endAtMs:endAtMs!,category,notes},item)
     busy.current = false
     setSaving(false)
     if (result.ok) {
@@ -68,7 +77,7 @@ export function EventEditor({seed,zone,planning,close}:Props) {
       close()
     } else {
       planning.dismiss()
-      setError(result.error.message)
+      setStorageError(result.error.message)
       input.current?.focus()
     }
   }
@@ -108,7 +117,8 @@ export function EventEditor({seed,zone,planning,close}:Props) {
     </div>
     <label>Notes<textarea rows={2} value={notes} readOnly={saving} placeholder="Optional"
       onChange={e => setNotes(e.target.value)}/></label>
-    {error && <p role="alert">{error}</p>}
+    {attempted && validation && <p role="alert">{validation}</p>}
+    {storageError && <p role="alert">{storageError}</p>}
     <div className="editor-actions">
       {item && <button className="discard" disabled={saving} onClick={() => void submit(true)}>Delete event</button>}
       <button disabled={saving} onClick={close}>Cancel</button>
@@ -121,7 +131,7 @@ function Offset({label,zone,options,value,choose}:{
   label:string, zone:string, options:number[], value?:number, choose:(ms:number)=>void
 }) {
   return <label>{label} offset
-    <select value={value ?? ''} onChange={e => choose(Number(e.target.value))}>
+    <select value={value === undefined ? '' : Math.floor(value/60000)*60000} onChange={e => choose(Number(e.target.value))}>
       <option value="" disabled>Choose offset</option>
       {options.map(ms => <option key={ms} value={ms}>UTC{DateTime.fromMillis(ms,{zone}).toFormat('ZZ')}</option>)}
     </select>

@@ -226,3 +226,12 @@ footer span:last-child { text-align:right }
 .calendar .tiny-event strong { visibility:hidden }
 footer .selected-time { display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; color:#e6dcff }
 .agenda button[data-id] time { flex:none }
+
+.calendar { display:flex; flex-direction:column }
+.calendar-grid { min-height:0; flex:1 }
+.fold-rows { max-height:26%; overflow:auto; color:#d3c8ef; padding:.25rem }
+.fold-rows .event { height:auto; width:100%; padding:.4rem; margin:.3rem 0; flex-wrap:wrap; cursor:pointer }
+.fold-rows .event[aria-pressed=true] { outline:2px solid #e2d6ff }
+.fold-rows .event time { display:block; white-space:normal }
+.agenda button:has(.fold-offset) { flex-wrap:wrap }
+.agenda button:has(.fold-offset) span { max-width:calc(100% - 1.5rem) }

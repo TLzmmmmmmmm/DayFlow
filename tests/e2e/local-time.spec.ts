@@ -37,6 +37,7 @@ for (const date of ['2026-03-08','2026-11-01']) {
         await page.getByLabel('Start offset').selectOption({label:'UTC-08:00'})
         await end.fill(date+'T02:30')
       }
+      await expect(page.locator("dialog [role=alert]")).toHaveCount(0)
       await page.screenshot({path:info.outputPath(spring?'spring.png':'fall.png')})
       await title.press('Enter')
       await expect(page.locator('dialog')).toHaveCount(0)

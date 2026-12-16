@@ -30,6 +30,8 @@ test('M4 timeline click, drag selection, edit from both views, restore same ID',
     await expect(fields.last()).toHaveValue(date+'T09:30')
     await title(page).press('Enter')
     await expect(page.getByRole('alert')).toContainText('title')
+    await title(page).fill('Corrected')
+    await expect(page.getByRole('alert')).toHaveCount(0)
     await title(page).press('Escape')
     await expect(page.locator(row)).toHaveCount(0)
     const a = (await slots.nth(36).boundingBox())!
@@ -56,6 +58,7 @@ test('M4 timeline click, drag selection, edit from both views, restore same ID',
     await page.getByRole('button',{name:'Save',exact:true}).click()
     await expect(page.getByRole('alert')).toContainText('later')
     await fields.last().fill(date+'T10:42')
+    await expect(page.getByRole('alert')).toHaveCount(0)
     await title(page).press('Enter')
     await expect(agenda).toContainText('09:17 – 10:42')
     await expect(agenda).toHaveClass(/study/)

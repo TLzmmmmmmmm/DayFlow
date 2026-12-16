@@ -2,6 +2,7 @@ import { ipcMain, type BrowserWindow } from 'electron'
 import type Database from 'better-sqlite3'
 import { z } from 'zod'
 import { dateRange, eventRange, taskDraft, eventDraft, eventFields, title, day, id } from '../../shared/schemas'
+import { EventConflict } from '../db/event-repository'
 import { OrderConflict } from '../db/task-repository'
 import { PlanningService } from '../services/planning-service'
 
@@ -23,7 +24,10 @@ function handlers(db: Database.Database) {
       (d,ids,expected) => service.write(s => s.tasks.reorder(d,ids,expected))),
     'events:list': validated(eventRange,(a,b) => service.lists.events.list(a,b)),
     'events:create': validated(z.tuple([eventDraft]),d => service.write(s => s.events.create(d))),
-    'events:update': validated(z.tuple([id,eventFields.partial()]),(k,p) => service.write(s => s.events.update(k,p))),
+    'events:update': validated(z.union([
+      z.tuple([id,eventFields.partial()]),
+      z.tuple([id,eventFields.partial(),eventFields.partial()])
+    ]),(...args) => service.write(s => s.events.update(args[0],args[1],args[2]))),
     'events:delete': validated(z.tuple([id]),k => service.write(s => s.events.delete(k))),
     'goals:list': validated(z.tuple([]),() => service.lists.goals.list()),
     'goals:create': validated(z.tuple([title]),name => service.write(s => s.goals.create(name))),
@@ -55,6 +59,9 @@ export function registerPlanning(win:BrowserWindow, trusted:string, db:Database.
       try {
         return {ok:true,data:Reflect.apply(run,undefined,args)}
       } catch (error) {
+        if (error instanceof EventConflict) {
+          return {ok:false,error:{code:'EVENT_CONFLICT',message:'This field changed. Copy your draft and reopen the event to review the latest values.'}}
+        }
         if (error instanceof OrderConflict) {
           return {ok:false,error:{code:'ORDER_CONFLICT',message:'The list changed. Check its order and try again.'}}
         }

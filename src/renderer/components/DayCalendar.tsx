@@ -1,3 +1,4 @@
+import { DateTime } from 'luxon'
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { EventChangeArg } from '@fullcalendar/core'
 import { matchesRelease, resizeOrigin, wall } from './resize-guard'
@@ -8,6 +9,22 @@ import { eventTime, type ScheduleEvent } from '../../shared/schedule'
 
 const plugins = [timeGridPlugin, interactionPlugin]
 const icons = { study: '◫', work: '‹/›', personal: '♨', health: '↔', project: '◇', other: '○' }
+
+function repeated(ms:number) {
+  return DateTime.fromMillis(ms).getPossibleOffsets().length > 1
+}
+
+// FullCalendar has a single row per local minute. A second occurrence can be
+// normalized to the first, or even yield a null end for a backward wall range.
+function needsOffsetRow(item:ScheduleEvent) {
+  if (wall(item.endAtMs) <= wall(item.startAtMs)) return true
+  return [item.startAtMs,item.endAtMs].some(ms =>
+    DateTime.fromMillis(ms).getPossibleOffsets().some(candidate => candidate.toMillis() < ms))
+}
+
+function offsetLabel(ms:number) {
+  return DateTime.fromMillis(ms).toFormat("HH:mm 'UTC'ZZ")
+}
 
 type Props = {
   create: (start:string,end?:string) => void
@@ -22,6 +39,14 @@ type Props = {
 }
 
 export function DayCalendar({ date, events, zoom, selected, setSelected, onRangeChange,create,edit,reportTimeError }: Props) {
+  const day = DateTime.fromISO(date)
+  const fall = day.plus({days:1}).offset < day.offset
+  const offsetRows:ScheduleEvent[] = []
+  const gridRows:ScheduleEvent[] = []
+  for (const item of events) {
+    if (needsOffsetRow(item)) offsetRows.push(item)
+    else gridRows.push(item)
+  }
   const origin = useRef<ReturnType<typeof resizeOrigin>>(undefined)
   const pending = useRef(new Map<string,Promise<{ok:boolean}>>())
   const container = useRef<HTMLDivElement>(null)
@@ -44,6 +69,14 @@ export function DayCalendar({ date, events, zoom, selected, setSelected, onRange
       reportTimeError('The drop time changed. Choose a valid local time in the editor.')
       return
     }
+    // Only the first occurrence exists in the grid. Never infer an offset
+    // for a resized edge. A body drop keeps the documented first-slot rule.
+    if (moveBy === undefined && ((start !== original.startAtMs && repeated(start)) ||
+        (end !== original.endAtMs && repeated(end)))) {
+      revert()
+      reportTimeError('Repeated hour. Choose the UTC offset in the event editor.')
+      return
+    }
     const request = onRangeChange(event.id,start,end)
     pending.current.set(event.id,request)
     void request.then(result => {
@@ -54,7 +87,16 @@ export function DayCalendar({ date, events, zoom, selected, setSelected, onRange
   }
   // Match the 15-minute hit grid so centered drags stay on their intended snap.
   const hour = Math.max(26, Math.ceil(height / 17 * Math.pow(1.25, zoom)))
-  return <div className="calendar" ref={container}
+  return <div className="calendar">
+    {(fall || offsetRows.length > 0) && <div className="fold-rows">
+      <small>Repeated hour · Grid moves use the first occurrence. Double-click to choose an offset.</small>
+      {offsetRows.map(item => <button key={item.id} className={'event '+item.category} data-id={item.id}
+        aria-pressed={item.id===selected} onClick={() => setSelected(item.id)} onDoubleClick={() => edit(item.id)}>
+        <strong>{item.title}</strong>
+        <time>{offsetLabel(item.startAtMs)} – {offsetLabel(item.endAtMs)}</time>
+      </button>)}
+    </div>}
+    <div className="calendar-grid" ref={container}
     onDoubleClick={e => {
       const key = (e.target as Element).closest('.fc-event')?.querySelector<HTMLElement>('[data-id]')?.dataset.id
       if (key) edit(key)
@@ -89,12 +131,14 @@ export function DayCalendar({ date, events, zoom, selected, setSelected, onRange
         commit(change)
       }}
       slotEventOverlap={false} eventMinHeight={1} eventShortHeight={24}
-      events={events.map(event => ({
+      events={gridRows.map(event => ({
         id: event.id, start: event.startAtMs, end: event.endAtMs, title: event.title,
         classNames: event.id === selected ? [event.category, 'chosen'] : [event.category], extendedProps: { item: event }
       }))}
       eventContent={({event}) => {
-        const item: ScheduleEvent = { ...event.extendedProps.item, startAtMs: event.start!.getTime(), endAtMs: event.end!.getTime() }
+        const original:ScheduleEvent = event.extendedProps.item
+        const item = { ...original, startAtMs: event.start?.getTime() ?? original.startAtMs,
+          endAtMs: event.end?.getTime() ?? original.endAtMs }
         const label = event.title + ' ' + eventTime(item)
         const tiny = hour*(item.endAtMs-item.startAtMs)/3600000 < 9
         return <div className={tiny ? 'event tiny-event' : 'event'} data-id={event.id} title={label}>
@@ -103,5 +147,6 @@ export function DayCalendar({ date, events, zoom, selected, setSelected, onRange
         </div>
       }}
     />}
+    </div>
   </div>
 }
