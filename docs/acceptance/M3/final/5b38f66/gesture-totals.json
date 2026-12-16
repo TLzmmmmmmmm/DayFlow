@@ -1,0 +1,13 @@
+{
+  "commit": "5b38f6695ee2b6dc0b953273fcb953e7eddc008b",
+  "counts": {
+    "files": 40,
+    "eventResize": 180,
+    "events:update": 200,
+    "handleDown": 200,
+    "eventResizeStart": 200,
+    "eventResizeStop": 200,
+    "finalRowsAndBothViews": 50,
+    "eventDrop": 20
+  }
+}

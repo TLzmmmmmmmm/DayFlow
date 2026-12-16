@@ -1,0 +1,13 @@
+{
+  "commit": "5b38f6695ee2b6dc0b953273fcb953e7eddc008b",
+  "command": [
+    "npm.cmd",
+    "test"
+  ],
+  "executable": null,
+  "start": "2026-12-15T17:27:41.369978-08:00",
+  "end": "2026-12-15T17:27:47.954295-08:00",
+  "exitCode": 0,
+  "stdout": "\n> dayflow@0.1.0-alpha.0 test\n> vitest run\n\n\n RUN  v5.1.2 C:/Users/35448/AppData/Local/Temp/DayFlow-verify-5b38f66-4of7b0ns\n\n\n Test Files  6 passed (6)\n      Tests  16 passed (16)\n   Start at  17:27:44\n   Duration  3.66s (transform 52%, import 24%, tests 16%, worker 8%)\n\n",
+  "stderr": ""
+}

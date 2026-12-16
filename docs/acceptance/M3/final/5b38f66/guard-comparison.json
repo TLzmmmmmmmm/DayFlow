@@ -1,0 +1,442 @@
+[
+  {
+    "stage": "before",
+    "kind": "outside",
+    "raw": "before/resize-guard-M3-R07-outsid-8fea3-nnot-persist-a-false-resize/guard.json",
+    "gesture": [
+      {
+        "name": "mousedown",
+        "y": 409,
+        "slot": 56,
+        "scroll": 323,
+        "mounted": true,
+        "buttons": 1
+      },
+      {
+        "name": "mousemove",
+        "y": 78,
+        "slot": 27,
+        "scroll": 323,
+        "mounted": true,
+        "buttons": 0
+      },
+      {
+        "name": "mouseup",
+        "y": 478,
+        "slot": 62,
+        "scroll": 323,
+        "mounted": true,
+        "buttons": 0
+      }
+    ],
+    "callbacks": [],
+    "updates": [],
+    "row": {
+      "start_at_ms": 1797372000000,
+      "end_at_ms": 1797377400000
+    },
+    "views": [
+      "14:00 – 15:30",
+      "14:00 – 15:30"
+    ]
+  },
+  {
+    "stage": "before",
+    "kind": "wrong slot",
+    "raw": "before/resize-guard-M3-R07-wrong--2198b-nnot-persist-a-false-resize/guard.json",
+    "gesture": [
+      {
+        "name": "mousedown",
+        "y": 409,
+        "slot": 56,
+        "scroll": 323,
+        "mounted": true,
+        "buttons": 1
+      },
+      {
+        "name": "mousemove",
+        "y": 283,
+        "slot": 45,
+        "scroll": 323,
+        "mounted": true,
+        "buttons": 0
+      },
+      {
+        "name": "mouseup",
+        "y": 478,
+        "slot": 62,
+        "scroll": 323,
+        "mounted": true,
+        "buttons": 0
+      }
+    ],
+    "callbacks": [
+      [
+        1797362100000,
+        1797377400000
+      ]
+    ],
+    "updates": [
+      {
+        "startAtMs": 1797362100000,
+        "endAtMs": 1797377400000
+      }
+    ],
+    "row": {
+      "start_at_ms": 1797362100000,
+      "end_at_ms": 1797377400000
+    },
+    "views": [
+      "11:15 – 15:30",
+      "11:15 – 15:30"
+    ]
+  },
+  {
+    "stage": "development",
+    "kind": "outside",
+    "raw": "5b38f66/development/resize-guard-M3-R07-outsid-8fea3-nnot-persist-a-false-resize/guard.json",
+    "gesture": [
+      {
+        "name": "mousedown",
+        "y": 409,
+        "slot": 56,
+        "scroll": 323,
+        "mounted": true,
+        "buttons": 1
+      },
+      {
+        "name": "mousemove",
+        "y": 78,
+        "slot": 27,
+        "scroll": 323,
+        "mounted": true,
+        "buttons": 0
+      },
+      {
+        "name": "mouseup",
+        "y": 478,
+        "slot": 62,
+        "scroll": 323,
+        "mounted": true,
+        "buttons": 0
+      }
+    ],
+    "callbacks": [],
+    "updates": [],
+    "row": {
+      "start_at_ms": 1797372000000,
+      "end_at_ms": 1797377400000
+    },
+    "views": [
+      "14:00 – 15:30",
+      "14:00 – 15:30"
+    ]
+  },
+  {
+    "stage": "development",
+    "kind": "wrong slot",
+    "raw": "5b38f66/development/resize-guard-M3-R07-wrong--2198b-nnot-persist-a-false-resize/guard.json",
+    "gesture": [
+      {
+        "name": "mousedown",
+        "y": 409,
+        "slot": 56,
+        "scroll": 323,
+        "mounted": true,
+        "buttons": 1
+      },
+      {
+        "name": "mousemove",
+        "y": 283,
+        "slot": 45,
+        "scroll": 323,
+        "mounted": true,
+        "buttons": 0
+      },
+      {
+        "name": "mouseup",
+        "y": 478,
+        "slot": 62,
+        "scroll": 323,
+        "mounted": true,
+        "buttons": 0
+      }
+    ],
+    "callbacks": [
+      [
+        1797362100000,
+        1797377400000
+      ]
+    ],
+    "updates": [],
+    "row": {
+      "start_at_ms": 1797372000000,
+      "end_at_ms": 1797377400000
+    },
+    "views": [
+      "14:00 – 15:30",
+      "14:00 – 15:30"
+    ]
+  },
+  {
+    "stage": "preview",
+    "kind": "outside",
+    "raw": "5b38f66/preview/resize-guard-M3-R07-outsid-8fea3-nnot-persist-a-false-resize/guard.json",
+    "gesture": [
+      {
+        "name": "mousedown",
+        "y": 409,
+        "slot": 56,
+        "scroll": 323,
+        "mounted": true,
+        "buttons": 1
+      },
+      {
+        "name": "mousemove",
+        "y": 78,
+        "slot": 27,
+        "scroll": 323,
+        "mounted": true,
+        "buttons": 0
+      },
+      {
+        "name": "mouseup",
+        "y": 478,
+        "slot": 62,
+        "scroll": 323,
+        "mounted": true,
+        "buttons": 0
+      }
+    ],
+    "callbacks": [],
+    "updates": [],
+    "row": {
+      "start_at_ms": 1797372000000,
+      "end_at_ms": 1797377400000
+    },
+    "views": [
+      "14:00 – 15:30",
+      "14:00 – 15:30"
+    ]
+  },
+  {
+    "stage": "preview",
+    "kind": "wrong slot",
+    "raw": "5b38f66/preview/resize-guard-M3-R07-wrong--2198b-nnot-persist-a-false-resize/guard.json",
+    "gesture": [
+      {
+        "name": "mousedown",
+        "y": 409,
+        "slot": 56,
+        "scroll": 323,
+        "mounted": true,
+        "buttons": 1
+      },
+      {
+        "name": "mousemove",
+        "y": 283,
+        "slot": 45,
+        "scroll": 323,
+        "mounted": true,
+        "buttons": 0
+      },
+      {
+        "name": "mouseup",
+        "y": 478,
+        "slot": 62,
+        "scroll": 323,
+        "mounted": true,
+        "buttons": 0
+      }
+    ],
+    "callbacks": [
+      [
+        1797362100000,
+        1797377400000
+      ]
+    ],
+    "updates": [],
+    "row": {
+      "start_at_ms": 1797372000000,
+      "end_at_ms": 1797377400000
+    },
+    "views": [
+      "14:00 – 15:30",
+      "14:00 – 15:30"
+    ]
+  },
+  {
+    "stage": "safety",
+    "kind": "outside",
+    "raw": "5b38f66/safety/resize-guard-M3-R07-outsid-8fea3-nnot-persist-a-false-resize/guard.json",
+    "gesture": [
+      {
+        "name": "mousedown",
+        "y": 409,
+        "slot": 56,
+        "scroll": 323,
+        "mounted": true,
+        "buttons": 1
+      },
+      {
+        "name": "mousemove",
+        "y": 78,
+        "slot": 27,
+        "scroll": 323,
+        "mounted": true,
+        "buttons": 0
+      },
+      {
+        "name": "mouseup",
+        "y": 478,
+        "slot": 62,
+        "scroll": 323,
+        "mounted": true,
+        "buttons": 0
+      }
+    ],
+    "callbacks": [],
+    "updates": [],
+    "row": {
+      "start_at_ms": 1797372000000,
+      "end_at_ms": 1797377400000
+    },
+    "views": [
+      "14:00 – 15:30",
+      "14:00 – 15:30"
+    ]
+  },
+  {
+    "stage": "safety",
+    "kind": "wrong slot",
+    "raw": "5b38f66/safety/resize-guard-M3-R07-wrong--2198b-nnot-persist-a-false-resize/guard.json",
+    "gesture": [
+      {
+        "name": "mousedown",
+        "y": 409,
+        "slot": 56,
+        "scroll": 323,
+        "mounted": true,
+        "buttons": 1
+      },
+      {
+        "name": "mousemove",
+        "y": 283,
+        "slot": 45,
+        "scroll": 323,
+        "mounted": true,
+        "buttons": 0
+      },
+      {
+        "name": "mouseup",
+        "y": 478,
+        "slot": 62,
+        "scroll": 323,
+        "mounted": true,
+        "buttons": 0
+      }
+    ],
+    "callbacks": [
+      [
+        1797362100000,
+        1797377400000
+      ]
+    ],
+    "updates": [],
+    "row": {
+      "start_at_ms": 1797372000000,
+      "end_at_ms": 1797377400000
+    },
+    "views": [
+      "14:00 – 15:30",
+      "14:00 – 15:30"
+    ]
+  },
+  {
+    "stage": "parallel",
+    "kind": "outside",
+    "raw": "5b38f66/22-parallel-resize/resize-guard-M3-R07-outsid-8fea3-nnot-persist-a-false-resize/guard.json",
+    "gesture": [
+      {
+        "name": "mousedown",
+        "y": 409,
+        "slot": 56,
+        "scroll": 323,
+        "mounted": true,
+        "buttons": 1
+      },
+      {
+        "name": "mousemove",
+        "y": 78,
+        "slot": 27,
+        "scroll": 323,
+        "mounted": true,
+        "buttons": 0
+      },
+      {
+        "name": "mouseup",
+        "y": 478,
+        "slot": 62,
+        "scroll": 323,
+        "mounted": true,
+        "buttons": 0
+      }
+    ],
+    "callbacks": [],
+    "updates": [],
+    "row": {
+      "start_at_ms": 1797372000000,
+      "end_at_ms": 1797377400000
+    },
+    "views": [
+      "14:00 – 15:30",
+      "14:00 – 15:30"
+    ]
+  },
+  {
+    "stage": "parallel",
+    "kind": "wrong slot",
+    "raw": "5b38f66/22-parallel-resize/resize-guard-M3-R07-wrong--2198b-nnot-persist-a-false-resize/guard.json",
+    "gesture": [
+      {
+        "name": "mousedown",
+        "y": 409,
+        "slot": 56,
+        "scroll": 323,
+        "mounted": true,
+        "buttons": 1
+      },
+      {
+        "name": "mousemove",
+        "y": 283,
+        "slot": 45,
+        "scroll": 323,
+        "mounted": true,
+        "buttons": 0
+      },
+      {
+        "name": "mouseup",
+        "y": 478,
+        "slot": 62,
+        "scroll": 323,
+        "mounted": true,
+        "buttons": 0
+      }
+    ],
+    "callbacks": [
+      [
+        1797362100000,
+        1797377400000
+      ]
+    ],
+    "updates": [],
+    "row": {
+      "start_at_ms": 1797372000000,
+      "end_at_ms": 1797377400000
+    },
+    "views": [
+      "14:00 – 15:30",
+      "14:00 – 15:30"
+    ]
+  }
+]

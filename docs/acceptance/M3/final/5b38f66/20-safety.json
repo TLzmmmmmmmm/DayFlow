@@ -1,0 +1,17 @@
+{
+  "commit": "5b38f6695ee2b6dc0b953273fcb953e7eddc008b",
+  "command": [
+    "npm.cmd",
+    "run",
+    "test:e2e",
+    "--",
+    "tests/e2e/resize-guard.spec.ts",
+    "tests/e2e/resize-boundaries.spec.ts"
+  ],
+  "executable": "C:\\Users\\35448\\AppData\\Local\\Temp\\DayFlow-verify-5b38f66-4of7b0ns\\release\\win-unpacked\\DayFlow M3 Preview.exe",
+  "start": "2026-12-15T17:34:10.074603-08:00",
+  "end": "2026-12-15T17:34:24.428727-08:00",
+  "exitCode": 0,
+  "stdout": "\n> dayflow@0.1.0-alpha.0 test:e2e\n> playwright test tests/e2e/resize-guard.spec.ts tests/e2e/resize-boundaries.spec.ts\n\n\nRunning 7 tests using 1 worker\n\n{\n  scenario: 'spring',\n  start: '2026-03-08T09:00Z',\n  after: '2026-03-08T11:30Z',\n  label: '01:00 – 04:30'\n}\n  ok 1 tests\\e2e\\resize-boundaries.spec.ts:14:3 › M3-R07 valid end resize across spring (1.3s)\n{\n  scenario: 'fall',\n  start: '2026-11-01T08:00Z',\n  after: '2026-11-01T10:30Z',\n  label: '01:00 – 02:30'\n}\n  ok 2 tests\\e2e\\resize-boundaries.spec.ts:14:3 › M3-R07 valid end resize across fall (1.3s)\n{\n  scenario: 'midnight',\n  start: '2026-12-16T07:00Z',\n  after: '2026-12-16T09:30Z',\n  label: '23:00 – 01:30'\n}\n  ok 3 tests\\e2e\\resize-boundaries.spec.ts:14:3 › M3-R07 valid end resize across midnight (1.3s)\n  ok 4 tests\\e2e\\resize-boundaries.spec.ts:39:1 › M3-R07 zoomed drag includes grid scrolling between press and release (1.3s)\n  ok 5 tests\\e2e\\resize-guard.spec.ts:10:3 › M3-R07 outside final move cannot persist a false resize (1.5s)\n  ok 6 tests\\e2e\\resize-guard.spec.ts:10:3 › M3-R07 wrong slot final move cannot persist a false resize (1.7s)\n  ok 7 tests\\e2e\\resize-guard.spec.ts:69:1 › M3-R07 remount during resize cannot write from a detached grid (1.4s)\n\n  7 passed (12.0s)\n",
+  "stderr": "(node:35832) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:16320) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n"
+}
