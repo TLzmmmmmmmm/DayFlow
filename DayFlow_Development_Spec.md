@@ -29,7 +29,7 @@
 | M2 Author Approval | APPROVED |
 | M2 Learning | DEFERRED BY PROJECT OWNER |
 | M3 | M3.1–M3.5 已实现，标准 Electron、正式打包与独立 Preview 均通过开发回归，历史启动阻塞已在本机解除。[验收记录](docs/acceptance/M3.md) · 2026-12-15 M3 Approved / Completed。独立审查及作者批准 APPROVED，人工验收 PASSED，阻塞项 0。Learning 为 DEFERRED BY PROJECT OWNER。 R07-A 进入 M4.2 跟踪。 |
-| M4 | [M4.1–M4.3 已实现](docs/reports/M4.md)，[独立初审](docs/reviews/M4-independent-review.md) CONDITIONAL PASS。[专项修复和开发证据](docs/acceptance/M4.md)已补充。[独立复审](docs/reviews/M4-independent-re-review.md) CONDITIONAL PASS。U01–U04 作者复验通过，R05 和 U05–U07 待最终复审、真实中文输入法及作者验收批准，M5 未启动。 |
+| M4 | 2026-12-16 [Approved / Completed](docs/acceptance/M4.md)。[独立最终复审](docs/reviews/M4-independent-re-review.md)、人工验收及证据管理通过。Learning DEFERRED BY PROJECT OWNER。 |
 
 ## 1. 背景与目标
 
@@ -529,7 +529,7 @@ dayflow/
 - R05 移动及调整两端须在写事务内核对原始起止时间。冲突时回退并重读双视图，提示重新调整，不产生 Undo。独立的标题、分类、备注修改应保留。
 - U05–U06 所有新增待办、目标和步骤输入行统一加号及回车提示。时间轴和右栏共用视觉居中的 Notes 图标。
 - U07 作者反馈无法删除目标。Tasks 中删除整个目标前确认名称及步骤数，核对步骤成员及顺序，原子删除目标和步骤。允许取消、失败重试及同一会话一次跨页撤销，不影响同名待办和事件。
-- 验证包含延迟确认、独立连接、连续手势、失败回滚、重启和宽窄窗口。U05–U07 等待作者复验。
+- 验证包含延迟确认、独立连接、连续手势、失败回滚、重启和宽窄窗口。U05–U07 已由作者复验通过。
 
 ## 验收证据长期规范（M4 归档、M5 起持续适用）
 
