@@ -98,3 +98,51 @@ test('M4-U07 stale confirmation cannot delete an external step',async ({},info)=
     expect((await goals(page))[0].steps[0].title).toBe('External')
   } finally {await app.close()}
 })
+
+test('Goal confirmation centers message and equal actions at both widths',async ({},info)=>{
+  const app=await launchDayFlow(info.outputPath('dialog'))
+  try {
+    const page=await app.firstWindow()
+    await page.getByRole('button',{name:'Tasks',exact:true}).click()
+    await page.getByRole('button',{name:'Goals',exact:true}).click()
+    for (const width of [1421,1050]) {
+      await page.setViewportSize({width,height:width===1421?941:760})
+      const name=width===1421?'2':'项目验收 · '+ 'LongGoalTitle'.repeat(6)
+      await add(page,'Add a goal',name)
+      await expect(page.getByLabel('Goal name')).toHaveValue(name)
+      await page.getByRole('button',{name:'Delete goal',exact:true}).click()
+      const dialog=page.getByRole('dialog')
+      await expect(dialog).toContainText(name)
+      await dialog.screenshot({path:info.outputPath('confirm-'+width+'.png')})
+      const layout=await dialog.evaluate(el=>{
+        const box=el.getBoundingClientRect()
+        const [a,b]=Array.from(el.querySelectorAll('button'))
+        const left=a.getBoundingClientRect(),right=b.getBoundingClientRect()
+        const offsets=Array.from(el.querySelectorAll('h2,p,button')).flatMap(node=>{
+          const range=document.createRange()
+          range.selectNodeContents(node)
+          const target=node.matches('button')?node.getBoundingClientRect():box
+          // React renders the title and step count in separate text nodes.
+          const lines=new Map<number,{left:number,right:number}>()
+          for (const r of range.getClientRects()) {
+            const line=lines.get(r.top) ?? {left:r.left,right:r.right}
+            lines.set(r.top,{left:Math.min(line.left,r.left),right:Math.max(line.right,r.right)})
+          }
+          return Array.from(lines.values(),r=>Math.abs((r.left+r.right)/2-target.left-target.width/2))
+        })
+        return {offsets,overflow:el.scrollWidth-el.clientWidth,
+          delta:Math.abs(left.width-right.width)+Math.abs(left.height-right.height),
+          center:Math.abs(left.left+right.right-box.left-box.right)/2,gap:right.left-left.right,
+          cancel:getComputedStyle(a).backgroundColor,remove:getComputedStyle(b).backgroundColor}
+      })
+      expect(Math.max(...layout.offsets)).toBeLessThanOrEqual(1)
+      expect(layout.overflow).toBe(0)
+      expect(layout.delta).toBe(0)
+      expect(layout.center).toBeLessThanOrEqual(1)
+      expect(layout.gap).toBeGreaterThanOrEqual(12)
+      expect(layout.cancel).not.toBe('rgba(0, 0, 0, 0)')
+      expect(layout.cancel).not.toBe(layout.remove)
+      await dialog.getByText('Cancel').click()
+    }
+  } finally {await app.close()}
+})

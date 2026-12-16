@@ -90,6 +90,21 @@ progress::-webkit-progress-value { border-radius:10px; background:linear-gradien
 }
 
 .delete-goal { display:block; margin:1rem 0 0 auto; padding:.45rem .6rem; color:#ffacbb; font-size:.9rem }
-.confirm-goal p { overflow-wrap:anywhere; line-height:1.5; color:#d8d4ed }
+.event-editor.confirm-goal {
+  width:min(26rem,92vw); padding:1.5rem;
+  text-align:center;
+}
+.confirm-goal h2 { font-size:1.4rem; line-height:1.3; letter-spacing:-.02em }
+.confirm-goal p {
+  margin:.65rem 0 0; overflow-wrap:anywhere; text-wrap:balance;
+  line-height:1.5; color:#d8d4ed;
+}
+.confirm-goal .editor-actions { justify-content:center; gap:1.25rem; margin-top:1.4rem }
+.confirm-goal button {
+  display:grid; place-items:center; width:6.25rem; min-height:2.5rem;
+  padding:0; line-height:1.25; font-weight:500; text-align:center;
+}
+.confirm-goal button:not(.confirm-delete) { background:#393557; color:#f0edff }
+.confirm-goal button:not(.confirm-delete):hover { background:#4a456e }
 .confirm-delete { color:#ffdce2; background:#852e4a }
 .confirm-delete:hover { background:#a63a57 }
