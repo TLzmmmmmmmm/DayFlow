@@ -85,6 +85,48 @@
       },
       "results": "19/19 unit. Initial development 95/96 (SQLite child exit), packaged 95/96 (retry not committed). Separate full controls 96/96 each, SQLite 5/5, observed resize retry 3/3. Isolated NSIS upgrade and offline renderer passed. Original installer offline, real IME and owner cycle pending. Full audit 12 moderate and 1 high.",
       "installerSHA256": "ecc702ce29da7a3f40346e90b686d9de704303f0abbf17bf5361e9b2dd1e4cbf"
+    },
+    {
+      "milestone": "M5",
+      "snapshotCommit": "e039e2a7eeb4619474dcc7068372866cdbe3d50a",
+      "testedCommitSHA": [
+        "d3f4a0d190166b4534913c18764b80cbdce9628c",
+        "e039e2a7eeb4619474dcc7068372866cdbe3d50a",
+        "d3065825f32944ae933f790f5fdae3b3964bd0ee",
+        "4bb45dce17e3fd5cccbb7cc509f64293a3352896"
+      ],
+      "installerCommit": "d3f4a0d190166b4534913c18764b80cbdce9628c",
+      "archiveFilename": "DayFlow-M5-evidence-e039e2a.zip",
+      "sha256": "e4d808d060264d863c51687177c383b9c1b1ac5ab1c1975d5fd12801ad67c317",
+      "fileCount": 459,
+      "archiveSizeBytes": 87580754,
+      "sourceBytes": 89662930,
+      "verificationSummary": "Primary and backup CRC and SHA-256 verified. All indexed files extracted separately and matched by size and SHA-256. Count excludes index.json.",
+      "archiveLocation": "M5/e039e2a/DayFlow-M5-evidence-e039e2a.zip",
+      "created": "2026-12-16T13:15:08-08:00",
+      "groups": {
+        "tested/d3f4a0d190166b4534913c18764b80cbdce9628c": 193,
+        "tested/e039e2a7eeb4619474dcc7068372866cdbe3d50a": 167,
+        "workspace/d3065825f32944ae933f790f5fdae3b3964bd0ee": 43,
+        "diagnostic/d3065825f32944ae933f790f5fdae3b3964bd0ee": 40,
+        "diagnostic/4bb45dce17e3fd5cccbb7cc509f64293a3352896": 16
+      },
+      "results": {
+        "implementation": "d3f4a0d",
+        "unit": "19/19",
+        "development": "97/99",
+        "packaged": "96/99",
+        "controls": {
+          "testRevision": "e039e2a",
+          "development": "99/99",
+          "packaged": "99/99"
+        },
+        "sqlite": "6/6 diagnostic exits and reopen checks. Original cause unknown.",
+        "conflict": "Refresh and stale-success feedback fixed. Initial retry failure unresolved.",
+        "offlineInstaller": "pending",
+        "ownerCycle": "pending"
+      },
+      "installerSHA256": "56a2e1bfeb9136023a20433d94cce3bd037bb2ac8fdfe69d187f11a835e9b2cc"
     }
   ]
 }
