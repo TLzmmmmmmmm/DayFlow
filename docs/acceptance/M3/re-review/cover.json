@@ -1,0 +1,18 @@
+{
+  "commit": "07d44bf9fec6cb9b24c75873606a55750f83c38e",
+  "command": [
+    "npm.cmd",
+    "run",
+    "test:e2e",
+    "--",
+    "tests/e2e/focus-control.spec.ts",
+    "--repeat-each=2",
+    "--trace=retain-on-failure"
+  ],
+  "executable": "C:\\Users\\35448\\AppData\\Local\\DayFlowPreview\\M3\\30a545d\\packaged\\DayFlow M3 Preview.exe",
+  "start": "2026-12-15T16:56:01.430091-08:00",
+  "end": "2026-12-15T16:56:10.628928-08:00",
+  "exitCode": 0,
+  "stdout": "\n> dayflow@0.1.0-alpha.0 test:e2e\n> playwright test tests/e2e/focus-control.spec.ts --repeat-each=2 --trace=retain-on-failure\n\n\nRunning 4 tests using 1 worker\n\n  ok 1 tests\\e2e\\focus-control.spec.ts:5:39 › focus control false (1.2s)\n  ok 2 tests\\e2e\\focus-control.spec.ts:5:39 › focus control true (1.2s)\n  ok 3 tests\\e2e\\focus-control.spec.ts:5:39 › focus control false (1.2s)\n  ok 4 tests\\e2e\\focus-control.spec.ts:5:39 › focus control true (1.2s)\n\n  4 passed (6.8s)\n",
+  "stderr": "(node:34900) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:19644) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n"
+}

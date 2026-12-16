@@ -1,0 +1,14 @@
+{
+  "commit": "737e02a1b98d14e824ffc4c6ee246027a9ca5414",
+  "command": [
+    "npm.cmd",
+    "run",
+    "build"
+  ],
+  "executable": null,
+  "start": "2026-12-15T17:01:40.824348-08:00",
+  "end": "2026-12-15T17:01:43.339807-08:00",
+  "exitCode": 0,
+  "stdout": "\n> dayflow@0.1.0-alpha.0 build\n> electron-vite build\n\nvite v8.4.2 building ssr environment for production...\ntransforming...\n✓ 14 modules transformed.\nrendering chunks...\nout/main/index.js  19.92 kB\n\n✓ built in 43ms\nvite v8.4.2 building ssr environment for production...\ntransforming...\n✓ 2 modules transformed.\nrendering chunks...\nout/preload/index.js  0.59 kB\n\n✓ built in 13ms\nvite v8.4.2 building client environment for production...\ntransforming...\n✓ 43 modules transformed.\nrendering chunks...\nout/renderer/index.html                     0.57 kB\nout/renderer/assets/index-DPXOXi2J.css     14.01 kB\nout/renderer/assets/index-Dd5JtIuI.js   1,262.69 kB\n\n✓ built in 128ms\n",
+  "stderr": ""
+}

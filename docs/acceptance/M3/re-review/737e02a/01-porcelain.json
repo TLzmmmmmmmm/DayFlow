@@ -1,0 +1,14 @@
+{
+  "commit": "737e02a1b98d14e824ffc4c6ee246027a9ca5414",
+  "command": [
+    "git",
+    "status",
+    "--porcelain"
+  ],
+  "executable": null,
+  "start": "2026-12-15T17:01:17.166484-08:00",
+  "end": "2026-12-15T17:01:17.251336-08:00",
+  "exitCode": 0,
+  "stdout": "",
+  "stderr": ""
+}

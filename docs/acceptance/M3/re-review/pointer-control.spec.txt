@@ -1,0 +1,33 @@
+import {test,expect} from '@playwright/test'
+import {launchSample} from './fixtures'
+import {observe,record} from './resize-log'
+
+for (const interrupt of [false,true]) test('pointer control '+interrupt,async ({},info) => {
+  const app = await launchSample(info.outputPath('profile'))
+  const page = await app.firstWindow()
+  try {
+    const id = 'b0000000-0000-4000-8000-000000000001'
+    const block = page.locator('.event[data-id="'+id+'"]')
+    await block.click()
+    await observe(app,page)
+    const box = (await page.locator('.chosen .fc-event-resizer-start').boundingBox())!
+    const slots = page.locator('.fc-timegrid-slot-lane')
+    const hour = (await slots.nth(40).boundingBox())!.y - (await slots.nth(36).boundingBox())!.y
+    const x = box.x+box.width/2, y = box.y+box.height/2
+    await page.mouse.move(x,y)
+    await page.mouse.down()
+    await page.mouse.move(x,y-hour,{steps:18})
+    if (interrupt) {
+      await app.evaluate(({BrowserWindow}) => {
+        BrowserWindow.getAllWindows()[0].webContents.sendInputEvent({type:'mouseMove',x:60,y:78})
+      })
+    }
+    await page.mouse.up()
+    await expect(block.locator('time')).toHaveText('10:00 – 12:00')
+  } catch (error) {
+    await page.screenshot({path:info.outputPath('failure.png')})
+    throw error
+  } finally {
+    try {await record(app,page,info)} finally {await app.close()}
+  }
+})

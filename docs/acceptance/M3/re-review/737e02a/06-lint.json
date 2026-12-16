@@ -1,0 +1,14 @@
+{
+  "commit": "737e02a1b98d14e824ffc4c6ee246027a9ca5414",
+  "command": [
+    "npm.cmd",
+    "run",
+    "lint"
+  ],
+  "executable": null,
+  "start": "2026-12-15T17:01:30.569159-08:00",
+  "end": "2026-12-15T17:01:34.401569-08:00",
+  "exitCode": 0,
+  "stdout": "\n> dayflow@0.1.0-alpha.0 lint\n> eslint .\n\n",
+  "stderr": ""
+}

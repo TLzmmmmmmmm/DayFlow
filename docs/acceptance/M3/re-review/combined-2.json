@@ -1,0 +1,18 @@
+{
+  "commit": "07d44bf9fec6cb9b24c75873606a55750f83c38e",
+  "command": [
+    "npm.cmd",
+    "run",
+    "test:e2e",
+    "--",
+    "tests/e2e/drag-preview.spec.ts",
+    "-g",
+    "M3-R07"
+  ],
+  "executable": null,
+  "start": "2026-12-15T17:00:44.642343-08:00",
+  "end": "2026-12-15T17:00:49.534184-08:00",
+  "exitCode": 0,
+  "stdout": "\n> dayflow@0.1.0-alpha.0 test:e2e\n> playwright test tests/e2e/drag-preview.spec.ts -g M3-R07\n\n\nRunning 1 test using 1 worker\n\n  ok 1 tests\\e2e\\drag-preview.spec.ts:150:1 › M3-R07 previous resize refresh arrives during the next handle gesture (1.5s)\n\n  1 passed (2.6s)\n",
+  "stderr": "(node:32268) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n"
+}

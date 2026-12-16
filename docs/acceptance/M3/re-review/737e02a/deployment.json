@@ -1,0 +1,36 @@
+{
+  "previewDbUnchanged": true,
+  "asar": "96CA909FFEAE084962D683E4B01DE1B749DDC8DB183742BEBC79BA3B40A6F807",
+  "filesMatched": 101,
+  "officialDbUnchanged": true,
+  "practiceDbUnchanged": true,
+  "launches": [
+    {
+      "path": "C:\\Users\\35448\\AppData\\Local\\DayFlowPreview\\M3\\737e02a\\packaged\\DayFlow M3 Preview.exe",
+      "exit": 0,
+      "pid": 35816,
+      "profile": "C:\\Users\\35448\\AppData\\Local\\DayFlowPreview\\M3\\UserData"
+    },
+    {
+      "path": "C:\\Users\\35448\\AppData\\Local\\DayFlowPreview\\M3\\737e02a\\packaged\\DayFlow M3 Preview.exe",
+      "exit": 0,
+      "pid": 43020,
+      "profile": "C:\\Users\\35448\\AppData\\Local\\DayFlowPreview\\M3\\UserData"
+    },
+    {
+      "path": "C:\\Users\\35448\\AppData\\Local\\DayFlowPreview\\M3\\737e02a\\packaged\\DayFlow M3 Preview.exe",
+      "exit": 0,
+      "pid": 24820,
+      "profile": "C:\\Users\\35448\\AppData\\Local\\DayFlowPreview\\M3\\becbe7d\\PracticeData"
+    },
+    {
+      "path": "C:\\Users\\35448\\AppData\\Local\\DayFlowPreview\\M3\\737e02a\\packaged\\DayFlow M3 Preview.exe",
+      "exit": 0,
+      "pid": 46424,
+      "profile": "C:\\Users\\35448\\AppData\\Local\\DayFlowPreview\\M3\\becbe7d\\PracticeData"
+    }
+  ],
+  "tested": "737e02a1b98d14e824ffc4c6ee246027a9ca5414",
+  "officialLinkUnchanged": true,
+  "exe": "2D9DBB33B3732F39041C467286CE01A4258FAB7CCFC40BF602CEFD8F1E369EF0"
+}
