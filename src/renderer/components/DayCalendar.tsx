@@ -10,6 +10,8 @@ const plugins = [timeGridPlugin, interactionPlugin]
 const icons = { study: '◫', work: '‹/›', personal: '♨', health: '↔', project: '◇', other: '○' }
 
 type Props = {
+  create: (start:string,end?:string) => void
+  edit: (id:string) => void
   date: string
   events: ScheduleEvent[]
   zoom: number
@@ -18,7 +20,7 @@ type Props = {
   onRangeChange: (id: string, startAtMs: number, endAtMs: number) => void
 }
 
-export function DayCalendar({ date, events, zoom, selected, setSelected, onRangeChange }: Props) {
+export function DayCalendar({ date, events, zoom, selected, setSelected, onRangeChange,create,edit }: Props) {
   const origin = useRef<ReturnType<typeof resizeOrigin>>(undefined)
   const container = useRef<HTMLDivElement>(null)
   const [height, setHeight] = useState(0)
@@ -39,6 +41,10 @@ export function DayCalendar({ date, events, zoom, selected, setSelected, onRange
   // Match the 15-minute hit grid so centered drags stay on their intended snap.
   const hour = Math.max(26, Math.ceil(height / 17 * Math.pow(1.25, zoom)))
   return <div className="calendar" ref={container}
+    onDoubleClick={e => {
+      const key = (e.target as Element).closest('.fc-event')?.querySelector<HTMLElement>('[data-id]')?.dataset.id
+      if (key) edit(key)
+    }}
     onMouseDownCapture={e => {
       origin.current = resizeOrigin(e.currentTarget,e.target,e.clientX,e.clientY)
     }}
@@ -53,6 +59,12 @@ export function DayCalendar({ date, events, zoom, selected, setSelected, onRange
       nowIndicatorClassNames={arg => arg.isAxis ? [] : ['now']}
       slotDuration="00:15" slotLabelInterval="01:00" slotLabelFormat={{ hour: '2-digit', minute: '2-digit', hour12: false }}
       editable eventResizableFromStart snapDuration="00:15" dragRevertDuration={0}
+      selectable selectMinDistance={5}
+      dateClick={arg => create(arg.dateStr.slice(0,16))}
+      select={arg => {
+        arg.view.calendar.unselect()
+        create(arg.startStr.slice(0,16),arg.endStr.slice(0,16))
+      }}
       eventClick={({event}) => setSelected(event.id)}
       eventDrop={change => commit(change, true)}
       eventResize={change => {

@@ -1,7 +1,7 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import type { DateTime } from 'luxon'
 import type { Goal, Task, Result } from '../../shared/types'
-import type { ScheduleEvent } from '../../shared/schedule'
+import type { EventDraft, ScheduleEvent } from '../../shared/schedule'
 import { dayRange } from '../../shared/time'
 import { latestOnly } from './latest'
 
@@ -55,6 +55,7 @@ export function usePlanning(date: DateTime<true>) {
 
   useLayoutEffect(() => {
     current.current = date
+    setSelected(undefined)
     setFailedDay(undefined)
     void refresh()
     return requests.cancel
@@ -96,16 +97,23 @@ export function usePlanning(date: DateTime<true>) {
     return refresh()
   }
   const readError = failedDay === day
+  const eventSaved:Commit<ScheduleEvent> = (view,event) => {
+    const {startMs,endMs} = dayRange(view.day,date.zoneName)
+    const events = upsert(view.events,event)
+      .filter(item => item.startAtMs < endMs && item.endAtMs > startMs)
+      .sort((a,b) => a.startAtMs-b.startAtMs || a.id.localeCompare(b.id))
+    return {...view,events}
+  }
+  function saveEvent(draft:EventDraft,id?:string) {
+    return save(id ? api['events:update'](id,draft) : api['events:create'](draft),eventSaved)
+  }
+  function deleteEvent(id:string) {
+    return save(api['events:delete'](id),view =>
+      ({...view,events:view.events.filter(event => event.id !== id)}))
+  }
   function onRangeChange(id:string,startAtMs:number,endAtMs:number) {
     setSelected(id)
-    void save(api['events:update'](id,{startAtMs,endAtMs}), (view,event) => {
-      if (view.day !== day) return view
-      const {startMs,endMs} = dayRange(day,date.zoneName)
-      const events = upsert(view.events,event)
-        .filter(item => item.startAtMs < endMs && item.endAtMs > startMs)
-        .sort((a,b) => a.startAtMs-b.startAtMs || a.id.localeCompare(b.id))
-      return {...view,events}
-    })
+    return save(api['events:update'](id,{startAtMs,endAtMs}),eventSaved)
   }
   function reorder(ids:string[]) {
     const expected = visible?.tasks.map(task => task.id) ?? []
@@ -120,7 +128,9 @@ export function usePlanning(date: DateTime<true>) {
     undo,reloadRequired,refresh:reload,
     error:error || (visible && readError ? 'Could not refresh local data. Reload to check the latest state.' : ''),
     dismiss:() => { setError(''); if (visible) setFailedDay(undefined) },
-    calendar: { events:visible?.events ?? [],selected,setSelected,onRangeChange },
+    saveEvent,deleteEvent,
+    calendar: { events:visible?.events ?? [],selected:visible?.events.some(e => e.id===selected) ? selected : undefined,
+      setSelected,onRangeChange },
     checklist: {
       tasks:visible?.tasks ?? [],date:day,
       ready:Boolean(visible), loadFailed:!visible && readError, reload,

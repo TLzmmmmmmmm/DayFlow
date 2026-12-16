@@ -177,3 +177,36 @@ footer { color:var(--muted); font-size:.9rem; border-top:1px solid var(--line); 
   display:flex; align-items:center; gap:1rem; box-shadow:0 4px 22px #0006
 }
 .storage-error button { color:#ffc0d7; padding:.35rem }
+
+.other { --tone:#bda8ff; --fill:#30264d }
+.agenda h3 .new-event { width:1.7rem; height:1.7rem; padding:0; justify-content:center; border-radius:50%; margin-left:auto; background:#352657; color:#cfacff; font-size:1.25rem }
+.agenda h3 .new-event:hover { background:#52348a }
+.agenda button[data-id] span { min-width:0 }
+.event-editor {
+  width:min(34rem,95vw); max-height:94vh; overflow:auto; padding:1.35rem 1.5rem;
+  background:linear-gradient(140deg,#211f40,#15152c); color:inherit;
+  border:1px solid #504873; border-radius:18px; box-shadow:0 22px 85px #060511a6;
+}
+.event-editor::backdrop { background:#060618aa; backdrop-filter:blur(3px) }
+.event-editor header,.editor-actions { display:flex; align-items:center; gap:.6rem }
+.event-editor header { justify-content:space-between }
+.event-editor header button { font-size:1.4rem; width:1.8rem; color:var(--muted) }
+.event-editor label { display:grid; gap:.4rem; color:#cdc8e9; font-size:.87rem; margin-top:1rem; min-width:0 }
+.event-editor input,.event-editor textarea,.event-editor select {
+  background:#121229; color:white; border:1px solid #464168; border-radius:9px;
+  width:100%; min-width:0; padding:.65rem; font:inherit; font-size:.94rem; resize:vertical
+}
+.event-editor .event-title input { font-size:1.12rem }
+.event-editor :is(input,textarea,select):focus { outline:2px solid #a779ff; outline-offset:1px }
+.event-times { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.8rem }
+.event-times input { font-size:.83rem; padding-inline:.45rem }
+.category-options { display:flex; flex-wrap:wrap; gap:.42rem; margin-top:1.1rem }
+.category-options button { display:flex; align-items:center; gap:.33rem; font-size:.82rem; padding:.35rem .48rem; border:1px solid #464168; border-radius:20px }
+.category-options button[aria-pressed=true] { background:var(--fill); border-color:var(--tone) }
+.category-options i { width:.52rem; height:.52rem; border-radius:50%; background:var(--tone) }
+.editor-actions { justify-content:flex-end; margin-top:1.2rem }
+.editor-actions button { padding:.58rem 1rem }
+.editor-actions .save-event { background:linear-gradient(120deg,#713dff,#5730d4); min-width:5.5rem; font-weight:600 }
+.editor-actions .discard { color:#ff9ba9; margin-right:auto; padding-left:.25rem }
+.event-editor [role=alert] { color:#ffacbb; font-size:.92rem }
+@media(max-width:570px) { .event-times { grid-template-columns:1fr; gap:0 } }

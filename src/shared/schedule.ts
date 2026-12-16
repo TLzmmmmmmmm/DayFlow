@@ -22,3 +22,5 @@ export function visibleEvents(events: ScheduleEvent[], date: DateTime) {
   return events.filter(item => item.startAtMs < endMs && item.endAtMs > startMs)
     .sort((a,b) => a.startAtMs - b.startAtMs)
 }
+
+export type EventDraft = Omit<ScheduleEvent,'id'|'createdAtMs'|'updatedAtMs'>
