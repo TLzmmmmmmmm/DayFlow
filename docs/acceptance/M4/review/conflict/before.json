@@ -1,0 +1,18 @@
+{
+  "commit": "6152b31537c9ad42f9a9b629475c532160199a3a",
+  "command": [
+    "npm.cmd",
+    "run",
+    "test:e2e",
+    "--",
+    "tests/e2e/editor-race.spec.ts",
+    "-g",
+    "competing"
+  ],
+  "executable": null,
+  "start": "2026-12-15T23:39:36.618912-08:00",
+  "end": "2026-12-15T23:39:45.593697-08:00",
+  "exitCode": 1,
+  "stdout": "\n> dayflow@0.1.0-alpha.0 test:e2e\n> playwright test tests/e2e/editor-race.spec.ts -g competing\n\n\nRunning 1 test using 1 worker\n\n  x  1 tests\\e2e\\editor-race.spec.ts:145:1 › M4-R01 competing title change rejects stale edit without consuming undo (5.8s)\n\n\n  1) tests\\e2e\\editor-race.spec.ts:145:1 › M4-R01 competing title change rejects stale edit without consuming undo \n\n    Error: expect(locator).toContainText(expected) failed\n\n    Locator: locator('dialog [role=alert]')\n    Expected substring: \"changed\"\n    Timeout: 5000ms\n    Error: element(s) not found\n\n    Call log:\n      - Expect \"toContainText\" locator('dialog [role=alert]') with timeout 5000ms\n      - waiting for locator('dialog [role=alert]')\n\n\n      152 |     expect(result.ok).toBe(true)\n      153 |     await title(page).press('Enter')\n    > 154 |     await expect(page.locator('dialog [role=alert]')).toContainText('changed')\n          |                                                       ^\n      155 |     await expect(title(page)).toHaveValue('My draft')\n      156 |     await expect(title(page)).toBeFocused()\n      157 |     expect((await stored(page)).title).toBe('Committed')\n        at C:\\DayFlow\\tests\\e2e\\editor-race.spec.ts:154:55\n\n    Error Context: test-results\\editor-race-M4-R01-competi-10647-edit-without-consuming-undo\\error-context.md\n\n    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────\n    test-results\\editor-race-M4-R01-competi-10647-edit-without-consuming-undo\\trace.zip\n    Usage:\n\n        npx playwright show-trace test-results\\editor-race-M4-R01-competi-10647-edit-without-consuming-undo\\trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n  1 failed\n    tests\\e2e\\editor-race.spec.ts:145:1 › M4-R01 competing title change rejects stale edit without consuming undo \n",
+  "stderr": "(node:35812) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n"
+}

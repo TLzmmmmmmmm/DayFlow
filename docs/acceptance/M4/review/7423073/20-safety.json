@@ -1,0 +1,21 @@
+{
+  "commit": "74230730c01cf61559d4e47e65ad5dabf3e2d3e9",
+  "command": [
+    "npm.cmd",
+    "run",
+    "test:e2e",
+    "--",
+    "tests/e2e/drag-preview.spec.ts",
+    "tests/e2e/resize-guard.spec.ts",
+    "tests/e2e/resize-boundaries.spec.ts",
+    "tests/e2e/local-time.spec.ts",
+    "tests/e2e/date.spec.ts",
+    "tests/e2e/keyboard.spec.ts"
+  ],
+  "executable": "C:\\Users\\35448\\AppData\\Local\\Temp\\DayFlow-M4-7423073-44qluiii\\release\\win-unpacked\\DayFlow M4 Preview.exe",
+  "start": "2026-12-15T23:47:02.342302-08:00",
+  "end": "2026-12-15T23:47:33.156742-08:00",
+  "exitCode": 0,
+  "stdout": "\n> dayflow@0.1.0-alpha.0 test:e2e\n> playwright test tests/e2e/drag-preview.spec.ts tests/e2e/resize-guard.spec.ts tests/e2e/resize-boundaries.spec.ts tests/e2e/local-time.spec.ts tests/e2e/date.spec.ts tests/e2e/keyboard.spec.ts\n\n\nRunning 19 tests using 1 worker\n\n  ok  1 tests\\e2e\\date.spec.ts:4:1 › calendar and header share the selected local date (1.0s)\n{\n  mainZone: 'America/Los_Angeles',\n  rendererZone: 'America/Los_Angeles'\n}\n{\n  date: '2026-03-08',\n  label: '01:00 – 04:00',\n  actualStart: 1772960400000,\n  actualEnd: 1772967600000,\n  durationMs: 7200000\n}\n  ok  2 tests\\e2e\\date.spec.ts:34:3 › local schedule on DST transition 2026-03-08 (1.1s)\n{\n  mainZone: 'America/Los_Angeles',\n  rendererZone: 'America/Los_Angeles'\n}\n{\n  date: '2026-11-01',\n  label: '01:00 – 02:00',\n  actualStart: 1793520000000,\n  actualEnd: 1793527200000,\n  durationMs: 7200000\n}\n  ok  3 tests\\e2e\\date.spec.ts:34:3 › local schedule on DST transition 2026-11-01 (1.1s)\n  ok  4 tests\\e2e\\local-time.spec.ts:7:3 › M4 editor resolves daylight transition 2026-03-08 (1.2s)\n  ok  5 tests\\e2e\\local-time.spec.ts:7:3 › M4 editor resolves daylight transition 2026-11-01 (1.2s)\n{\n  scenario: 'spring',\n  start: '2026-03-08T09:00Z',\n  after: '2026-03-08T11:30Z',\n  label: '01:00 – 04:30'\n}\n  ok  6 tests\\e2e\\resize-boundaries.spec.ts:14:3 › M3-R07 valid end resize across spring (1.1s)\n{\n  scenario: 'fall',\n  start: '2026-11-01T08:00Z',\n  after: '2026-11-01T10:30Z',\n  label: '01:00 – 02:30'\n}\n  ok  7 tests\\e2e\\resize-boundaries.spec.ts:14:3 › M3-R07 valid end resize across fall (1.2s)\n{\n  scenario: 'midnight',\n  start: '2026-12-16T07:00Z',\n  after: '2026-12-16T09:30Z',\n  label: '23:00 – 01:30'\n}\n  ok  8 tests\\e2e\\resize-boundaries.spec.ts:14:3 › M3-R07 valid end resize across midnight (1.1s)\n  ok  9 tests\\e2e\\resize-boundaries.spec.ts:39:1 › M3-R07 zoomed drag includes grid scrolling between press and release (1.1s)\n  ok 10 tests\\e2e\\drag-preview.spec.ts:10:3 › drag and resize both ends at 1421 (3.2s)\n  ok 11 tests\\e2e\\drag-preview.spec.ts:10:3 › drag and resize both ends at 1050 (3.0s)\n  ok 12 tests\\e2e\\drag-preview.spec.ts:75:1 › adjacent 09–10 and 10–11, overlapping 09–11 and 10–12 (1.8s)\n  ok 13 tests\\e2e\\drag-preview.spec.ts:110:1 › 23:00 to 01:00 remains one event on both dates (1.2s)\n  ok 14 tests\\e2e\\drag-preview.spec.ts:150:1 › M3-R07 previous resize refresh arrives during the next handle gesture (1.4s)\n  ok 15 tests\\e2e\\keyboard.spec.ts:16:1 › M4 simulated IME, repeated Enter, text shortcuts, selected Delete and cross-page undo (1.4s)\n  ok 16 tests\\e2e\\keyboard.spec.ts:76:1 › M4 saving feedback, duplicate guard and failed edit retains draft (1.1s)\n  ok 17 tests\\e2e\\resize-guard.spec.ts:10:3 › M3-R07 outside final move cannot persist a false resize (1.3s)\n  ok 18 tests\\e2e\\resize-guard.spec.ts:10:3 › M3-R07 wrong slot final move cannot persist a false resize (1.3s)\n  ok 19 tests\\e2e\\resize-guard.spec.ts:69:1 › M3-R07 remount during resize cannot write from a detached grid (1.1s)\n\n  19 passed (28.7s)\n",
+  "stderr": "(node:6552) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:26464) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n"
+}

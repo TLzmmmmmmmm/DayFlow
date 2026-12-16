@@ -1,0 +1,13 @@
+{
+  "commit": "1058dd91a8c82d3bfc24b79ac824f1a96e0118ca",
+  "command": [
+    "node",
+    "--version"
+  ],
+  "executable": null,
+  "start": "2026-12-15T23:52:16.387044-08:00",
+  "end": "2026-12-15T23:52:16.897577-08:00",
+  "exitCode": 0,
+  "stdout": "v26.13.1\r\n",
+  "stderr": ""
+}

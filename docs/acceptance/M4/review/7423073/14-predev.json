@@ -1,0 +1,14 @@
+{
+  "commit": "74230730c01cf61559d4e47e65ad5dabf3e2d3e9",
+  "command": [
+    "npm.cmd",
+    "run",
+    "predev"
+  ],
+  "executable": null,
+  "start": "2026-12-15T23:43:33.114806-08:00",
+  "end": "2026-12-15T23:43:34.960413-08:00",
+  "exitCode": 0,
+  "stdout": "\n> dayflow@0.1.0-alpha.0 predev\n> install-electron\n\n",
+  "stderr": ""
+}
