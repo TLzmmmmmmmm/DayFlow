@@ -12,6 +12,7 @@ asarUnpack:
 npmRebuild: false
 electronDist: node_modules/electron/dist
 win:
+  icon: build/icon.png
   target: nsis
 nsis:
   oneClick: true
