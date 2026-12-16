@@ -28,7 +28,7 @@
 | M2 Manual Acceptance | PASSED |
 | M2 Author Approval | APPROVED |
 | M2 Learning | DEFERRED BY PROJECT OWNER |
-| M3 | M3.1–M3.5 已实现，标准 Electron、正式打包与独立 Preview 均通过开发回归，历史启动阻塞已在本机解除。[验收记录](docs/acceptance/M3.md) · 独立复审 CONDITIONAL PASS，R01–R05 已关闭，R06 冷启动补漏与 R07-B 提交保护待最终验证，R07-A 风险保留，待作者验收 |
+| M3 | M3.1–M3.5 已实现，标准 Electron、正式打包与独立 Preview 均通过开发回归，历史启动阻塞已在本机解除。[验收记录](docs/acceptance/M3.md) · 2026-12-15 M3 Approved / Completed。独立审查及作者批准 APPROVED，人工验收 PASSED，阻塞项 0。Learning 为 DEFERRED BY PROJECT OWNER。 R07-A 进入 M4.2 跟踪。 |
 
 ## 1. 背景与目标
 
