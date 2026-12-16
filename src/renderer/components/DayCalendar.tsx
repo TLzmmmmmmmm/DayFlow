@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { EventChangeArg } from '@fullcalendar/core'
+import { matchesRelease, resizeOrigin } from './resize-guard'
 import FullCalendar from '@fullcalendar/react'
 import timeGridPlugin from '@fullcalendar/timegrid'
 import interactionPlugin from '@fullcalendar/interaction'
@@ -18,6 +19,7 @@ type Props = {
 }
 
 export function DayCalendar({ date, events, zoom, selected, setSelected, onRangeChange }: Props) {
+  const origin = useRef<ReturnType<typeof resizeOrigin>>(undefined)
   const container = useRef<HTMLDivElement>(null)
   const [height, setHeight] = useState(0)
   useLayoutEffect(() => {
@@ -36,7 +38,14 @@ export function DayCalendar({ date, events, zoom, selected, setSelected, onRange
   }
   // Match the 15-minute hit grid so centered drags stay on their intended snap.
   const hour = Math.max(26, Math.ceil(height / 17 * Math.pow(1.25, zoom)))
-  return <div className="calendar" ref={container} style={{ '--hour': hour + 'px' } as React.CSSProperties}>
+  return <div className="calendar" ref={container}
+    onMouseDownCapture={e => {
+      origin.current = resizeOrigin(e.currentTarget,e.target,e.clientX,e.clientY)
+    }}
+    onTouchStartCapture={e => {
+      const touch = e.changedTouches[0]
+      origin.current = resizeOrigin(e.currentTarget,e.target,touch.clientX,touch.clientY)
+    }} style={{ '--hour': hour + 'px' } as React.CSSProperties}>
     {height > 0 && <FullCalendar key={date + ':' + hour}
       plugins={plugins} initialView="timeGridDay" initialDate={date}
       headerToolbar={false} dayHeaders={false} allDaySlot={false}
@@ -46,7 +55,13 @@ export function DayCalendar({ date, events, zoom, selected, setSelected, onRange
       editable eventResizableFromStart snapDuration="00:15" dragRevertDuration={0}
       eventClick={({event}) => setSelected(event.id)}
       eventDrop={change => commit(change, true)}
-      eventResize={change => commit(change, false)}
+      eventResize={change => {
+        const press = origin.current
+        origin.current = undefined
+        const item = events.find(row => row.id === change.event.id)
+        if (!matchesRelease(press,change,item)) return change.revert()
+        commit(change, false)
+      }}
       slotEventOverlap={false} eventMinHeight={1} eventShortHeight={24}
       events={events.map(event => ({
         id: event.id, start: event.startAtMs, end: event.endAtMs, title: event.title,

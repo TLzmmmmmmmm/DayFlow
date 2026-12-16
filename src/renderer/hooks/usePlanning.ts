@@ -5,7 +5,7 @@ import type { ScheduleEvent } from '../../shared/schedule'
 import { dayRange } from '../../shared/time'
 import { latestOnly } from './latest'
 
-interface Snapshot { day:string, tasks:Task[], events:ScheduleEvent[], goals:Goal[] }
+interface Snapshot { fullyLoaded:boolean, day:string, tasks:Task[], events:ScheduleEvent[], goals:Goal[] }
 type Commit<T> = (data:Snapshot,value:T) => Snapshot
 
 function upsert<T extends {id:string}>(rows:T[], value:T) {
@@ -42,7 +42,7 @@ export function usePlanning(date: DateTime<true>) {
       api['goals:list']()
     ])
     if (!tasks.ok || !events.ok || !goals.ok) throw new Error()
-    return {day,tasks:tasks.data,events:events.data,goals:goals.data}
+    return {fullyLoaded:true,day,tasks:tasks.data,events:events.data,goals:goals.data}
   }, snapshot => {
     undoNeedsSnapshot.current = false
     setReloadRequired(false)
@@ -72,7 +72,7 @@ export function usePlanning(date: DateTime<true>) {
       if (!result.ok) setError(result.error.message)
       else if (commit) {
         const activeDay = current.current.toISODate()
-        setData(previous => commit(previous ?? {day:activeDay,tasks:[],events:[],goals:[]},result.data))
+        setData(previous => commit(previous ?? {fullyLoaded:false,day:activeDay,tasks:[],events:[],goals:[]},result.data))
       }
       // Undo returns no entity. Keep this flag across cancelled reads until a
       // successful snapshot arrives, so a read failure cannot invite a second undo.
@@ -89,7 +89,8 @@ export function usePlanning(date: DateTime<true>) {
     setError('')
     void save(api['planning:undo']())
   },[api,save,reloadRequired])
-  const visible = data?.day === day ? data : undefined
+  // Goal confirmations can exist before the first successful full read.
+  const visible = data?.fullyLoaded && data.day === day ? data : undefined
   function reload() {
     setFailedDay(undefined)
     return refresh()

@@ -38,7 +38,12 @@ export async function observe(app:ElectronApplication,page:Page) {
         down = name !== 'mouseup'
         const el = e.target as HTMLElement
         trace.push({time:Date.now(),name,x:e.clientX,y:e.clientY,buttons:e.buttons,target:el.className,
-          focus:document.hasFocus(),scroll:document.querySelector('.fc-scroller-liquid-absolute')?.scrollTop,
+          focus:document.hasFocus(),mounted:fc.isConnected,
+          scroll:fc.querySelector('.fc-timegrid-slots')?.closest('.fc-scroller')?.scrollTop,
+          slot:[...fc.querySelectorAll('.fc-timegrid-slots tr')].findIndex(row => {
+            const rect = row.getBoundingClientRect()
+            return rect.top <= e.clientY && e.clientY < rect.bottom
+          }),
           id:el.closest('.fc-event')?.querySelector('[data-id]')?.getAttribute('data-id'),
           mirror:!!document.querySelector('.fc-event-mirror')})
       },true)
