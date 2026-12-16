@@ -1,0 +1,6 @@
+{
+  "schema": 1,
+  "integrity": "ok",
+  "allFiveTablesEqual": true,
+  "foreignKeyErrors": 0
+}
