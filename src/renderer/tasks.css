@@ -62,7 +62,6 @@ kbd { border:1px solid #645584; border-radius:5px; padding:0 .45rem; color:#c4bd
 .view-picker { display:flex; padding:3px; border-radius:11px; background:#1b1a34; border:1px solid var(--line) }
 .view-picker button { font-size:1rem; padding:0 1rem; color:var(--muted) }
 .view-picker [aria-pressed=true] { background:#41346d; color:white }
-.goals h3 button { margin-left:auto; font-size:1.15rem; color:var(--accent); background:#292346; border-radius:50%; width:2rem; height:2rem }
 .empty-goals { color:var(--muted); padding:.75rem .25rem }
 .goal-editor { display:grid; grid-template-columns:minmax(200px,32%) minmax(0,1fr); align-items:start; gap:2rem; margin-top:2rem }
 .goal-index .add-title { margin:0 0 1rem }

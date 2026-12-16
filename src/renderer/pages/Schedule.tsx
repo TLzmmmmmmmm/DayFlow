@@ -1,3 +1,4 @@
+import { NotePreview } from '../components/EventDetails'
 import { eventTime } from '../../shared/schedule'
 import { EventEditor, type EditorSeed } from '../components/EventEditor'
 import { useState } from 'react'
@@ -33,6 +34,7 @@ export function Schedule({date, select, planning, openGoal}: Props) {
       planning.calendar.setSelected(undefined)
     }
   }}>
+    {!editor && <NotePreview key={date.toISODate()} events={planning.calendar.events}/>}
     {editor && <EventEditor seed={editor} zone={date.zoneName} planning={planning}
       close={() => setEditor(undefined)}/>}
     <section className="center">

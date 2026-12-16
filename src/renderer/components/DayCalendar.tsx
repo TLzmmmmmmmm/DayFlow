@@ -1,7 +1,8 @@
+import { NoteIcon } from './EventDetails'
 import { DateTime } from 'luxon'
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { EventChangeArg } from '@fullcalendar/core'
-import { matchesRelease, resizeOrigin, wall } from './resize-guard'
+import { matchesDrop, matchesRelease, gestureOrigin, wall } from './resize-guard'
 import FullCalendar from '@fullcalendar/react'
 import timeGridPlugin from '@fullcalendar/timegrid'
 import interactionPlugin from '@fullcalendar/interaction'
@@ -47,7 +48,7 @@ export function DayCalendar({ date, events, zoom, selected, setSelected, onRange
     if (needsOffsetRow(item)) offsetRows.push(item)
     else gridRows.push(item)
   }
-  const origin = useRef<ReturnType<typeof resizeOrigin>>(undefined)
+  const origin = useRef<ReturnType<typeof gestureOrigin>>(undefined)
   const pending = useRef(new Map<string,Promise<{ok:boolean}>>())
   const container = useRef<HTMLDivElement>(null)
   const [height, setHeight] = useState(0)
@@ -92,7 +93,7 @@ export function DayCalendar({ date, events, zoom, selected, setSelected, onRange
       <small>Repeated hour · Grid moves use the first occurrence. Double-click to choose an offset.</small>
       {offsetRows.map(item => <button key={item.id} className={'event '+item.category} data-id={item.id}
         aria-pressed={item.id===selected} onClick={() => setSelected(item.id)} onDoubleClick={() => edit(item.id)}>
-        <strong>{item.title}</strong>
+        <strong>{item.title}</strong><NoteIcon notes={item.notes}/>
         <time>{offsetLabel(item.startAtMs)} – {offsetLabel(item.endAtMs)}</time>
       </button>)}
     </div>}
@@ -102,11 +103,11 @@ export function DayCalendar({ date, events, zoom, selected, setSelected, onRange
       if (key) edit(key)
     }}
     onMouseDownCapture={e => {
-      origin.current = resizeOrigin(e.currentTarget,e.target,e.clientX,e.clientY)
+      origin.current = gestureOrigin(e.currentTarget,e.target,e.clientX,e.clientY)
     }}
     onTouchStartCapture={e => {
       const touch = e.changedTouches[0]
-      origin.current = resizeOrigin(e.currentTarget,e.target,touch.clientX,touch.clientY)
+      origin.current = gestureOrigin(e.currentTarget,e.target,touch.clientX,touch.clientY)
     }} style={{ '--hour': hour + 'px' } as React.CSSProperties}>
     {height > 0 && <FullCalendar key={date + ':' + hour}
       plugins={plugins} initialView="timeGridDay" initialDate={date}
@@ -122,7 +123,16 @@ export function DayCalendar({ date, events, zoom, selected, setSelected, onRange
         create(arg.startStr.slice(0,16),arg.endStr.slice(0,16))
       }}
       eventClick={({event}) => setSelected(event.id)}
-      eventDrop={change => commit(change,change.delta.days*86400000+change.delta.milliseconds)}
+      eventDrop={change => {
+        const press = origin.current
+        origin.current = undefined
+        if (!matchesDrop(press,change,events.find(row => row.id === change.event.id))) {
+          change.revert()
+          reportTimeError('Drop position changed. Try again or edit the time directly.')
+          return
+        }
+        commit(change,change.delta.days*86400000+change.delta.milliseconds)
+      }}
       eventResize={change => {
         const press = origin.current
         origin.current = undefined
@@ -141,9 +151,9 @@ export function DayCalendar({ date, events, zoom, selected, setSelected, onRange
           endAtMs: event.end?.getTime() ?? original.endAtMs }
         const label = event.title + ' ' + eventTime(item)
         const tiny = hour*(item.endAtMs-item.startAtMs)/3600000 < 9
-        return <div className={tiny ? 'event tiny-event' : 'event'} data-id={event.id} title={label}>
+        return <div className={tiny ? 'event tiny-event' : 'event'} data-id={event.id} title={item.notes.trim()?undefined:label}>
           <span aria-hidden="true">{icons[item.category]}</span>
-          <strong>{event.title}</strong><time>{eventTime(item)}</time>
+          <strong>{event.title}</strong><NoteIcon notes={item.notes}/><time>{eventTime(item)}</time>
         </div>
       }}
     />}

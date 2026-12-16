@@ -1,3 +1,4 @@
+import { PanelAdd } from './EventDetails'
 import type { Goal } from '../../shared/types'
 
 type Items = { goals: Goal[], selected?: string, open: (id: string) => void }
@@ -16,7 +17,7 @@ export function GoalItems({ goals, selected, open }: Items) {
 
 export function GoalPanel({ goals, open }: { goals: Goal[], open: (id?: string) => void }) {
   return <section className="panel goals">
-    <h3><span>◎</span>Goal<button aria-label="New goal" onClick={() => open()}>＋</button></h3>
+    <h3><span>◎</span>Goal<PanelAdd label="New goal" add={() => open()}/></h3>
     <GoalItems goals={goals} open={open}/>
     {!goals.length && <button className="empty-goals" onClick={() => open()}>Add a goal</button>}
   </section>
