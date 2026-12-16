@@ -143,3 +143,47 @@ test('M4 failed write retains draft and focus, cross-midnight then move to next 
     await expect(agenda).toHaveAttribute('data-id',key)
   } finally {await app.close()}
 })
+
+test('M4 T03b create, move, resize, edit and delete each have one cross-page undo',async ({},info) => {
+  const profile = info.outputPath('history')
+  const app = await launchDayFlow(profile)
+  try {
+    const page = await app.firstWindow()
+    await newEvent(page)
+    await title(page).fill('History')
+    await title(page).press('Enter')
+    const event = page.locator(block)
+    const agenda = page.locator(row)
+    await expect(agenda).toContainText('09:00 – 09:30')
+    const id = (await agenda.getAttribute('data-id'))!
+    await drag(page,event,1)
+    await expect(agenda).toContainText('10:00 – 10:30')
+    await agenda.click()
+    await drag(page,page.locator('.chosen .fc-event-resizer-end'),.5)
+    await expect(agenda).toContainText('10:00 – 11:00')
+    await event.dblclick()
+    await expect(title(page)).toHaveValue('History')
+    await title(page).fill('Revision')
+    await title(page).press('Enter')
+    await expect(agenda).toContainText('Revision')
+    await agenda.dblclick()
+    await page.getByRole('button',{name:'Delete event'}).click()
+    await expect(agenda).toHaveCount(0)
+    await page.getByRole('button',{name:'Tasks',exact:true}).click()
+    await page.getByLabel('Undo').click()
+    await page.getByRole('button',{name:'Schedule',exact:true}).click()
+    await expect(agenda).toContainText('Revision')
+    for (const expected of ['10:00 – 11:00','10:00 – 10:30','09:00 – 09:30']) {
+      await page.getByLabel('Undo').click()
+      await expect(agenda).toContainText('History')
+      await expect(agenda).toHaveAttribute('data-id',id)
+      await expect(agenda.locator('time')).toHaveText(expected)
+      await expect(event.locator('time')).toHaveText(expected)
+    }
+    await page.getByLabel('Undo').click()
+    await expect(agenda).toHaveCount(0)
+    await page.reload()
+    await expect(page.getByPlaceholder('Add a task…')).toBeEnabled()
+    await expect(agenda).toHaveCount(0)
+  } finally {await app.close()}
+})

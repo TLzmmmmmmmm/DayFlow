@@ -1,4 +1,10 @@
+import { DateTime } from 'luxon'
 import { eventTime, type ScheduleEvent } from '../../shared/schedule'
+
+function repeatedOffset(ms:number) {
+  const time = DateTime.fromMillis(ms)
+  return time.getPossibleOffsets().length > 1 ? time.toFormat("HH:mm 'UTC'ZZ") : ''
+}
 
 type Props = {
   create: () => void
@@ -16,7 +22,8 @@ export function ScheduleList({events, selected, setSelected,create,edit}: Props)
         data-start-ms={item.startAtMs} data-end-ms={item.endAtMs}
         title={item.title+' '+eventTime(item)} onDoubleClick={() => edit(item.id)}
         aria-pressed={selected === item.id} onClick={() => setSelected(item.id)}>
-        <i/><span>{item.title}</span><time>{eventTime(item)}</time>
+        <i/><span>{item.title}{[item.startAtMs,item.endAtMs].map(repeatedOffset).filter(Boolean).map(text =>
+          <small key={text} className="fold-offset">{text}</small>)}</span><time>{eventTime(item)}</time>
       </button>
     )}
     {!events.length && <p>No events</p>}

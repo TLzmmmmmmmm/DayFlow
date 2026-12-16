@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
+import { resolveLocal } from '../../shared/time'
 import { DateTime } from 'luxon'
 import type { ScheduleEvent } from '../../shared/schedule'
 import type { Planning } from '../hooks/usePlanning'
@@ -19,6 +20,10 @@ export function EventEditor({seed,zone,planning,close}:Props) {
   const [start,setStart] = useState(initial)
   const [end,setEnd] = useState('start' in seed ? seed.end ?? later(initial) : local(seed.item.endAtMs))
   const follow = useRef('start' in seed && !seed.end)
+  const [startChoice,chooseStart] = useState(item?.startAtMs)
+  const [endChoice,chooseEnd] = useState(item?.endAtMs)
+  const starts = resolveLocal(start,zone)
+  const ends = resolveLocal(end,zone)
   const [title,setTitle] = useState(item?.title ?? '')
   const [notes,setNotes] = useState(item?.notes ?? '')
   const [category,setCategory] = useState<ScheduleEvent['category']>(item?.category ?? 'other')
@@ -36,19 +41,24 @@ export function EventEditor({seed,zone,planning,close}:Props) {
 
   async function submit(remove = false) {
     if (busy.current) return
-    const startAtMs = DateTime.fromISO(start,{zone}).toMillis()
-    const endAtMs = DateTime.fromISO(end,{zone}).toMillis()
+    const startAtMs = starts.length === 1 ? starts[0] : starts.find(ms => ms === startChoice)
+    const endAtMs = ends.length === 1 ? ends[0] : ends.find(ms => ms === endChoice)
     if (!remove && !title.trim()) {
       setError('Enter an event title.')
       input.current?.focus()
       return
     }
-    if (!remove && !(startAtMs < endAtMs)) return setError('End must be later than start.')
+    if (!remove) {
+      if (!starts.length || !ends.length) return setError(
+        (!starts.length ? 'Start' : 'End')+' time is missing or does not exist in '+zone+'. Choose another time.')
+      if (startAtMs === undefined || endAtMs === undefined) return setError('Choose a UTC offset for each repeated time.')
+      if (startAtMs >= endAtMs) return setError('End must be later than start.')
+    }
     busy.current = true
     setSaving(true)
     const result = remove && item
       ? await planning.deleteEvent(item.id)
-      : await planning.saveEvent({title:title.trim(),startAtMs,endAtMs,category,notes},item?.id)
+      : await planning.saveEvent({title:title.trim(),startAtMs:startAtMs!,endAtMs:endAtMs!,category,notes},item?.id)
     busy.current = false
     setSaving(false)
     if (result.ok) {
@@ -79,9 +89,13 @@ export function EventEditor({seed,zone,planning,close}:Props) {
     </label>
     <div className="event-times">
       <label>Start<input type="datetime-local" value={start} readOnly={saving}
-        onChange={e => { setStart(e.target.value); if (follow.current) setEnd(later(e.target.value)) }}/></label>
+        onChange={e => { chooseStart(undefined); setStart(e.target.value); if (follow.current) setEnd(later(e.target.value)) }}/></label>
       <label>End<input type="datetime-local" value={end} readOnly={saving}
-        onChange={e => { follow.current = false; setEnd(e.target.value) }}/></label>
+        onChange={e => { chooseEnd(undefined); follow.current = false; setEnd(e.target.value) }}/></label>
+    </div>
+    <div className="event-times">
+      {starts.length > 1 && <Offset label="Start" zone={zone} options={starts} value={startChoice} choose={chooseStart}/>}
+      {ends.length > 1 && <Offset label="End" zone={zone} options={ends} value={endChoice} choose={chooseEnd}/>}
     </div>
     <div className="category-options" role="group" aria-label="Category">
       {categories.map(c => <button className={c} key={c} aria-pressed={category===c}
@@ -96,4 +110,15 @@ export function EventEditor({seed,zone,planning,close}:Props) {
       <button className="save-event" disabled={saving} onClick={() => void submit()}>{saving ? 'Saving…' : 'Save'}</button>
     </div>
   </dialog>
+}
+
+function Offset({label,zone,options,value,choose}:{
+  label:string, zone:string, options:number[], value?:number, choose:(ms:number)=>void
+}) {
+  return <label>{label} offset
+    <select value={value ?? ''} onChange={e => choose(Number(e.target.value))}>
+      <option value="" disabled>Choose offset</option>
+      {options.map(ms => <option key={ms} value={ms}>UTC{DateTime.fromMillis(ms,{zone}).toFormat('ZZ')}</option>)}
+    </select>
+  </label>
 }

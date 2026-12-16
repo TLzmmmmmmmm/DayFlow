@@ -210,3 +210,5 @@ footer { color:var(--muted); font-size:.9rem; border-top:1px solid var(--line); 
 .editor-actions .discard { color:#ff9ba9; margin-right:auto; padding-left:.25rem }
 .event-editor [role=alert] { color:#ffacbb; font-size:.92rem }
 @media(max-width:570px) { .event-times { grid-template-columns:1fr; gap:0 } }
+
+.fold-offset { display:block; color:#e2c9ff; font-size:.78rem }

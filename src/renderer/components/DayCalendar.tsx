@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { EventChangeArg } from '@fullcalendar/core'
-import { matchesRelease, resizeOrigin } from './resize-guard'
+import { matchesRelease, resizeOrigin, wall } from './resize-guard'
 import FullCalendar from '@fullcalendar/react'
 import timeGridPlugin from '@fullcalendar/timegrid'
 import interactionPlugin from '@fullcalendar/interaction'
@@ -17,11 +17,13 @@ type Props = {
   zoom: number
   selected?: string
   setSelected: (id: string) => void
-  onRangeChange: (id: string, startAtMs: number, endAtMs: number) => void
+  reportTimeError: (message:string) => void
+  onRangeChange: (id: string, startAtMs: number, endAtMs: number) => Promise<{ok:boolean}>
 }
 
-export function DayCalendar({ date, events, zoom, selected, setSelected, onRangeChange,create,edit }: Props) {
+export function DayCalendar({ date, events, zoom, selected, setSelected, onRangeChange,create,edit,reportTimeError }: Props) {
   const origin = useRef<ReturnType<typeof resizeOrigin>>(undefined)
+  const pending = useRef(new Map<string,Promise<{ok:boolean}>>())
   const container = useRef<HTMLDivElement>(null)
   const [height, setHeight] = useState(0)
   useLayoutEffect(() => {
@@ -29,14 +31,26 @@ export function DayCalendar({ date, events, zoom, selected, setSelected, onRange
     observer.observe(container.current!)
     return () => observer.disconnect()
   }, [])
-  function commit({ event, oldEvent, revert }: EventChangeArg, moving: boolean) {
-    if (!event.start || !event.end || event.end <= event.start) return revert()
+  function commit({event,oldEvent,revert}:EventChangeArg,moveBy?:number) {
+    const original:ScheduleEvent = oldEvent.extendedProps.item
+    if (!event.start || !event.end) return revert()
     const start = event.start.getTime()
-    // A body drag preserves elapsed time even when local clocks change.
-    const end = moving && oldEvent.start && oldEvent.end
-      ? start + (oldEvent.end.getTime() - oldEvent.start.getTime())
-      : event.end.getTime()
-    onRangeChange(event.id, start, end)
+    const end = moveBy === undefined ? event.end.getTime() : start + (original.endAtMs-original.startAtMs)
+    if (end <= start) return revert()
+    // FullCalendar can normalize a nonexistent wall time into the next hour.
+    // Reject that move, but preserve elapsed duration on valid DST crossings.
+    if (moveBy !== undefined && wall(start)-wall(original.startAtMs) !== moveBy) {
+      revert()
+      reportTimeError('The drop time changed. Choose a valid local time in the editor.')
+      return
+    }
+    const request = onRangeChange(event.id,start,end)
+    pending.current.set(event.id,request)
+    void request.then(result => {
+      if (pending.current.get(event.id) !== request) return
+      pending.current.delete(event.id)
+      if (!result.ok && container.current) revert()
+    })
   }
   // Match the 15-minute hit grid so centered drags stay on their intended snap.
   const hour = Math.max(26, Math.ceil(height / 17 * Math.pow(1.25, zoom)))
@@ -66,13 +80,13 @@ export function DayCalendar({ date, events, zoom, selected, setSelected, onRange
         create(arg.startStr.slice(0,16),arg.endStr.slice(0,16))
       }}
       eventClick={({event}) => setSelected(event.id)}
-      eventDrop={change => commit(change, true)}
+      eventDrop={change => commit(change,change.delta.days*86400000+change.delta.milliseconds)}
       eventResize={change => {
         const press = origin.current
         origin.current = undefined
         const item = events.find(row => row.id === change.event.id)
         if (!matchesRelease(press,change,item)) return change.revert()
-        commit(change, false)
+        commit(change)
       }}
       slotEventOverlap={false} eventMinHeight={1} eventShortHeight={24}
       events={events.map(event => ({

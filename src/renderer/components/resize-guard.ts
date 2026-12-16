@@ -23,7 +23,7 @@ export function resizeOrigin(container:HTMLElement, target:EventTarget, x:number
 
 // The calendar snaps in local civil time, not elapsed UTC time. Include the date
 // so crossing midnight and a change of UTC offset are handled independently.
-function wall(ms:number) {
+export function wall(ms:number) {
   return ms - new Date(ms).getTimezoneOffset()*60000
 }
 
