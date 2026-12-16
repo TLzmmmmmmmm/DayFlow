@@ -51,8 +51,13 @@ nav button { width:100% }
 .add-title:focus-within { border-color:#ac84ff }
 .add-title input { outline:none }
 .add-title input::placeholder { color:var(--muted) }
-.add-title button { font-size:1.35em; color:#c096ff }
-kbd { border:1px solid #645584; border-radius:5px; padding:0 .45rem; color:#c4bddb; margin-right:.4rem }
+.add-title button, .add-title kbd { display:grid; place-items:center; flex:none }
+.add-title svg { display:block; pointer-events:none }
+.add-title button { width:22px; height:22px; color:#c096ff }
+.add-title kbd {
+  width:26px; height:20px; margin-right:.4rem; color:#c4bddb;
+  border:1px solid #645584; border-radius:5px;
+}
 .todos .task-rows { max-height:9.4rem; overflow:auto; scrollbar-width:thin }
 .todos .entry, .todos .add-title { padding:.25rem; gap:.4rem; font-size:.94rem }
 .todos .entry:last-child { border:0 }
@@ -83,3 +88,8 @@ progress::-webkit-progress-value { border-radius:10px; background:linear-gradien
 @media(max-width:850px) {
   .goal-editor { grid-template-columns:minmax(0,1fr); gap:1rem }
 }
+
+.delete-goal { display:block; margin:1rem 0 0 auto; padding:.45rem .6rem; color:#ffacbb; font-size:.9rem }
+.confirm-goal p { overflow-wrap:anywhere; line-height:1.5; color:#d8d4ed }
+.confirm-delete { color:#ffdce2; background:#852e4a }
+.confirm-delete:hover { background:#a63a57 }

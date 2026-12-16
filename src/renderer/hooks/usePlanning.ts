@@ -5,6 +5,8 @@ import type { EventDraft, ScheduleEvent } from '../../shared/schedule'
 import { dayRange } from '../../shared/time'
 import { latestOnly } from './latest'
 
+const rangeConflict = 'Event time changed. Check the latest schedule and drag again.'
+
 interface Snapshot { fullyLoaded:boolean, day:string, tasks:Task[], events:ScheduleEvent[], goals:Goal[] }
 type Commit<T> = (data:Snapshot,value:T) => Snapshot
 
@@ -132,9 +134,16 @@ export function usePlanning(date: DateTime<true>) {
     return save(api['events:delete'](id),view =>
       ({...view,events:view.events.filter(event => event.id !== id)}))
   }
-  function onRangeChange(id:string,startAtMs:number,endAtMs:number) {
-    setSelected(id)
-    return save(api['events:update'](id,{startAtMs,endAtMs}),eventSaved)
+  function onRangeChange(original:ScheduleEvent,startAtMs:number,endAtMs:number) {
+    setSelected(original.id)
+    setError(previous => previous === rangeConflict ? '' : previous)
+    const expected = {startAtMs:original.startAtMs,endAtMs:original.endAtMs}
+    const request = api['events:update'](original.id,{startAtMs,endAtMs},expected).then(result => {
+      if (result.ok || result.error.code !== 'EVENT_CONFLICT') return result
+      return {ok:false as const,error:{...result.error,
+        message:rangeConflict}}
+    })
+    return save(request,eventSaved)
   }
   function reorder(ids:string[]) {
     const expected = visible?.tasks.map(task => task.id) ?? []
@@ -167,6 +176,8 @@ export function usePlanning(date: DateTime<true>) {
     },
     goals:data?.goals ?? [],
     goalActions: {
+      remove:(goal:Goal) => save(api['goals:delete'](goal.id,goal.steps.map(step => step.id)),view =>
+        ({...view,goals:view.goals.filter(item => item.id !== goal.id)})),
       create:(name:string) => save(api['goals:create'](name),goalSaved),
       rename:(key:string,name:string) => save(api['goals:rename'](key,name),goalSaved),
       addStep:(g:string,name:string) => save(api['goals:addStep'](g,name),goalSaved),

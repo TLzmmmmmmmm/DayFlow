@@ -11,9 +11,9 @@ export function PanelAdd({label,add}:{label:string,add:()=>void}) {
 
 export function NoteIcon({notes}:{notes:string}) {
   if (!notes.trim()) return null
-  return <svg className="note-icon" aria-hidden="true" width="13" height="13" viewBox="0 0 16 16"
+  return <svg className="note-icon" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16"
     stroke="currentColor" fill="none" strokeWidth="1.4" strokeLinejoin="round" strokeLinecap="round">
-    <path d="M2.5 2.5h11v8l-3 3h-8zM10 13v-3h3M5 5.5h6M5 8h3"/>
+    <path d="M2.5 2.5h11v8l-3 3h-8zM10 13v-3h3M5.5 6h5M5.5 8.5h2.5"/>
   </svg>
 }
 

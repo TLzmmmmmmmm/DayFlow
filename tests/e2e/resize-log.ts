@@ -28,8 +28,9 @@ export async function observe(app:ElectronApplication,page:Page) {
     const trace:unknown[] = []
     Reflect.set(window,'resizeTrace',trace)
     for (const name of ['eventResizeStart','eventResizeStop','eventResize','eventDragStart','eventDrop','eventsSet']) {
-      calendar.on(name,({event}:{event?:{id:string,start:Date,end:Date}}) =>
-        trace.push({time:Date.now(),name,id:event?.id,start:event?.start.getTime(),end:event?.end.getTime()}))
+      calendar.on(name,({event,oldEvent}:{event?:{id:string,start:Date,end:Date},oldEvent?:{start:Date,end:Date}}) =>
+        trace.push({time:Date.now(),name,id:event?.id,start:event?.start.getTime(),end:event?.end.getTime(),
+          from:oldEvent?.start.getTime(),to:oldEvent?.end.getTime()}))
     }
     let down = false
     for (const name of ['mousedown','mousemove','mouseup'] as const) {
@@ -75,7 +76,8 @@ export async function record(app:ElectronApplication,page:Page,info:TestInfo) {
   expect(changes.length).toBeGreaterThan(0)
   expect(updates.every((call:{ok:boolean}) => call.ok)).toBe(true)
   expect(updates.map((v:{args:unknown[]}) => v.args)).toEqual(
-    changes.map((v:{id:string,start:number,end:number}) => [v.id,{startAtMs:v.start,endAtMs:v.end}]))
+    changes.map((v:{id:string,start:number,end:number,from:number,to:number}) =>
+      [v.id,{startAtMs:v.start,endAtMs:v.end},{startAtMs:v.from,endAtMs:v.to}]))
   const rows = main.rows as {id:string,start_at_ms:number,end_at_ms:number}[]
   for (const id of new Set(changes.map((v:{id:string}) => v.id))) {
     const row = rows.find(r => r.id === id)!

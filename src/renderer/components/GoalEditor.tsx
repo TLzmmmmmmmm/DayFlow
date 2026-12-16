@@ -2,7 +2,7 @@ import type { Goal } from '../../shared/types'
 import type { Planning } from '../hooks/usePlanning'
 import { GoalItems } from './GoalPanel'
 import { AddTitle, TitleField, Completion } from './TitleFields'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 type Props = {
   goals: Goal[]
@@ -34,6 +34,16 @@ export function GoalEditor({ goals, initialId, actions }: Props) {
 
 function GoalDetail({goal, actions}: {goal: Goal, actions: Props['actions']}) {
   const {steps, progress:percent, id} = goal
+  const dialog = useRef<HTMLDialogElement>(null)
+  const [confirmation,setConfirmation] = useState<Goal>()
+  const [deleting,setDeleting] = useState(false)
+  async function remove() {
+    if (!confirmation || deleting) return
+    setDeleting(true)
+    await actions.remove(confirmation)
+    dialog.current?.close()
+    setDeleting(false)
+  }
   return <section className="goal-detail panel">
     <TitleField label="Goal name" title={goal.title} rename={title => actions.rename(id,title)}/>
     <div className="progress-summary">
@@ -49,5 +59,18 @@ function GoalDetail({goal, actions}: {goal: Goal, actions: Props['actions']}) {
         onClick={() => actions.removeStep(id,step.id)}>×</button>
     </div>)}
     <AddTitle label="Add step" add={title => actions.addStep(id,title)}/>
+    <button className="delete-goal" onClick={() => {
+      setConfirmation(goal)
+      dialog.current?.showModal()
+    }}>Delete goal</button>
+    <dialog className="event-editor confirm-goal" ref={dialog} aria-label="Delete goal"
+      onCancel={e => { if (deleting) e.preventDefault() }}>
+      <h2>Delete goal?</h2>
+      {confirmation && <p>“{confirmation.title}” and its {confirmation.steps.length} {confirmation.steps.length===1?'step':'steps'} will be removed.</p>}
+      <div className="editor-actions">
+        <button disabled={deleting} onClick={() => dialog.current?.close()}>Cancel</button>
+        <button disabled={deleting} className="confirm-delete" onClick={() => void remove()}>Delete</button>
+      </div>
+    </dialog>
   </section>
 }

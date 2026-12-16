@@ -2,6 +2,7 @@ import { ipcMain, type BrowserWindow } from 'electron'
 import type Database from 'better-sqlite3'
 import { z } from 'zod'
 import { dateRange, eventRange, taskDraft, eventDraft, eventFields, title, day, id } from '../../shared/schemas'
+import { GoalConflict } from '../db/goal-repository'
 import { EventConflict } from '../db/event-repository'
 import { OrderConflict } from '../db/task-repository'
 import { PlanningService } from '../services/planning-service'
@@ -31,6 +32,7 @@ function handlers(db: Database.Database) {
     'events:delete': validated(z.tuple([id]),k => service.write(s => s.events.delete(k))),
     'goals:list': validated(z.tuple([]),() => service.lists.goals.list()),
     'goals:create': validated(z.tuple([title]),name => service.write(s => s.goals.create(name))),
+    'goals:delete': validated(z.tuple([id,z.array(id)]),(k,steps) => service.write(s => s.goals.delete(k,steps))),
     'goals:rename': validated(z.tuple([id,title]),(k,name) => service.write(s => s.goals.rename(k,name))),
     'goals:addStep': validated(z.tuple([id,title]),(g,name) => service.write(s => s.goals.addStep(g,name))),
     'goals:renameStep': validated(z.tuple([id,id,title]),(g,k,name) => service.write(s => s.goals.renameStep(g,k,name))),
@@ -59,6 +61,9 @@ export function registerPlanning(win:BrowserWindow, trusted:string, db:Database.
       try {
         return {ok:true,data:Reflect.apply(run,undefined,args)}
       } catch (error) {
+        if (error instanceof GoalConflict) {
+          return {ok:false,error:{code:'GOAL_CONFLICT',message:'Goal steps changed. Review the updated list before deleting.'}}
+        }
         if (error instanceof EventConflict) {
           return {ok:false,error:{code:'EVENT_CONFLICT',message:'This field changed. Copy your draft and reopen the event to review the latest values.'}}
         }

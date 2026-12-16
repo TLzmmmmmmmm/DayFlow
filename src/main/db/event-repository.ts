@@ -31,6 +31,12 @@ export class Events extends Repository {
     const current = this.get(key)
     // Only compare the fields the editor changed, in the same transaction as the merge.
     if (expected) {
+      // A gesture is relative to the entire original range. Even a concurrent
+      // change to one endpoint that happens to equal the target invalidates it.
+      if (expected.startAtMs !== undefined && expected.endAtMs !== undefined &&
+          (expected.startAtMs !== current.startAtMs || expected.endAtMs !== current.endAtMs)) {
+        throw new EventConflict()
+      }
       for (const field of Object.keys(expected) as (keyof Draft)[]) {
         if (expected[field] !== current[field] && patch[field] !== current[field]) throw new EventConflict()
       }

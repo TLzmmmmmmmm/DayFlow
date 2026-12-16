@@ -1,0 +1,202 @@
+import {test,expect,type Page,type ElectronApplication,type TestInfo} from '@playwright/test'
+import {writeFileSync} from 'node:fs'
+import {launchSample,testSQL} from './fixtures'
+import {launchDayFlow} from './window'
+import {holdReads,pending,release} from './read-gate'
+import {drag} from './drag'
+import {observe} from './resize-log'
+
+test.use({trace:'retain-on-failure'})
+const id='a0000000-0000-4000-8000-000000000001'
+const row=(page:Page)=>page.locator('.agenda [data-id="'+id+'"]')
+const block=(page:Page)=>page.locator('.event[data-id="'+id+'"]')
+const handle=(page:Page,edge:string)=>page.locator('.chosen .fc-event-resizer-'+edge)
+async function views(page:Page,time:string) {
+  await expect(row(page).locator('time')).toHaveText(time)
+  await expect(block(page).locator('time')).toHaveText(time)
+}
+async function stored(page:Page) {
+  return page.evaluate(async key=>{
+    const result=await window.dayflow['events:list'](0,4102444800000)
+    if (!result.ok) throw Error()
+    return result.data.find(item=>item.id===key)!
+  },id)
+}
+async function record(app:ElectronApplication,page:Page,info:TestInfo) {
+  const calls=await app.evaluate(({ipcMain})=>Reflect.get(ipcMain,'resizeCalls')
+    .filter((c:{channel:string})=>c.channel==='events:update'))
+  const trace=await page.evaluate(()=>Reflect.get(window,'resizeTrace'))
+  const actual=await stored(page)
+  const timeline=await block(page).locator('time').innerText()
+  const agenda=await row(page).locator('time').innerText()
+  writeFileSync(info.outputPath('range.json'),JSON.stringify({calls,trace,actual,timeline,agenda},null,2)+'\n')
+  console.log({calls:JSON.stringify(calls),actual,timeline,agenda})
+  return calls
+}
+
+for (const kind of ['body','start','end']) {
+  test('M4-R05 stale '+kind+' after committed undo cannot overwrite time',async ({},info)=>{
+    const profile=info.outputPath('stale')
+    let app=await launchSample(profile)
+    try {
+      const page=await app.firstWindow()
+      await page.setViewportSize({width:1421,height:941})
+      await views(page,'09:00 – 11:00')
+      const old=await stored(page)
+      // This earlier write must still be undoable after the rejected gesture.
+      const prior=await page.evaluate(key=>window.dayflow['events:update'](key,{notes:'marker'}),id)
+      expect(prior.ok).toBe(true)
+      await observe(app,page)
+      await drag(page,block(page),5)
+      await views(page,'14:00 – 16:00')
+      const moved=await stored(page)
+      await holdReads(page)
+      await page.getByLabel('Undo').click()
+      await pending(page,1)
+      const restored=await stored(page)
+      expect(restored).toMatchObject({...old,notes:'marker',updatedAtMs:restored.updatedAtMs})
+      await views(page,'14:00 – 16:00')
+      await row(page).click()
+      await drag(page,kind==='body'?block(page):handle(page,kind),.5)
+      await record(app,page,info)
+      await pending(page,2)
+      await page.screenshot({path:info.outputPath('stale.png')})
+      const calls=await record(app,page,info)
+      expect(await stored(page)).toEqual(restored)
+      expect(calls).toHaveLength(2)
+      expect(calls[1].args[2]).toEqual({startAtMs:moved.startAtMs,endAtMs:moved.endAtMs})
+      expect(calls[1].ok).toBe(false)
+      await expect(page.getByRole('alert')).toContainText('time changed')
+      await expect(page.getByRole('alert')).not.toContainText('draft')
+      await release(page,1)
+      await views(page,'09:00 – 11:00')
+      await page.screenshot({path:info.outputPath('conflict.png')})
+      await page.getByLabel('Undo').click()
+      await pending(page,2)
+      expect((await stored(page)).notes).toBe(old.notes)
+      await release(page,1)
+      await drag(page,block(page),1)
+      await pending(page,2)
+      await views(page,'10:00 – 12:00')
+      await release(page,1)
+      await release(page)
+      await views(page,'10:00 – 12:00')
+      await expect(page.getByRole('alert')).toHaveCount(0)
+      await page.getByLabel('Undo').click()
+      await pending(page,1)
+      await release(page)
+      await views(page,'09:00 – 11:00')
+      await app.close()
+      app=await launchDayFlow(profile)
+      const next=await app.firstWindow()
+      await views(next,'09:00 – 11:00')
+      expect(await stored(next)).toEqual(old)
+    } finally {await app.close()}
+  })
+}
+
+test('M4-R05 external time change rejects stale move even if one endpoint equals target',async ({},info)=>{
+  const profile=info.outputPath('external')
+  let app=await launchSample(profile)
+  try {
+    const page=await app.firstWindow()
+    await views(page,'09:00 – 11:00')
+    await observe(app,page)
+    await testSQL(app,`UPDATE events SET start_at_ms=start_at_ms+3600000 WHERE id='${id}'`)
+    const changed=await stored(page)
+    await drag(page,block(page),1)
+    await expect(page.locator('footer')).toContainText('Save failed')
+    await views(page,'10:00 – 11:00')
+    const calls=await record(app,page,info)
+    expect(calls).toHaveLength(1)
+    expect(calls[0].ok).toBe(false)
+    expect(await stored(page)).toEqual(changed)
+    await expect(page.getByRole('alert')).toContainText('time changed')
+    await app.close()
+    app=await launchDayFlow(profile)
+    const next=await app.firstWindow()
+    await views(next,'10:00 – 11:00')
+    expect(await stored(next)).toEqual(changed)
+  } finally {await app.close()}
+})
+
+test('M4-R05 unrelated external changes survive move and undo',async ({},info)=>{
+  const app=await launchSample(info.outputPath('metadata'))
+  try {
+    const page=await app.firstWindow()
+    await views(page,'09:00 – 11:00')
+    await testSQL(app,`UPDATE events SET title='Changed',notes='kept',category='work' WHERE id='${id}'`)
+    const changed=await stored(page)
+    await drag(page,block(page),1)
+    await views(page,'10:00 – 12:00')
+    expect(await stored(page)).toMatchObject({id,title:'Changed',notes:'kept',category:'work',
+      startAtMs:changed.startAtMs+3600000,endAtMs:changed.endAtMs+3600000})
+    await expect(row(page)).toContainText('Changed')
+    await expect(block(page)).toContainText('Changed')
+    await page.getByLabel('Undo').click()
+    await views(page,'09:00 – 11:00')
+    expect(await stored(page)).toEqual(changed)
+  } finally {await app.close()}
+})
+
+test('M4-R05 rapid moves and resize while first acknowledgement is held',async ({},info)=>{
+  const app=await launchSample(info.outputPath('rapid'))
+  try {
+    const page=await app.firstWindow()
+    await views(page,'09:00 – 11:00')
+    await block(page).click()
+    await observe(app,page)
+    const old=await stored(page)
+    await app.evaluate(({ipcMain})=>{
+      const handlers=Reflect.get(ipcMain,'_invokeHandlers')
+      const original=handlers.get('events:update')
+      handlers.set('events:update',(...args:unknown[])=>{
+        const result=original(...args)
+        handlers.set('events:update',original)
+        return new Promise(resolve=>Reflect.set(ipcMain,'releaseRange',()=>resolve(result)))
+      })
+    })
+    await drag(page,block(page),1)
+    await expect(block(page).locator('time')).toHaveText('10:00 – 12:00')
+    await drag(page,block(page),1)
+    await expect(block(page).locator('time')).toHaveText('11:00 – 13:00')
+    await drag(page,handle(page,'end'),.5)
+    await expect(block(page).locator('time')).toHaveText('11:00 – 13:30')
+    await app.evaluate(({ipcMain})=>Reflect.get(ipcMain,'releaseRange')())
+    await expect(page.locator('footer')).toContainText('Saved')
+    await views(page,'11:00 – 13:30')
+    const calls=await record(app,page,info)
+    expect(calls).toHaveLength(3)
+    for (const [i,call] of calls.entries()) {
+      expect(call.ok).toBe(true)
+      expect(call.args[2]).toEqual({startAtMs:old.startAtMs+i*3600000,endAtMs:old.endAtMs+i*3600000})
+    }
+    expect(await stored(page)).toMatchObject({startAtMs:old.startAtMs+7200000,endAtMs:old.endAtMs+9000000})
+    for (const time of ['11:00 – 13:00','10:00 – 12:00','09:00 – 11:00']) {
+      await page.getByLabel('Undo').click()
+      await views(page,time)
+    }
+    expect(await stored(page)).toEqual(old)
+  } finally {await app.close()}
+})
+
+test('M4-R05 end-only conflict refreshes both views and a direct retry clears the hint',async ({},info)=>{
+  const app=await launchSample(info.outputPath('retry'))
+  try {
+    const page=await app.firstWindow()
+    await views(page,'09:00 – 11:00')
+    await block(page).click()
+    await testSQL(app,`UPDATE events SET end_at_ms=end_at_ms+3600000 WHERE id='${id}'`)
+    const changed=await stored(page)
+    await drag(page,handle(page,'start'),.5)
+    await expect(page.getByRole('alert')).toContainText('time changed')
+    await views(page,'09:00 – 12:00')
+    expect(await stored(page)).toEqual(changed)
+    await drag(page,handle(page,'start'),.5)
+    await views(page,'09:30 – 12:00')
+    await expect(page.getByRole('alert')).toHaveCount(0)
+    await page.getByLabel('Undo').click()
+    await views(page,'09:00 – 12:00')
+    expect(await stored(page)).toEqual(changed)
+  } finally {await app.close()}
+})

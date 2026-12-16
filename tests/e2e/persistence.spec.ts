@@ -20,6 +20,8 @@ test('fresh profile is empty and exposes only validated planning operations', as
         api['events:create']({...draft,endAtMs:1}),
         api['events:create']({...draft,category:'illegal' as 'work'}),
         api['events:update'](crypto.randomUUID(),{title:'missing'}),
+        api['goals:delete']('invalid',[]),
+        api['goals:delete'](crypto.randomUUID(),['invalid']),
         api['settings:set']('../file' as 'timeFormat','24h')
       ])
       return { keys:Object.keys(api).sort(), rejected:invalid.every(x => !x.ok),
@@ -27,7 +29,7 @@ test('fresh profile is empty and exposes only validated planning operations', as
     })
     expect(result.rejected).toBe(true)
     expect(result.keys).toEqual(['tasks:list','tasks:create','tasks:update','tasks:delete','tasks:setCompleted','tasks:reorder',
-      'events:list','events:create','events:update','events:delete','goals:list','goals:create','goals:rename',
+      'events:list','events:create','events:update','events:delete','goals:list','goals:create','goals:delete','goals:rename',
       'goals:addStep','goals:renameStep','goals:removeStep','goals:setStepCompleted','settings:get','settings:set','planning:undo'].sort())
     expect(result.events).toEqual({ok:true,data:[]})
     expect(result.undo.ok).toBe(false)

@@ -36,15 +36,22 @@ type Props = {
   selected?: string
   setSelected: (id: string) => void
   reportTimeError: (message:string) => void
-  onRangeChange: (id: string, startAtMs: number, endAtMs: number) => Promise<{ok:boolean}>
+  onRangeChange: (original: ScheduleEvent, startAtMs: number, endAtMs: number) => Promise<{ok:boolean}>
 }
 
 export function DayCalendar({ date, events, zoom, selected, setSelected, onRangeChange,create,edit,reportTimeError }: Props) {
   const day = DateTime.fromISO(date)
   const fall = day.plus({days:1}).offset < day.offset
+  // FullCalendar needs the last attempted range for a second gesture while
+  // IPC is pending. Never promote a preview into the shared database snapshot.
+  const [previews,setPreviews] = useState<Map<string,Pick<ScheduleEvent,'startAtMs'|'endAtMs'>>>(new Map())
+  const displayed = events.map(item => {
+    const range = previews.get(item.id)
+    return range ? {...item,...range} : item
+  })
   const offsetRows:ScheduleEvent[] = []
   const gridRows:ScheduleEvent[] = []
-  for (const item of events) {
+  for (const item of displayed) {
     if (needsOffsetRow(item)) offsetRows.push(item)
     else gridRows.push(item)
   }
@@ -78,11 +85,17 @@ export function DayCalendar({ date, events, zoom, selected, setSelected, onRange
       reportTimeError('Repeated hour. Choose the UTC offset in the event editor.')
       return
     }
-    const request = onRangeChange(event.id,start,end)
+    const request = onRangeChange(original,start,end)
+    setPreviews(current => new Map(current).set(event.id,{startAtMs:start,endAtMs:end}))
     pending.current.set(event.id,request)
     void request.then(result => {
       if (pending.current.get(event.id) !== request) return
       pending.current.delete(event.id)
+      setPreviews(current => {
+        const next = new Map(current)
+        next.delete(event.id)
+        return next
+      })
       if (!result.ok && container.current) revert()
     })
   }
@@ -126,7 +139,7 @@ export function DayCalendar({ date, events, zoom, selected, setSelected, onRange
       eventDrop={change => {
         const press = origin.current
         origin.current = undefined
-        if (!matchesDrop(press,change,events.find(row => row.id === change.event.id))) {
+        if (!matchesDrop(press,change,displayed.find(row => row.id === change.event.id))) {
           change.revert()
           reportTimeError('Drop position changed. Try again or edit the time directly.')
           return
@@ -136,7 +149,7 @@ export function DayCalendar({ date, events, zoom, selected, setSelected, onRange
       eventResize={change => {
         const press = origin.current
         origin.current = undefined
-        const item = events.find(row => row.id === change.event.id)
+        const item = displayed.find(row => row.id === change.event.id)
         if (!matchesRelease(press,change,item)) return change.revert()
         commit(change)
       }}

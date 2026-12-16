@@ -4,6 +4,8 @@ import { id, title } from '../../shared/schemas'
 import { percent } from '../../shared/progress'
 import { Repository } from './rows'
 
+export class GoalConflict extends Error {}
+
 export class Goals extends Repository {
   list() {
     const rows = this.db.prepare('SELECT id FROM goals ORDER BY rowid').all() as {id:string}[]
@@ -22,6 +24,17 @@ export class Goals extends Repository {
     const key = randomUUID()
     this.change('goals',key,'INSERT INTO goals VALUES (?,?)',key,title.parse(name))
     return this.get(key)
+  }
+  delete(key:string,expectedSteps:string[]) {
+    const {steps} = this.get(key)
+    if (steps.length !== expectedSteps.length || steps.some((step,i) => step.id !== expectedSteps[i])) {
+      throw new GoalConflict()
+    }
+    // Record children first. Undo restores the parent before its children.
+    for (const step of steps) {
+      this.change('goal_steps',step.id,'DELETE FROM goal_steps WHERE goal_id=? AND id=?',key,step.id)
+    }
+    this.change('goals',key,'DELETE FROM goals WHERE id=?',key)
   }
   rename(key:string,name:string) {
     this.change('goals',key,'UPDATE goals SET title=? WHERE id=?',title.parse(name),id.parse(key))

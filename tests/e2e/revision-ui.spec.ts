@@ -224,3 +224,47 @@ test('M4-U02 note preview, clear, undo and reopen',async ({},info)=>{
     await expect(next.getByRole('tooltip')).toContainText('updated')
   } finally {await app.close()}
 })
+
+test('M4-U05 U06 add field and notes share optical centers',async ({},info)=>{
+  const app=await launchDayFlow(info.outputPath('icons'))
+  try {
+    const page=await app.firstWindow()
+    const input=page.getByPlaceholder('Add a task…')
+    await expect(input).toBeEnabled()
+    await page.getByLabel('New event',{exact:true}).click()
+    await page.getByLabel('Title',{exact:true}).fill('Review')
+    await page.getByLabel('Notes').fill('Local notes')
+    const date=await page.locator('.month [aria-pressed=true]').getAttribute('data-date')
+    await page.getByLabel('Start',{exact:true}).fill(date+'T11:45')
+    await page.getByLabel('End',{exact:true}).fill(date+'T13:30')
+    await page.getByLabel('Title',{exact:true}).press('Enter')
+    await expect(page.locator('.agenda .note-icon')).toBeVisible()
+    for (const width of [1421,1050]) {
+      await page.setViewportSize({width,height:width===1421?941:760})
+      await page.getByText('Fit day').click()
+      await expect(page.locator('.calendar .note-icon')).toBeVisible()
+      const offsets=await page.evaluate(()=>{
+        const center=(selector:string)=>{
+          const rect=document.querySelector(selector)!.getBoundingClientRect()
+          return rect.top+rect.height/2
+        }
+        return [
+          center('.todos .add-title button svg')-center('.todos .add-title input'),
+          center('.todos kbd svg')-center('.todos .add-title input'),
+          center('.calendar .note-icon')-center('.event strong'),
+          center('.calendar .note-icon')-center('.event time'),
+          center('.agenda .note-icon')-center('.agenda-title span'),
+          center('.agenda .note-icon')-center('.agenda time')
+        ]
+      })
+      console.log({width,offsets})
+      for (const delta of offsets) expect(Math.abs(delta)).toBeLessThanOrEqual(1)
+      await page.screenshot({path:info.outputPath('icons-'+width+'.png')})
+    }
+    await input.fill('Add by click')
+    await page.getByRole('button',{name:'Add a task',exact:true}).click()
+    await input.fill('Add by Enter')
+    await input.press('Enter')
+    await expect(page.locator('.todos .entry')).toHaveCount(2)
+  } finally {await app.close()}
+})

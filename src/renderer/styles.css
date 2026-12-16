@@ -141,7 +141,8 @@ footer { color:var(--muted); font-size:.9rem; border-top:1px solid var(--line); 
 .agenda-title span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
 .agenda time { font-size:.86rem; color:#cec2ee; justify-self:end; white-space:nowrap }
 .agenda .fold-offset { grid-column:2/-1 }
-.note-icon { color:var(--tone); opacity:.85 }
+/* Match the optical center of the text rather than the top-heavy folded corner. */
+.note-icon { align-self:center; transform:translateY(1px); color:var(--tone); opacity:.85 }
 .event .note-icon { margin-left:-.35rem }
 .tiny-event .note-icon { display:none }
 .note-preview {

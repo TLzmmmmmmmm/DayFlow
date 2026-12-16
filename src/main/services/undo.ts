@@ -10,7 +10,9 @@ export class Undo {
   constructor(private db: Database.Database) {}
 
   private read(table: Table, id:string) {
-    return this.db.prepare('SELECT * FROM '+table+' WHERE id=?').get(id) as Row | undefined
+    // Goals are listed in rowid order. Restore their original position on undo.
+    const columns = table === 'goals' ? 'rowid,*' : '*'
+    return this.db.prepare('SELECT '+columns+' FROM '+table+' WHERE id=?').get(id) as Row | undefined
   }
 
   write<T>(operation:(capture:Capture) => T): T {

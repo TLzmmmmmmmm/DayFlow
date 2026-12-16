@@ -18,14 +18,22 @@ export function AddTitle({label, add, disabled = false}: {label: string, disable
     field.focus()
   }
   return <div className="add-title">
-    <button disabled={disabled} aria-label={label} onClick={submit}>＋</button>
+    <button disabled={disabled} aria-label={label} onClick={submit}>
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" stroke="currentColor"
+        strokeWidth="1.8" strokeLinecap="round"><path d="M3 8h10M8 3v10"/></svg>
+    </button>
     <input {...ime.handlers} disabled={disabled} ref={input} placeholder={label + '…'} aria-label={label}
       onKeyDown={e => {
         if (ime.composing(e.nativeEvent)) return
         if (e.key === 'Escape') e.currentTarget.value = ''
         if (e.key === 'Enter' && !e.repeat) submit()
       }}/>
-    <kbd>↵</kbd>
+    <kbd aria-label="Enter">
+      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none"
+        stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M13.5 3v4.5a2 2 0 0 1-2 2h-9M6 6 2.5 9.5 6 13"/>
+      </svg>
+    </kbd>
   </div>
 }
 
