@@ -1,34 +1,7 @@
+import {holdReads,pending,release} from './read-gate'
 import {expect,test,type Page} from '@playwright/test'
 import {launchDayFlow} from './window'
 
-// Only in the isolated test page. Hold the three list results after real IPC writes.
-// A reload discards the shim. Neither preload nor the production process has a test switch.
-type Gate = { waiters: ((fail:boolean) => void)[] }
-declare global { interface Window { testReads:Gate } }
-
-async function holdReads(page:Page) {
-  await page.evaluate(() => {
-    const original = Promise.all.bind(Promise)
-    window.testReads = { waiters:[] }
-    Promise.all = ((input:unknown[]) => original(input).then(values => {
-      if (values.length !== 3 || !values.every(v => v && typeof v === 'object' &&
-        'data' in v && Array.isArray(v.data))) return values
-      return new Promise<unknown[]>((resolve,reject) => {
-        window.testReads.waiters.push(fail => fail ? reject(Error('test read failure')) : resolve(values))
-      })
-    })) as typeof Promise.all
-  })
-}
-
-async function pending(page:Page,n:number) {
-  await expect.poll(() => page.evaluate(() => window.testReads.waiters.length)).toBe(n)
-}
-async function release(page:Page,index=0,fail=false) {
-  await page.evaluate(async ({index,fail}) => {
-    window.testReads.waiters.splice(index,1)[0](fail)
-    await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
-  },{index,fail})
-}
 async function add(page:Page,label:string,title:string) {
   const input = page.getByPlaceholder(label+'…')
   await input.fill(title)
@@ -215,3 +188,74 @@ test('M3-R02 failed read after committed undo requires reload, not a second undo
     await expect(rows).toHaveValue('Keep')
   } finally { await app.close() }
 })
+
+for (const screen of ['Schedule','Tasks']) {
+  test('M3-R06 '+screen+' blocks creates until the selected date has loaded',async ({},info) => {
+    const app = await launchDayFlow(info.outputPath('transition'))
+    try {
+      const page = await app.firstWindow()
+      await page.getByRole('button',{name:screen,exact:true}).click()
+      await add(page,'Add a task','Original')
+      const name = page.getByLabel('Task name')
+      await expect(name).toHaveValue('Original')
+      const dates = page.locator('.month [data-date]')
+      const a = await page.locator('.month [aria-pressed=true]').getAttribute('data-date')
+      const others = (await dates.evaluateAll(nodes => nodes.map(el => el.getAttribute('data-date')!))).filter(d => d !== a)
+      const [b,c] = others
+      const select = (day:string) => page.locator('.month [data-date="'+day+'"]').click()
+      const input = page.getByPlaceholder('Add a task…')
+      const create = page.getByRole('button',{name:'Add a task',exact:true})
+      const rows = async () => page.evaluate(async () => {
+        const list = await window.dayflow['tasks:list']('2020-01-01','2099-01-01')
+        if (!list.ok) throw Error(list.error.message)
+        return list.data.map(t => [t.planDate,t.title]).sort()
+      })
+      async function blocked() {
+        // Exercise the old bug if the input is accidentally enabled again.
+        if (await input.isEnabled()) await add(page,'Add a task','New')
+        await create.evaluate(el => (el as HTMLButtonElement).click())
+        expect(await rows()).toEqual([[a,'Original']])
+        await expect(input).toBeDisabled()
+        await expect(create).toBeDisabled()
+        await expect(name).toHaveCount(0)
+      }
+      await holdReads(page)
+      await select(b)
+      await pending(page,1)
+      await blocked()
+      await expect(page.getByRole('status')).toContainText('Loading tasks')
+      await release(page,0,true)
+      await blocked()
+      await expect(page.getByRole('alert')).toContainText('Could not load tasks')
+      await page.screenshot({path:info.outputPath(screen+'-failed.png')})
+      await page.getByRole('button',{name:'Reload'}).click()
+      await pending(page,1)
+      await blocked()
+      await release(page)
+      await expect(input).toBeEnabled()
+      await expect(name).toHaveCount(0)
+      await add(page,'Add a task','New')
+      await pending(page,1)
+      await release(page,0,true)
+      await expect(name).toHaveValue('New')
+      await expect(input).toBeEnabled()
+      await page.getByRole('button',{name:'Reload'}).click()
+      await pending(page,1)
+      await release(page)
+      await expect(name).toHaveValue('New')
+      await select(c)
+      await pending(page,1)
+      await select(a!)
+      await pending(page,2)
+      await release(page,1)
+      await expect(name).toHaveValue('Original')
+      await release(page)
+      await expect(name).toHaveValue('Original')
+      await select(b)
+      await pending(page,1)
+      await release(page)
+      await expect(name).toHaveValue('New')
+      expect(await rows()).toEqual([[a,'Original'],[b,'New']].sort())
+    } finally { await app.close() }
+  })
+}

@@ -1,0 +1,84 @@
+import { expect, type ElectronApplication, type Page, type TestInfo } from '@playwright/test'
+import { writeFileSync } from 'node:fs'
+
+// Test process only. Observe the real FullCalendar emitter and delegate every IPC
+// invocation to Electron's registered handler with its original sender.
+export async function observe(app:ElectronApplication,page:Page) {
+  await page.locator('.fc .event').first().waitFor()
+  await app.evaluate(({ipcMain}) => {
+    const handlers = Reflect.get(ipcMain,'_invokeHandlers')
+    const calls:unknown[] = []
+    Reflect.set(ipcMain,'resizeCalls',calls)
+    for (const channel of ['events:update','events:list']) {
+      const handler = handlers.get(channel)
+      if (!handler) throw Error('Missing '+channel)
+      handlers.set(channel,(sender:unknown,...args:unknown[]) => {
+        const result = handler(sender,...args)
+        calls.push({time:Date.now(),channel,args,ok:result.ok})
+        return result
+      })
+    }
+  })
+  await page.evaluate(() => {
+    const fc = document.querySelector('.fc')!
+    const key = Object.keys(fc).find(k => k.startsWith('__reactFiber'))!
+    let fiber = Reflect.get(fc,key)
+    while (fiber && !fiber.stateNode?.getApi) fiber = fiber.return
+    const calendar = fiber.stateNode.getApi()
+    const trace:unknown[] = []
+    Reflect.set(window,'resizeTrace',trace)
+    for (const name of ['eventResizeStart','eventResizeStop','eventResize','eventDragStart','eventDrop','eventsSet']) {
+      calendar.on(name,({event}:{event?:{id:string,start:Date,end:Date}}) =>
+        trace.push({time:Date.now(),name,id:event?.id,start:event?.start.getTime(),end:event?.end.getTime()}))
+    }
+    let down = false
+    for (const name of ['mousedown','mousemove','mouseup'] as const) {
+      document.addEventListener(name,e => {
+        if (name === 'mousemove' && !down) return
+        down = name !== 'mouseup'
+        const el = e.target as HTMLElement
+        trace.push({time:Date.now(),name,x:e.clientX,y:e.clientY,buttons:e.buttons,target:el.className,
+          focus:document.hasFocus(),scroll:document.querySelector('.fc-scroller-liquid-absolute')?.scrollTop,
+          id:el.closest('.fc-event')?.querySelector('[data-id]')?.getAttribute('data-id'),
+          mirror:!!document.querySelector('.fc-event-mirror')})
+      },true)
+    }
+  })
+}
+
+export async function record(app:ElectronApplication,page:Page,info:TestInfo) {
+  const view = await page.evaluate(() => ({
+    trace:Reflect.get(window,'resizeTrace'),
+    times:[...document.querySelectorAll('.event,.agenda [data-id]')].map(el =>
+      [el.className,el.getAttribute('data-id'),el.querySelector('time')?.textContent])
+  }))
+  const main = await app.evaluate(({app,ipcMain}) => {
+    const {createRequire}:typeof import('node:module') = process.mainModule!.require('node:module')
+    const SQLite:typeof import('better-sqlite3') = createRequire(app.getAppPath()+'/package.json')('better-sqlite3')
+    const db = new SQLite(app.getPath('userData')+'/dayflow.sqlite',{readonly:true})
+    try {
+      return {calls:Reflect.get(ipcMain,'resizeCalls'),rows:db.prepare('SELECT id,start_at_ms,end_at_ms FROM events').all()}
+    } finally { db.close() }
+  })
+  writeFileSync(info.outputPath('resize.json'),JSON.stringify({...view,...main}))
+  if (info.errors.length || info.attachments.some(a => a.name === 'gesture failure')) return
+  expect(view.trace).toBeDefined()
+  const changes = view.trace.filter((v:{name:string}) => ['eventDrop','eventResize'].includes(v.name))
+  const updates = main.calls.filter((v:{channel:string}) => v.channel === 'events:update')
+  expect(view.trace.filter((t:{name:string,buttons:number}) =>
+    t.name === 'mousemove' && t.buttons === 0),'unexpected unpressed movement during gesture').toEqual([])
+  expect(changes.length).toBeGreaterThan(0)
+  expect(updates.every((call:{ok:boolean}) => call.ok)).toBe(true)
+  expect(updates.map((v:{args:unknown[]}) => v.args)).toEqual(
+    changes.map((v:{id:string,start:number,end:number}) => [v.id,{startAtMs:v.start,endAtMs:v.end}]))
+  const rows = main.rows as {id:string,start_at_ms:number,end_at_ms:number}[]
+  for (const id of new Set(changes.map((v:{id:string}) => v.id))) {
+    const row = rows.find(r => r.id === id)!
+    const last = changes.findLast((v:{id:string}) => v.id === id)
+    expect([row.start_at_ms,row.end_at_ms]).toEqual([last.start,last.end])
+    const labels = view.times.filter(item => item[1] === row.id).map(item => item[2])
+    const local = (ms:number) => new Date(ms).toTimeString().slice(0,5)
+    const expected = local(last.start)+' – '+local(last.end)
+    expect(labels).toEqual([expected,expected])
+  }
+}

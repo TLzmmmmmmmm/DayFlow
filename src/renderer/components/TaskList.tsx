@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { Planning } from '../hooks/usePlanning'
 import { AddTitle, TitleField, Completion } from './TitleFields'
 
-export function TaskList({ tasks,add,rename,check,remove,reorder }: Planning['checklist']) {
+export function TaskList({ ready,loadFailed,reload,tasks,add,rename,check,remove,reorder }: Planning['checklist']) {
   const [source, setSource] = useState<number>()
   const [target, setTarget] = useState<number>()
   function clearDrag() {
@@ -19,6 +19,9 @@ export function TaskList({ tasks,add,rename,check,remove,reorder }: Planning['ch
   }
   return <div className="task-list">
     <div className="task-rows">
+      {!ready && (loadFailed
+        ? <div role="alert">Could not load tasks. <button onClick={() => void reload()}>Reload</button></div>
+        : <span role="status">Loading tasks…</span>)}
       {tasks.map((task, index) =>
         <div key={task.id} data-task-id={task.id} className="entry" data-target={target === index && source !== undefined && source !== index
             ? (source > index ? 'before' : 'after') : undefined}
@@ -37,6 +40,6 @@ export function TaskList({ tasks,add,rename,check,remove,reorder }: Planning['ch
         </div>
       )}
     </div>
-    <AddTitle label="Add a task" add={add}/>
+    <AddTitle disabled={!ready} label="Add a task" add={add}/>
   </div>
 }

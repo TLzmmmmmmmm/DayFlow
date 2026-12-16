@@ -22,6 +22,7 @@ const goalSaved:Commit<Goal> = (data,goal) => ({...data,goals:upsert(data.goals,
 export function usePlanning(date: DateTime<true>) {
   const api = window.dayflow
   const [data,setData] = useState<Snapshot>()
+  const [failedDay,setFailedDay] = useState<string>()
   const [error,setError] = useState('')
   const [selected,setSelected] = useState<string>()
   const current = useRef(date)
@@ -45,14 +46,16 @@ export function usePlanning(date: DateTime<true>) {
   }, snapshot => {
     undoNeedsSnapshot.current = false
     setReloadRequired(false)
+    setFailedDay(undefined)
     setData(snapshot)
   }, () => {
     if (undoNeedsSnapshot.current) setReloadRequired(true)
-    else setError('Could not refresh local data. Reload to check the latest state.')
+    else setFailedDay(current.current.toISODate())
   }), [api,requests])
 
   useLayoutEffect(() => {
     current.current = date
+    setFailedDay(undefined)
     void refresh()
     return requests.cancel
   },[date,refresh,requests])
@@ -87,6 +90,11 @@ export function usePlanning(date: DateTime<true>) {
     void save(api['planning:undo']())
   },[api,save,reloadRequired])
   const visible = data?.day === day ? data : undefined
+  function reload() {
+    setFailedDay(undefined)
+    return refresh()
+  }
+  const readError = failedDay === day
   function onRangeChange(id:string,startAtMs:number,endAtMs:number) {
     setSelected(id)
     void save(api['events:update'](id,{startAtMs,endAtMs}), (view,event) => {
@@ -108,11 +116,16 @@ export function usePlanning(date: DateTime<true>) {
     })
   }
   return {
-    undo,reloadRequired,error,dismiss:() => setError(''),refresh,
+    undo,reloadRequired,refresh:reload,
+    error:error || (visible && readError ? 'Could not refresh local data. Reload to check the latest state.' : ''),
+    dismiss:() => { setError(''); if (visible) setFailedDay(undefined) },
     calendar: { events:visible?.events ?? [],selected,setSelected,onRangeChange },
     checklist: {
       tasks:visible?.tasks ?? [],date:day,
-      add:(title:string) => save(api['tasks:create']({title,planDate:day}),taskSaved),
+      ready:Boolean(visible), loadFailed:!visible && readError, reload,
+      add:(title:string) => visible && current.current.toISODate() === day
+        ? save(api['tasks:create']({title,planDate:day}),taskSaved)
+        : Promise.resolve({ok:false as const,error:{code:'NOT_READY',message:'Load tasks first.'}}),
       rename:(key:string,name:string) => save(api['tasks:update'](key,{title:name}),taskSaved),
       remove:(key:string) => save(api['tasks:delete'](key),view =>
         ({...view,tasks:view.tasks.filter(t => t.id !== key)})),

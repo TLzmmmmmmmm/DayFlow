@@ -27,7 +27,7 @@ export function Tasks({ date, select, openSchedule, planning, goalEntry }: Props
         <WeekPicker date={date} select={select}/>
         <header className="day-heading">
           <h3>{date.toFormat('cccc, MMM d')}</h3>
-          <span>{count} {count === 1 ? 'task' : 'tasks'}</span>
+          {planning.checklist.ready && <span>{count} {count === 1 ? 'task' : 'tasks'}</span>}
           <button onClick={openSchedule}>Open schedule <span aria-hidden="true">→</span></button>
         </header>
         <TaskList key={planning.checklist.date} {...planning.checklist}/>

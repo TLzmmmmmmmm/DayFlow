@@ -1,9 +1,10 @@
 import type { Result } from '../../shared/types'
 import { useRef, useState } from 'react'
 
-export function AddTitle({label, add}: {label: string, add: (title: string) => Promise<Result<unknown>>}) {
+export function AddTitle({label, add, disabled = false}: {label: string, disabled?:boolean, add: (title: string) => Promise<Result<unknown>>}) {
   const input = useRef<HTMLInputElement>(null)
   function submit() {
+    if (disabled) return
     const field = input.current!
     const title = field.value.trim()
     if (title) {
@@ -15,8 +16,8 @@ export function AddTitle({label, add}: {label: string, add: (title: string) => P
     field.focus()
   }
   return <div className="add-title">
-    <button aria-label={label} onClick={submit}>＋</button>
-    <input ref={input} placeholder={label + '…'} aria-label={label}
+    <button disabled={disabled} aria-label={label} onClick={submit}>＋</button>
+    <input disabled={disabled} ref={input} placeholder={label + '…'} aria-label={label}
       onKeyDown={e => {
         if (e.key === 'Enter' && !e.nativeEvent.isComposing && e.nativeEvent.keyCode !== 229) submit()
       }}/>

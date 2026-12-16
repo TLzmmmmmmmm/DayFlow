@@ -1,6 +1,10 @@
-import { expect, test } from '@playwright/test'
+import { observe, record } from './resize-log'
+import { expect, test, type ElectronApplication, type TestInfo } from '@playwright/test'
 import { launchSample } from './fixtures'
+import {holdReads,pending,release} from './read-gate'
 import { drag } from './drag'
+
+test.use({trace:'retain-on-failure'})
 
 for (const width of [1421, 1050]) {
   test('drag and resize both ends at ' + width, async ({}, info) => {
@@ -24,6 +28,7 @@ for (const width of [1421, 1050]) {
       const baseline = await other.allTextContents()
       await check('09:00 – 11:00')
       await snapshot('adjacent')
+      await observe(app,page)
       await block.click()
       const top = page.locator('.fc-event:has([data-id=a0000000-0000-4000-8000-000000000001]) .fc-event-resizer-start')
       const bottom = page.locator('.fc-event:has([data-id=a0000000-0000-4000-8000-000000000001]) .fc-event-resizer-end')
@@ -60,7 +65,10 @@ for (const width of [1421, 1050]) {
       await expect(page.locator('.agenda [data-id]')).toHaveCount(0)
       await page.getByLabel('Previous day').click()
       await check('15:15 – 15:30')
-    } finally { await app.close() }
+    } catch (error) {
+      await captureFailure(app,info)
+      throw error
+    } finally { await finish(app,info) }
   })
 }
 
@@ -68,6 +76,7 @@ test('adjacent 09–10 and 10–11, overlapping 09–11 and 10–12', async ({},
   const app = await launchSample(info.outputPath('profile'))
   try {
     const page = await app.firstWindow()
+    await observe(app,page)
     const study = page.locator('.event[data-id=a0000000-0000-4000-8000-000000000001]')
     const code = page.locator('.event[data-id=b0000000-0000-4000-8000-000000000001]')
     const start = page.locator('.chosen .fc-event-resizer-start')
@@ -81,6 +90,7 @@ test('adjacent 09–10 and 10–11, overlapping 09–11 and 10–12', async ({},
     await study.click()
     await expect(page.locator('.agenda [data-id=a0000000-0000-4000-8000-000000000001]')).toHaveAttribute('aria-pressed','true')
     await drag(page, end, -1)
+    await expect(study.locator('time')).toHaveText('09:00 – 10:00')
     await code.click()
     await drag(page, end, -1)
     await expect(code.locator('time')).toHaveText('10:00 – 11:00')
@@ -91,7 +101,10 @@ test('adjacent 09–10 and 10–11, overlapping 09–11 and 10–12', async ({},
     await drag(page, start, .75)
     await expect(study.locator('time')).toHaveText('09:45 – 10:00')
     await expect.poll(async () => (await study.boundingBox())!.width).toBeCloseTo(first.width,0)
-  } finally { await app.close() }
+  } catch (error) {
+    await captureFailure(app,info)
+    throw error
+  } finally { await finish(app,info) }
 })
 
 test('23:00 to 01:00 remains one event on both dates', async ({}, info) => {
@@ -120,3 +133,48 @@ test('23:00 to 01:00 remains one event on both dates', async ({}, info) => {
     await expect(page.locator('.agenda [data-id]')).toHaveCount(1)
   } finally { await app.close() }
 })
+
+async function finish(app:ElectronApplication,info:TestInfo) {
+  try {
+    const page = app.windows()[0]
+    if (page && !page.isClosed()) {
+      try { await record(app,page,info) }
+      catch (error) {
+        await page.screenshot({path:info.outputPath('verification-failure.png')})
+        throw error
+      }
+    }
+  } finally { await app.close() }
+}
+
+test('M3-R07 previous resize refresh arrives during the next handle gesture',async ({},info) => {
+  const app = await launchSample(info.outputPath('resize-read'))
+  try {
+    const page = await app.firstWindow()
+    const id = 'b0000000-0000-4000-8000-000000000001'
+    const block = page.locator('.event[data-id="'+id+'"]')
+    const agenda = page.locator('.agenda [data-id="'+id+'"] time')
+    await block.click()
+    await observe(app,page)
+    await holdReads(page)
+    await drag(page,page.locator('.chosen .fc-event-resizer-start'),-1)
+    await pending(page,1)
+    await expect(agenda).toHaveText('10:00 – 12:00')
+    await drag(page,page.locator('.chosen .fc-event-resizer-end'),-1,() => release(page))
+    await pending(page,1)
+    await release(page)
+    await expect(agenda).toHaveText('10:00 – 11:00')
+    await expect(block.locator('time')).toHaveText('10:00 – 11:00')
+  } catch (error) {
+    await captureFailure(app,info)
+    throw error
+  } finally { await finish(app,info) }
+})
+
+async function captureFailure(app:ElectronApplication,info:TestInfo) {
+  const page = app.windows()[0]
+  if (!page || page.isClosed()) return
+  const path = info.outputPath('failure.png')
+  await page.screenshot({path})
+  await info.attach('gesture failure',{path,contentType:'image/png'})
+}
