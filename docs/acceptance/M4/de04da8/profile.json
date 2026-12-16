@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "integrity": "ok",
+  "foreignKeyErrors": 0,
+  "empty": [
+    "tasks",
+    "events",
+    "goals",
+    "goal_steps",
+    "settings"
+  ]
+}

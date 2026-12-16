@@ -1,0 +1,104 @@
+{
+  "commit": "de04da8353e880b64dbd19afc39f839e40818162",
+  "groups": {
+    "repeat": {
+      "counts": {
+        "files": 40,
+        "dbAndBothViews": 240,
+        "eventResize": 173,
+        "events:update": 192,
+        "handleDown": 194,
+        "eventResizeStart": 194,
+        "eventResizeStop": 194,
+        "finalRowsAndBothViews": 48,
+        "missed": 2,
+        "traceOnly": 1,
+        "eventDrop": 19
+      },
+      "failures": [
+        {
+          "file": "drag-preview-adjacent-09–1-ff6aa-overlapping-09–11-and-10–12-repeat2.json",
+          "unpressed": 5,
+          "actual": [],
+          "expected": [
+            "b10:00-12:00",
+            "a09:00-10:00",
+            "b10:00-11:00",
+            "a09:45-10:00"
+          ]
+        },
+        {
+          "file": "drag-preview-adjacent-09–1-ff6aa-overlapping-09–11-and-10–12-repeat3.json",
+          "unpressed": 13,
+          "actual": [
+            "b10:00-12:00",
+            "a09:00-10:00",
+            "b10:00-11:00",
+            "a09:45-10:00"
+          ],
+          "expected": [
+            "b10:00-12:00",
+            "a09:00-10:00",
+            "b10:00-11:00",
+            "a09:45-10:00"
+          ]
+        },
+        {
+          "file": "drag-preview-drag-and-resize-both-ends-at-1050-repeat4.json",
+          "unpressed": 16,
+          "actual": [
+            "a09:30-11:00",
+            "a09:00-11:00",
+            "a09:00-10:30"
+          ],
+          "expected": [
+            "a09:30-11:00",
+            "a09:00-11:00",
+            "a09:00-10:30",
+            "a09:00-11:00",
+            "a14:00-16:00",
+            "a14:00-15:30",
+            "a15:15-15:30"
+          ]
+        }
+      ]
+    },
+    "control": {
+      "counts": {
+        "files": 40,
+        "dbAndBothViews": 240,
+        "eventResize": 179,
+        "events:update": 199,
+        "handleDown": 200,
+        "eventResizeStart": 200,
+        "eventResizeStop": 200,
+        "finalRowsAndBothViews": 50,
+        "eventDrop": 20,
+        "missed": 1
+      },
+      "failures": [
+        {
+          "file": "drag-preview-drag-and-resize-both-ends-at-1050-repeat3.json",
+          "unpressed": 16,
+          "actual": [
+            "a09:30-11:00",
+            "a09:00-11:00",
+            "a09:00-10:30",
+            "a09:00-11:00",
+            "a14:00-16:00",
+            "a14:00-15:30"
+          ],
+          "expected": [
+            "a09:30-11:00",
+            "a09:00-11:00",
+            "a09:00-10:30",
+            "a09:00-11:00",
+            "a14:00-16:00",
+            "a14:00-15:30",
+            "a15:15-15:30"
+          ]
+        }
+      ]
+    }
+  }
+}

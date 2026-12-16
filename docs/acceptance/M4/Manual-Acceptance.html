@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DayFlow M4 · 人工验收</title>
+<style>
+*{box-sizing:border-box}body{background:#101317;color:#edf2f6;max-width:880px;margin:0 auto;padding:28px 18px 80px;font:16px/1.65 "Segoe UI","Microsoft YaHei",sans-serif}
+h1,h2,p{margin:6px 0}h2{font-size:18px}code,small,p{color:#b8c3cd}code{word-break:break-all}
+header,section{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}header{position:sticky;top:0;background:#101317fa;padding:15px 0;border-bottom:1px solid #415160}b,output{color:#77e2cc}
+article{background:#191e26;border:1px solid #303a46;border-radius:15px;margin-top:18px;padding:20px}
+article[data-result=Pass]{border-color:#42998b}article[data-result=Fail]{border-color:#f47e7e}
+button,select,textarea{background:#101317;border:1px solid #536072;border-radius:8px;color:inherit;padding:8px 12px;font:inherit}
+button{cursor:pointer;background:#80e6cb;color:#112b27;font-weight:700}textarea{display:block;width:100%;margin-top:5px;resize:vertical}label{display:block;margin-top:12px;font-size:14px}
+</style>
+<b>DAYFLOW　/　M4 PREVIEW</b><h1>日程编辑 · 人工验收</h1>
+<code>de04da8353e880b64dbd19afc39f839e40818162</code>
+<p>使用桌面的 DayFlow M4 Preview。选择空白日期，分组操作，避免使用私人信息。每项全部符合预期选 Pass，有偏差选 Fail 并记录复现步骤，未完成保留未测。</p>
+<p>记录仅存于当前浏览器和文件位置。换浏览器或移动前请导出 TXT。自动化结果不代替人工验收。</p>
+<header><output></output><small></small><button>导出 TXT</button></header>
+<main></main>
+<script>
+const cases=[
+  [
+    "启动与隔离",
+    "从桌面打开 DayFlow M4 Preview。查看 Schedule、Tasks，再关闭重开。",
+    "首次无预置事件或练习记录。再次打开只见自己的 Preview 内容。"
+  ],
+  [
+    "时间轴单击",
+    "选一个空白日期，点击 09:00。直接输入「复习」并按 Enter。",
+    "标题自动获得焦点，默认 09:00–09:30。日历和右栏各显示一次，保存后显示 Saved。"
+  ],
+  [
+    "拖选创建",
+    "从空白的 10:00 拖到 11:45 所在格，松手，输入 Review 并保存。",
+    "编辑器预填 10:00–12:00，最后一格包含在区间内。保存后两处一致。"
+  ],
+  [
+    "右栏创建与独立待办 · T15",
+    "添加名为 Lunch 的待办。点右栏 Schedule 加号，新建同名 13:00–13:45 日程。移动到 15:00，再按两次 Undo。",
+    "第一次撤销回到 13:00，第二次移除事件。待办名称和勾选不变。"
+  ],
+  [
+    "双入口编辑",
+    "单击复习，再双击它。改成中文长标题，选 Study，填 Notes，设置 09:07–09:53 保存。再从右栏双击检查。",
+    "单击仅选中。双击打开同一个编辑器，保留分钟、标题、分类、备注。"
+  ],
+  [
+    "校验与取消 · T04",
+    "新建时输入纯空格标题，再填标题并令结束早于或等于开始。最后按 Esc。",
+    "两类错误均有英文提示，草稿可改，Esc 取消后两处都没有新事件。"
+  ],
+  [
+    "主体移动 · T02",
+    "另选空白日创建 09:00–11:00 和 11:00–12:00 两项。把第一项拖到 14:00，再撤销。",
+    "第一项变为 14:00–16:00。第二项不变。撤销一次即恢复。"
+  ],
+  [
+    "双端调整 · T03 / T03a / T21",
+    "选中 09:00–11:00，依次尝试顶部提前或推迟半小时、底部提前或推迟半小时。每次操作后撤销。",
+    "只有被拖的一端变化，只有一次撤销。相邻事件不动。"
+  ],
+  [
+    "无效调整与意外移动",
+    "将开始手柄拖到结束或之后。再试连续操作、拖动中滚动、缩放后调整。记录鼠标松开位置、期望和实际时间。",
+    "零时长和负时长不入库。不得落到无关时段。有效拖动没提交也请记录。"
+  ],
+  [
+    "重叠、窄窗口 · T18",
+    "在同一天添加 09:00–11:00、10:45–11:00、11:00–12:00。比较约 1421×941、1050×760 和最小缩放，再点 Fit day。",
+    "重叠分列，相邻有间隙。短块选中后底栏可读。右栏三组可访问，长标题双击可完整编辑。"
+  ],
+  [
+    "跨午夜及换日",
+    "新建 23:10 至次日 01:20，次日双击改为当天 08:30–09:15。切回前一天检查。",
+    "跨午夜时两日可见，修改后只在新日期可见，撤销一次恢复跨日。"
+  ],
+  [
+    "删除及连续撤销 · T03b",
+    "另选空白日，新建、移动、延长、改名，最后用 Delete 删除。切到 Tasks 按 Ctrl+Z，回 Schedule，再逐次撤销。",
+    "先恢复原事件，再依次撤回改名、延长、移动、新建。无重复记录。"
+  ],
+  [
+    "文本焦点 · T11 / T03c",
+    "选中事件后进入标题、备注、待办或目标文本框，试 Delete、Ctrl+Z、Esc。退出编辑再试 Ctrl+N 和 Ctrl+K。",
+    "文本按键不删除其他事件或撤销业务操作。未注册的快捷键不创建日程。"
+  ],
+  [
+    "真实 Windows 中文输入法 · 必测",
+    "切换真实中文输入法，分别在日程标题、待办、目标、步骤输入拼音。按 Enter 选词，再确认。连续输入两个中文待办，试 Esc 取消组词。",
+    "选词或取消组词时不提交，确认后只新增一次。请记录输入法名称与实际结果。"
+  ],
+  [
+    "周计划 · T13",
+    "在 Tasks 从周日切至下周一，连续输入中文和英文任务，点 Open schedule。",
+    "日期与小月历、清单一致，无时间字段。日程和目标状态互不干扰。"
+  ],
+  [
+    "保存反馈与恢复 · T07",
+    "连续修改事件两次并检查最后结果。若使用中自然遇到保存失败，记录错误、输入保留与重试情况。不要修改数据库或权限制造故障。",
+    "成功显示 Saved。失败可见错误且草稿仍在。未遇到真实失败可保留未测并记录成功路径。"
+  ],
+  [
+    "重启持久化",
+    "在空白日期创建五项，第一项提前半小时结束，移动第二项后撤销。记录标题、时间、分类、备注，关闭程序后从桌面重开同日。",
+    "第三至第五项未动。重开后各字段完整，已成功保存的操作不丢失。撤销历史按会话维护。"
+  ],
+  [
+    "春季跳时 · 洛杉矶",
+    "若本地时区为 America/Los_Angeles，输入 2026-03-08 02:30。然后改为 01:30–03:30。其他时区无需改系统设置。",
+    "不存在的时间被拒绝，修改后可保存。后者实际相隔一小时。"
+  ],
+  [
+    "秋季重复时间 · 洛杉矶",
+    "在相同时区输入 2026-11-01 01:30–02:30，先不选偏移，再选择 UTC-08:00 保存，重开并改标题。",
+    "先要求明确偏移，可区分 UTC-07:00 与 UTC-08:00。重新编辑时原偏移保持。"
+  ]
+]
+const sha=document.querySelector('code').textContent
+const key='DayFlow-M4-'+sha
+const states=['未测','Pass','Fail']
+let saved=[]
+const note=document.querySelector('small')
+try {saved=JSON.parse(localStorage.getItem(key)||'[]');note.textContent='本机记录'} catch {note.textContent='无法读取，请导出 TXT'}
+const rows=cases.map(([title,steps,expected],i)=>{
+ const card=document.createElement('article')
+ card.innerHTML='<section><h2>'+String(i+1).padStart(2,'0')+'　'+title+'</h2><select aria-label="'+title+'">'+states.map(s=>'<option>'+s+'</option>').join('')+'</select></section><p>'+steps+'</p><b>预期</b> '+expected+'<label>实际结果与备注<textarea rows="2"></textarea></label>'
+ document.querySelector('main').append(card)
+ const select=card.querySelector('select'),text=card.querySelector('textarea')
+ if(states.includes(saved?.[i]?.result)) select.value=saved[i].result
+ text.value=saved?.[i]?.actual||''
+ select.onchange=text.oninput=()=>refresh(true)
+ return ()=>({result:card.dataset.result=select.value,actual:text.value})
+})
+function refresh(store){
+ const data=rows.map(r=>r())
+ document.querySelector('output').textContent=states.map(s=>s+' '+data.filter(d=>d.result===s).length).join('　')
+ if(store)try{localStorage.setItem(key,JSON.stringify(data));note.textContent='本机已保存'}catch{note.textContent='保存失败，请导出 TXT'}
+ return data
+}
+refresh(false)
+document.querySelector('button').onclick=()=>{
+ const data=refresh(false)
+ const lines=['DayFlow M4 Preview · 人工验收',sha,new Date().toLocaleString(),document.querySelector('output').textContent]
+ cases.forEach(([title,steps,expected],i)=>lines.push('',(i+1)+'. '+title+' ['+data[i].result+']',steps,'预期　'+expected,'实际结果与备注　'+data[i].actual))
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/plain;charset=utf-8'}))
+ a.download='DayFlow-M4-'+sha.slice(0,7)+'-acceptance.txt'
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+</script></html>

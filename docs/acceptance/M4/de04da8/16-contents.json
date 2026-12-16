@@ -1,0 +1,14 @@
+{
+  "commit": "de04da8353e880b64dbd19afc39f839e40818162",
+  "command": [
+    "node",
+    "-e",
+    "const a=require('@electron/asar'),p='release/win-unpacked/resources/app.asar';const files=a.listPackage(p).map(f=>f.replaceAll('\\\\','/'));const js=files.filter(f=>f.startsWith('/out/')&&f.endsWith('.js'));console.log(js);const hits=js.filter(f=>/Machine Learning|sampleDay|CREATE TRIGGER|fail_restore|DAYFLOW_TEST|testSQL|testReads|releaseCreate|test read failure|resizeTrace|resizeCalls|dragHit/.test(a.extractFile(p,require('node:path').normalize(f.slice(1))).toString()));console.log('Test markers',hits);if(!js.length||hits.length||files.some(f=>f.startsWith('/tests/')))process.exit(1);"
+  ],
+  "executable": null,
+  "start": "2026-12-15T18:29:39.393097-08:00",
+  "end": "2026-12-15T18:29:40.000070-08:00",
+  "exitCode": 0,
+  "stdout": "[\n  '/out/main/index.js',\n  '/out/preload/index.js',\n  '/out/renderer/assets/index-BwkfdT4o.js'\n]\nTest markers []\n",
+  "stderr": ""
+}

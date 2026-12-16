@@ -1,0 +1,18 @@
+{
+  "commit": "51afb8fbf7276346f8857747d8b0cc5803e6105c",
+  "command": [
+    "npm.cmd",
+    "run",
+    "test:e2e",
+    "--",
+    "tests/e2e/local-time.spec.ts",
+    "--output=test-results/dst",
+    "--trace=retain-on-failure"
+  ],
+  "executable": null,
+  "start": "2026-12-15T18:18:54.411704-08:00",
+  "end": "2026-12-15T18:19:00.856968-08:00",
+  "exitCode": 0,
+  "stdout": "\n> dayflow@0.1.0-alpha.0 test:e2e\n> playwright test tests/e2e/local-time.spec.ts --output=test-results/dst --trace=retain-on-failure\n\n\nRunning 2 tests using 1 worker\n\n  ok 1 tests\\e2e\\local-time.spec.ts:7:3 › M4 editor resolves daylight transition 2026-03-08 (1.5s)\n  ok 2 tests\\e2e\\local-time.spec.ts:7:3 › M4 editor resolves daylight transition 2026-11-01 (1.5s)\n\n  2 passed (4.0s)\n",
+  "stderr": "(node:37424) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n"
+}

@@ -1,0 +1,19 @@
+{
+  "commit": "6f96795b76868b00a5ff8db32cb5be36f0ce3343",
+  "command": [
+    "npm.cmd",
+    "run",
+    "test:e2e",
+    "--",
+    "tests/e2e/keyboard.spec.ts",
+    "tests/e2e/event-editor.spec.ts",
+    "tests/e2e/drag-preview.spec.ts",
+    "tests/e2e/refresh-review.spec.ts"
+  ],
+  "executable": null,
+  "start": "2026-12-15T18:22:36.877810-08:00",
+  "end": "2026-12-15T18:23:17.764567-08:00",
+  "exitCode": 0,
+  "stdout": "\n> dayflow@0.1.0-alpha.0 test:e2e\n> playwright test tests/e2e/keyboard.spec.ts tests/e2e/event-editor.spec.ts tests/e2e/drag-preview.spec.ts tests/e2e/refresh-review.spec.ts\n\n\nRunning 22 tests using 1 worker\n\n  ok  1 tests\\e2e\\drag-preview.spec.ts:10:3 › drag and resize both ends at 1421 (3.8s)\n  ok  2 tests\\e2e\\drag-preview.spec.ts:10:3 › drag and resize both ends at 1050 (3.5s)\n  ok  3 tests\\e2e\\drag-preview.spec.ts:75:1 › adjacent 09–10 and 10–11, overlapping 09–11 and 10–12 (2.2s)\n  ok  4 tests\\e2e\\drag-preview.spec.ts:110:1 › 23:00 to 01:00 remains one event on both dates (1.4s)\n  ok  5 tests\\e2e\\drag-preview.spec.ts:150:1 › M3-R07 previous resize refresh arrives during the next handle gesture (1.8s)\n  ok  6 tests\\e2e\\event-editor.spec.ts:18:1 › M4 timeline click, drag selection, edit from both views, restore same ID (2.6s)\n  ok  7 tests\\e2e\\event-editor.spec.ts:84:1 › M4 T15 schedule create, move, undo twice, task independent (1.5s)\n  ok  8 tests\\e2e\\event-editor.spec.ts:112:1 › M4 failed write retains draft and focus, cross-midnight then move to next date (1.4s)\n  ok  9 tests\\e2e\\event-editor.spec.ts:147:1 › M4 T03b create, move, resize, edit and delete each have one cross-page undo (2.2s)\n  ok 10 tests\\e2e\\keyboard.spec.ts:16:1 › M4 simulated IME, repeated Enter, text shortcuts, selected Delete and cross-page undo (1.6s)\n  ok 11 tests\\e2e\\keyboard.spec.ts:76:1 › M4 saving feedback, duplicate guard and failed edit retains draft (1.3s)\n  ok 12 tests\\e2e\\refresh-review.spec.ts:11:1 › M3-R02 rename, completion, unrelated write and delayed superseding reads (1.3s)\n  ok 13 tests\\e2e\\refresh-review.spec.ts:53:3 › M3-R02 successful task write followed by failed read (1.1s)\n  ok 14 tests\\e2e\\refresh-review.spec.ts:53:3 › M3-R02 successful completion write followed by failed read (1.1s)\n  ok 15 tests\\e2e\\refresh-review.spec.ts:53:3 › M3-R02 successful goal write followed by failed read (1.1s)\n  ok 16 tests\\e2e\\refresh-review.spec.ts:53:3 › M3-R02 successful step write followed by failed read (1.1s)\n  ok 17 tests\\e2e\\refresh-review.spec.ts:53:3 › M3-R02 successful step completion write followed by failed read (1.1s)\nR01 IPC: ABCD -> BACD -> conflict -> ABDC -> BACD -> ABCD\n  ok 18 tests\\e2e\\refresh-review.spec.ts:95:1 › M3-R01 simultaneous IPC reorders reject an obsolete base, retry and undo one change at a time (744ms)\n  ok 19 tests\\e2e\\refresh-review.spec.ts:135:1 › M3-R02 goal, step and completion survive superseded reads and a failed final refresh (1.3s)\n  ok 20 tests\\e2e\\refresh-review.spec.ts:170:1 › M3-R02 failed read after committed undo requires reload, not a second undo (1.0s)\n  ok 21 tests\\e2e\\refresh-review.spec.ts:193:3 › M3-R06 Schedule blocks creates until the selected date has loaded (1.6s)\n  ok 22 tests\\e2e\\refresh-review.spec.ts:193:3 › M3-R06 Tasks blocks creates until the selected date has loaded (1.4s)\n\n  22 passed (38.5s)\n",
+  "stderr": "(node:23708) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:17536) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n"
+}

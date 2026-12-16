@@ -1,0 +1,14 @@
+{
+  "commit": "6f96795b76868b00a5ff8db32cb5be36f0ce3343",
+  "command": [
+    "npm.cmd",
+    "run",
+    "typecheck"
+  ],
+  "executable": null,
+  "start": "2026-12-15T18:24:20.341601-08:00",
+  "end": "2026-12-15T18:24:24.996438-08:00",
+  "exitCode": 0,
+  "stdout": "\n> dayflow@0.1.0-alpha.0 typecheck\n> tsc --noEmit\n\n",
+  "stderr": ""
+}
