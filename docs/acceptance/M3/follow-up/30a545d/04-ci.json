@@ -1,0 +1,13 @@
+{
+  "commit": "30a545db7e7176cadfdb1ae69a75532c2bd3dad7",
+  "command": [
+    "npm.cmd",
+    "ci"
+  ],
+  "executable": null,
+  "start": "2026-12-15T16:31:20.875266-08:00",
+  "end": "2026-12-15T16:31:27.487139-08:00",
+  "exitCode": 0,
+  "stdout": "\nadded 455 packages, and audited 456 packages in 5s\n\n90 packages are looking for funding\n  run `npm fund` for details\n\n13 vulnerabilities (12 moderate, 1 high)\n\nTo address issues that do not require attention, run:\n  npm audit fix\n\nTo address all issues (including breaking changes), run:\n  npm audit fix --force\n\nRun `npm audit` for details.\n",
+  "stderr": "npm warn deprecated inflight@1.0.6: This module is not supported, and leaks memory. Do not use it. Check out lru-cache if you want a good and tested way to coalesce async requests by a key value, which is much more comprehensive and powerful.\nnpm warn deprecated rimraf@2.6.3: Rimraf versions prior to v4 are no longer supported\nnpm warn deprecated glob@7.2.3: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me\nnpm warn deprecated boolean@3.2.0: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.\n"
+}

@@ -127,3 +127,7 @@ events.update(id, {}) 或提交相同业务字段会修改 updated_at_ms 并占�
 - 完成后等待 Independent Re-review。
 
 当前状态保持 CONDITIONAL PASS。
+
+## 开发方跟进 · 2026-12-15
+
+以上为原始审查。R01–R05 已在 30a545d 修复并由开发方复测，详见[实现报告](../reports/M3.md)和[验收证据](../acceptance/M3.md)。独立复审尚未完成，审查结论维持 CONDITIONAL PASS。
