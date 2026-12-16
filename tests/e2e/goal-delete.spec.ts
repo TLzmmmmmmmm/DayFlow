@@ -132,6 +132,7 @@ test('Goal confirmation centers message and equal actions at both widths',async 
         })
         return {offsets,overflow:el.scrollWidth-el.clientWidth,
           delta:Math.abs(left.width-right.width)+Math.abs(left.height-right.height),
+          margins:[(left.left-box.left)/box.width,(box.right-right.right)/box.width],
           center:Math.abs(left.left+right.right-box.left-box.right)/2,gap:right.left-left.right,
           cancel:getComputedStyle(a).backgroundColor,remove:getComputedStyle(b).backgroundColor}
       })
@@ -139,7 +140,8 @@ test('Goal confirmation centers message and equal actions at both widths',async 
       expect(layout.overflow).toBe(0)
       expect(layout.delta).toBe(0)
       expect(layout.center).toBeLessThanOrEqual(1)
-      expect(layout.gap).toBeGreaterThanOrEqual(12)
+      expect(layout.gap).toBeGreaterThanOrEqual(32)
+      for (const margin of layout.margins) expect(margin).toBeCloseTo(.25,2)
       expect(layout.cancel).not.toBe('rgba(0, 0, 0, 0)')
       expect(layout.cancel).not.toBe(layout.remove)
       await dialog.getByText('Cancel').click()
