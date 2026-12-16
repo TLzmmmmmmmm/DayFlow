@@ -10,8 +10,12 @@ test('fit, zoom and scroll retain six timed events', async ({}, info) => {
     const times = () => blocks.locator('time').allTextContents()
     const before = await times()
     const slot = page.locator('.fc-timegrid-slot-lane').first()
-    const height = async () => page.locator('.fc-timegrid-slot-lane').evaluateAll(rows =>
-      (rows[28].getBoundingClientRect().top - rows[0].getBoundingClientRect().top) / 28)
+    // Fit day replaces the grid. Locate row 28 before measuring both rows
+    // synchronously in that same grid, including during a remount.
+    const height = () => page.locator('.fc-timegrid-slot-lane').nth(28).evaluate(row => {
+      const first = row.closest('.fc-timegrid-slots')!.querySelector('.fc-timegrid-slot-lane')!
+      return (row.getBoundingClientRect().top - first.getBoundingClientRect().top) / 28
+    })
     const fit = await height()
     const scroll = page.locator('.fc-scroller:has(.fc-timegrid-slots)').last()
     await expect.poll(() => scroll.evaluate(el => el.scrollTop)).toBeCloseTo(28 * fit, -1)
