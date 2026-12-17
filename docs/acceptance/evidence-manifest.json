@@ -231,6 +231,24 @@
         "ownerCycle": "deferred by owner"
       },
       "installerSHA256": "ea08b3ccfa9755b842ea026b8acbc4af2fa42f7b63bafd5e9cf5c93924446790"
+    },
+    {
+      "milestone": "M5",
+      "scope": "V01 shared list isolated diagnostic",
+      "testedCommitSHA": [
+        "8e41740492c1908aabf45f6e90a80242cdf94bce"
+      ],
+      "snapshotCommit": "8e41740492c1908aabf45f6e90a80242cdf94bce",
+      "reviewBaseline": "c21a10fe70da1890c70a4270f91630ef1bcb009b",
+      "archiveFilename": "DayFlow-M5-V01-8e41740.zip",
+      "archiveLocation": "M5/V01-8e41740/DayFlow-M5-V01-8e41740.zip",
+      "sha256": "a39e34f6c0f94993d33b29ba11b42462332c7233d8b4c236feb3b560f9c7b971",
+      "archiveSizeBytes": 130866,
+      "fileCount": 35,
+      "sourceBytes": 322661,
+      "created": "2026-12-16T22:33:39.031931-08:00",
+      "verificationSummary": "Original trace unavailable. 10 original-path probes and 4 targeted probes passed without retries. 40 creates matched after restart. Historical cause unknown. CRC and backup hash verified, each item extracted and compared. Same disk.",
+      "installerSHA256": "ea08b3ccfa9755b842ea026b8acbc4af2fa42f7b63bafd5e9cf5c93924446790"
     }
   ]
 }
