@@ -27,7 +27,7 @@ export async function observe(app:ElectronApplication,page:Page) {
     const calendar = fiber.stateNode.getApi()
     const trace:unknown[] = []
     Reflect.set(window,'resizeTrace',trace)
-    for (const name of ['eventResizeStart','eventResizeStop','eventResize','eventDragStart','eventDrop','eventsSet']) {
+    for (const name of ['eventResizeStart','eventResizeStop','eventResize','eventDragStart','eventDragStop','eventDrop','eventLeave','eventReceive','eventsSet']) {
       calendar.on(name,({event,oldEvent}:{event?:{id:string,start:Date,end:Date},oldEvent?:{start:Date,end:Date}}) =>
         trace.push({time:Date.now(),name,id:event?.id,start:event?.start.getTime(),end:event?.end.getTime(),
           from:oldEvent?.start.getTime(),to:oldEvent?.end.getTime()}))
@@ -52,9 +52,11 @@ export async function observe(app:ElectronApplication,page:Page) {
   })
 }
 
-export async function record(app:ElectronApplication,page:Page,info:TestInfo) {
+export async function capture(app:ElectronApplication,page:Page,info:TestInfo,name:string) {
   const view = await page.evaluate(() => ({
     trace:Reflect.get(window,'resizeTrace'),
+    status:document.querySelector('.save-state')?.textContent,
+    alert:document.querySelector('[role=alert]')?.textContent,
     times:[...document.querySelectorAll('.event,.agenda [data-id]')].map(el =>
       [el.className,el.getAttribute('data-id'),el.querySelector('time')?.textContent])
   }))
@@ -63,14 +65,21 @@ export async function record(app:ElectronApplication,page:Page,info:TestInfo) {
     const SQLite:typeof import('better-sqlite3') = createRequire(app.getAppPath()+'/package.json')('better-sqlite3')
     const db = new SQLite(app.getPath('userData')+'/dayflow.sqlite',{readonly:true})
     try {
-      return {calls:Reflect.get(ipcMain,'resizeCalls'),rows:db.prepare('SELECT id,start_at_ms,end_at_ms FROM events').all()}
+      return {calls:Reflect.get(ipcMain,'resizeCalls'),
+        tasks:db.prepare('SELECT id,title FROM tasks ORDER BY sort_order').all() as {id:string,title:string}[],
+        rows:db.prepare('SELECT id,start_at_ms,end_at_ms FROM events ORDER BY id').all()}
     } finally { db.close() }
   })
-  writeFileSync(info.outputPath('resize.json'),JSON.stringify({...view,...main}))
+  writeFileSync(info.outputPath(name+'.json'),JSON.stringify({...view,...main}))
+  return {...view,...main}
+}
+
+export async function record(app:ElectronApplication,page:Page,info:TestInfo) {
+  const view = await capture(app,page,info,'resize')
   if (info.errors.length || info.attachments.some(a => a.name === 'gesture failure')) return
   expect(view.trace).toBeDefined()
   const changes = view.trace.filter((v:{name:string}) => ['eventDrop','eventResize'].includes(v.name))
-  const updates = main.calls.filter((v:{channel:string}) => v.channel === 'events:update')
+  const updates = view.calls.filter((v:{channel:string}) => v.channel === 'events:update')
   expect(view.trace.filter((t:{name:string,buttons:number}) =>
     t.name === 'mousemove' && t.buttons === 0),'unexpected unpressed movement during gesture').toEqual([])
   expect(changes.length).toBeGreaterThan(0)
@@ -78,7 +87,7 @@ export async function record(app:ElectronApplication,page:Page,info:TestInfo) {
   expect(updates.map((v:{args:unknown[]}) => v.args)).toEqual(
     changes.map((v:{id:string,start:number,end:number,from:number,to:number}) =>
       [v.id,{startAtMs:v.start,endAtMs:v.end},{startAtMs:v.from,endAtMs:v.to}]))
-  const rows = main.rows as {id:string,start_at_ms:number,end_at_ms:number}[]
+  const rows = view.rows as {id:string,start_at_ms:number,end_at_ms:number}[]
   for (const id of new Set(changes.map((v:{id:string}) => v.id))) {
     const row = rows.find(r => r.id === id)!
     const last = changes.findLast((v:{id:string}) => v.id === id)

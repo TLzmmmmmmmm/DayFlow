@@ -1,15 +1,15 @@
 import {test, expect} from '@playwright/test'
 import {launchSample} from './fixtures'
 import {drag} from './drag'
-import {observe,record} from './resize-log'
+import {observe,record,capture} from './resize-log'
 test.use({trace:'retain-on-failure'})
 for (const [edge,delta,time] of [
   ['start',-.5,'08:30 – 11:00'],
   ['end',.5,'09:00 – 11:30']
 ] as const) test('exact extension '+time,async({},info)=>{
  const app=await launchSample(info.outputPath('profile'))
+ const page=await app.firstWindow()
  try {
-  const page=await app.firstWindow()
   await observe(app,page)
   const block=page.locator('.event[data-id^="a000"]')
   const row=page.locator('.agenda [data-id^="a000"]')
@@ -28,5 +28,8 @@ for (const [edge,delta,time] of [
   await expect(row.locator('time')).toHaveText('09:00 – 11:00')
   await expect(block.locator('time')).toHaveText('09:00 – 11:00')
   expect(await other.allTextContents()).toEqual(before)
+ } catch(error) {
+  await capture(app,page,info,'extension-failure').catch(reason=>console.error('Capture failed',reason))
+  throw error
  } finally {await app.close()}
 })

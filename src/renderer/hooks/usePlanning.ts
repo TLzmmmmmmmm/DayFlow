@@ -27,6 +27,8 @@ export function usePlanning(date: DateTime<true>) {
   const [failedDay,setFailedDay] = useState<string>()
   const [pendingWrites,setPendingWrites] = useState(0)
   const [lastWrite,setLastWrite] = useState('')
+  const feedbackEpoch = useRef(0)
+  const [timeError,setTimeError] = useState('')
   const [error,setError] = useState('')
   const [selected,setSelected] = useState<string>()
   const current = useRef(date)
@@ -69,13 +71,16 @@ export function usePlanning(date: DateTime<true>) {
   // refresh can be superseded without losing the entity confirmed by SQLite.
   const save = useCallback(<T,>(request:Promise<Result<T>>, commit?:Commit<T>) => {
     requests.cancel()
+    const epoch = feedbackEpoch.current
     setPendingWrites(n => n+1)
     const response = request.catch(():Result<T> =>
       ({ok:false,error:{code:'IPC',message:'Lost connection to DayFlow.'}}))
     const acknowledged = acknowledgements.current.then(async () => {
       const result = await response
       setPendingWrites(n => n-1)
-      setLastWrite(result.ok ? 'Saved' : 'Save failed')
+      // Only the success label expires. Always process the actual transaction.
+      if (!result.ok) setLastWrite('Save failed')
+      else if (epoch === feedbackEpoch.current) setLastWrite('Saved')
       requests.cancel()
       if (!result.ok) setError(result.error.message)
       else if (commit) {
@@ -95,6 +100,7 @@ export function usePlanning(date: DateTime<true>) {
   const undo = useCallback(() => {
     if (reloadRequired) return
     setError('')
+    setTimeError('')
     void save(api['planning:undo']())
   },[api,save,reloadRequired])
   // Goal confirmations can exist before the first successful full read.
@@ -136,6 +142,7 @@ export function usePlanning(date: DateTime<true>) {
   }
   function onRangeChange(original:ScheduleEvent,startAtMs:number,endAtMs:number) {
     setSelected(original.id)
+    setTimeError('')
     setError(previous => previous === rangeConflict ? '' : previous)
     const expected = {startAtMs:original.startAtMs,endAtMs:original.endAtMs}
     const request = api['events:update'](original.id,{startAtMs,endAtMs},expected).then(result => {
@@ -157,12 +164,15 @@ export function usePlanning(date: DateTime<true>) {
   return {
     undo,reloadRequired,refresh:reload,
     status:pendingWrites ? 'Saving…' : lastWrite,
-    error:error || (visible && readError ? 'Could not refresh local data. Reload to check the latest state.' : ''),
-    dismiss:() => { setError(''); if (visible) setFailedDay(undefined) },
+    error:error || timeError || (visible && readError ? 'Could not refresh local data. Reload to check the latest state.' : ''),
+    dismiss:() => { setError(''); setTimeError(''); if (visible) setFailedDay(undefined) },
     saveEvent,deleteEvent,
     calendar: { events:visible?.events ?? [],selected:visible?.events.some(e => e.id===selected) ? selected : undefined,
-      setSelected,onRangeChange,reportTimeError:setError,
-      clearSaved:() => setLastWrite(previous => previous === 'Saved' ? '' : previous) },
+      setSelected,onRangeChange,reportTimeError:setTimeError,
+      clearSaved:() => {
+        feedbackEpoch.current++
+        setLastWrite(previous => previous === 'Saved' ? '' : previous)
+      } },
     checklist: {
       tasks:visible?.tasks ?? [],date:day,
       ready:Boolean(visible), loadFailed:!visible && readError, reload,

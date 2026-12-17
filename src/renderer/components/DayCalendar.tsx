@@ -156,11 +156,19 @@ export function DayCalendar({ locate, editing, date, events, zoom, selected, set
       eventClick={({event}) => setSelected(event.id)}
       eventResizeStop={clearSaved}
       eventDragStop={clearSaved}
+      eventReceive={change => {
+        // A mid-drag refresh can replace FullCalendar's receiving context.
+        // This single grid never accepts transfers. Restore the controlled rows.
+        origin.current = undefined
+        change.revert()
+        setPreviews(current => new Map(current))
+      }}
       eventDrop={change => {
         const press = origin.current
         origin.current = undefined
         if (!matchesDrop(press,change,displayed.find(row => row.id === change.event.id))) {
           change.revert()
+          setPreviews(current => new Map(current))
           reportTimeError('Drop position changed. Try again or edit the time directly.')
           return
         }
