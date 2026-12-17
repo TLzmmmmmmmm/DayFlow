@@ -7,6 +7,7 @@
   --line: #353454;
   --muted: #b9b8d6;
   --accent: #b590ff;
+  --workspace-inset: clamp(12px,2vw,30px);
 }
 body, h1, h2, h3 { margin: 0 }
 button {
@@ -49,7 +50,7 @@ header button { min-width:2rem; height:2rem; font-size:1.55rem; line-height:1 }
 .days { display:grid; grid-template-columns:repeat(7,1fr); text-align:center; gap:2px; margin-top:.75rem }
 .days small { color:var(--muted); font-size:.75rem; margin-bottom:.25rem }
 .days button { height:1.82rem; font-size:.93rem }
-.workspace { padding:clamp(12px,2vw,30px); min-width:0 }
+.workspace { padding:var(--workspace-inset); min-width:0 }
 .date-header button { background:#20203d }
 .date-header button:last-child { font-size:1rem; padding:0 .8rem; margin-left:.4rem }
 h2 { font-size:1.4rem; letter-spacing:-.02em }

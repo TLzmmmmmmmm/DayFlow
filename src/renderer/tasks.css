@@ -2,7 +2,7 @@ nav button { width:100% }
 .tasks-page {
   min-width:0; min-height:0; display:grid; grid-template-rows:minmax(0,1fr) auto;
 }
-.tasks-page > .save-state { justify-self:end; margin:.75rem clamp(1rem, 3vw, 3rem) 1rem }
+.tasks-page > .save-state { justify-self:end; margin:.75rem clamp(1rem, 3vw, 3rem) var(--workspace-inset) }
 .tasks-content {
   min-width:0; min-height:0; overflow:auto;
   padding:clamp(1rem, 3vw, 3rem);
