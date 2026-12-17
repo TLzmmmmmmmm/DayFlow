@@ -284,6 +284,23 @@
           "failed": 0
         }
       }
+    },
+    {
+      "milestone": "M5",
+      "scope": "Official offline upgrade and Windows restart",
+      "snapshotCommit": "1b22264eea92e058b36071151800bf699a405b49",
+      "testedCommitSHA": [
+        "5e1f4d6cea001bcda6a4fd93f62b495390f4fadd"
+      ],
+      "archiveFilename": "DayFlow-M5-deployment-1b22264.zip",
+      "archiveLocation": "M5/deployment-1b22264/DayFlow-M5-deployment-1b22264.zip",
+      "sha256": "478ebaa305899e353f589552f4d10fb3bb993449abe347cd8493572a5b182417",
+      "archiveSizeBytes": 23509,
+      "fileCount": 20,
+      "sourceBytes": 41800,
+      "created": "2026-12-16T23:39:37.953943-08:00",
+      "verificationSummary": "One installer exit 0. 101 files matched. Start menu, Windows Search and reboot passed. Ten offline checkpoints. Two earlier network preflight stops retained. Both archives extracted and verified. Same disk.",
+      "installerSHA256": "196d23cc9ee2d551be16a540cc8de67ecc88c0ae25420b7b8638076cf414084e"
     }
   ]
 }
