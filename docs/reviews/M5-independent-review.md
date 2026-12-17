@@ -45,3 +45,7 @@
 ## 复审入口
 
 运行 `npm.cmd run test:e2e -- tests/e2e/range-race.spec.ts tests/e2e/resize-guard.spec.ts tests/e2e/m5-ui.spec.ts`。查看 end-only 的冲突后状态、refresh arriving during retry 的中间快照与最终存储断言。control-5 和 control-6 为独立完整对照，原始失败见 09 和 14。诊断脚本的 commit 为调用工作树基线 d306582，rcdiag.spec.ts 运行对象为 4bb45dc 打包版。before、after 和 fixed 使用本地临时改动，正式结论使用干净克隆。归档清单与详细边界见[验收记录](../acceptance/v0.1.0.md)。
+
+## M5-U01 开发复核附记 · 2026-12-16
+
+干净克隆单元 19/19，Electron 开发版 105/105，Windows 打包版 105/105。6 项 U01 在两套中全部通过。打包专项 56/56，单独计数，不与全套相加。 R01 的 db-review 子进程和 R02 的 end-only、刷新交错、保护拒绝反馈继续回归。未从本轮成功反推历史原因，未将 R02 归为已接受风险。R03 仍分别记录 25 项矩阵、Renderer 离线自动化、此前隔离 NSIS 实验及未完成的原包断网与作者周期。作者确认此前跨日期人工核验通过。本轮 U01 尚待作者复验和独立复审。

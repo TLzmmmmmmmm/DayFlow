@@ -127,6 +127,52 @@
         "ownerCycle": "pending"
       },
       "installerSHA256": "56a2e1bfeb9136023a20433d94cce3bd037bb2ac8fdfe69d187f11a835e9b2cc"
+    },
+    {
+      "milestone": "M5",
+      "scope": "U01",
+      "snapshotCommit": "8973a303a9279b1a0d50b7054100a0faf297b112",
+      "testedCommitSHA": [
+        "8973a303a9279b1a0d50b7054100a0faf297b112"
+      ],
+      "workspaceBase": "21352ef05c16788e0a181fe653e7dbffd40c1a87",
+      "archiveFilename": "DayFlow-M5-evidence-8973a30.zip",
+      "archiveLocation": "M5/8973a30/DayFlow-M5-evidence-8973a30.zip",
+      "sha256": "d23011411284dc299492dadb26320c2c2c23c9c966624df1d8fdddd1b93ac033",
+      "archiveSizeBytes": 63340565,
+      "fileCount": 298,
+      "sourceBytes": 64562045,
+      "created": "2026-12-16T17:31:22.940640-08:00",
+      "verificationSummary": "Both CRC and SHA-256 checks passed. Every indexed file extracted separately and matched original SHA-256 and size. Index excluded from count. Same disk.",
+      "results": {
+        "08": {
+          "exit": 0,
+          "passed": [
+            "105"
+          ],
+          "failed": []
+        },
+        "13-packaged": {
+          "exit": 0,
+          "passed": [
+            "105"
+          ],
+          "failed": []
+        },
+        "15-focus": {
+          "exit": 0,
+          "passed": [
+            "56"
+          ],
+          "failed": []
+        },
+        "unit": "19/19",
+        "ownerCrossDate": "passed before U01",
+        "review": "pending",
+        "ownerU01": "pending",
+        "offlineSetup": "pending"
+      },
+      "installerSHA256": "f4d58871e917bce074c020ba624eec1fb3468835363ad0245418431448442f04"
     }
   ]
 }
