@@ -1,6 +1,6 @@
 # M5 正式部署与失败回滚预案
 
-**PENDING · 当前未授权执行。** 以下步骤仅供正式部署阶段使用。本轮只验证候选和隔离 Preview。真实使用周期由作者延期，不阻塞 M5 审批。全新 Windows 原版断网安装在未来对外分发前另行完成，不可用本方案的升级结果替代。
+**2026-12-16 · 已授权本机正式部署，执行结果 PENDING。** 作者批准 c40a376 对应的下列唯一原包。不得卸载或破坏性回滚，除非作者另行确认。真实使用周期由作者延期，不阻塞 M5 审批。全新 Windows 原版断网安装在未来对外分发前另行完成，不可用本方案的升级结果替代。
 
 ## 冻结文件与部署授权
 
@@ -12,7 +12,7 @@
 
 1. 获得作者对正式覆盖安装的单独授权，确认获批应用提交和安装器 SHA-256 与[当前验收记录](../acceptance/v0.1.0.md)一致。确认电源、磁盘空间、安装器、备份介质和可用的 M3 回退程序。未签名被拦截时记录错误并停止，不更改安全策略。
 2. 保存草稿并正常退出正式程序及 Preview。用 `Get-Process DayFlow -ErrorAction SilentlyContinue` 确认无运行进程。分别确认开始菜单 DayFlow 的目标、工作目录、参数和桌面 Preview 的专用 UserData 参数，不从 Preview 导入任何记录。
-3. 在私有新目录备份整个 `%LOCALAPPDATA%\Programs\dayflow`、`%APPDATA%\DayFlow`、开始菜单快捷方式和卸载登记信息。记录安装身份、版本与文件清单、大小、SHA-256。包含数据库及同一时点的 WAL、SHM 等伴随文件。保留只读原备份和独立介质副本。发现活动写入、未结束事务或文件变动时停止，重新确认静止状态。
+3. 在私有新目录备份整个 `%LOCALAPPDATA%\Programs\dayflow`、`%APPDATA%\DayFlow`、开始菜单快捷方式和卸载登记信息。记录安装身份、版本与文件清单、大小、SHA-256。包含数据库及同一时点的 WAL、SHM 等伴随文件。保留只读原备份和独立介质副本。本机此次例外经作者批准，使用 C 盘两份独立目录备份，保留同盘损坏风险。发现活动写入、未结束事务或文件变动时停止，重新确认静止状态。
 4. 将备份解到独立临时位置，逐文件比较程序、配置与数据哈希。只在恢复副本中用支持 WAL 的 SQLite 打开，检查 `PRAGMA integrity_check` 返回 ok、`foreign_key_check` 无行、`user_version` 符合当前 Schema v1。按键比对 tasks、events、goals、goal_steps、settings 全部字段，记录行数和校验结果，不导出正文。用恢复的 M3 EXE 指定恢复副本的独立 `--user-data-dir` 演练启动和退出，再核验数据。任何差异均阻止升级。
 5. 本轮已对照 M3 正式证据 `e0433b5` 验证原安装器、正式 EXE 及 ASAR。私有回退安装器副本为 `%LOCALAPPDATA%\DayFlowBackup\M5-before-8e41740\DayFlow Setup 0.1.0-alpha.0.exe`，SHA-256 `c7a33203250d130d291ecf39d55fded6e88cddbdbdb145c16ce07eeafd47a364`。部署当日须重新核对。这份副本不包含届时的正式业务数据，不能替代上一步的即时备份。
 

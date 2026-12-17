@@ -82,3 +82,9 @@
 复审基线 `c21a10fe70da1890c70a4270f91630ef1bcb009b`。Reviewer 独立对照新旧 Hook，验证延迟确认、逆序返回、错误保留及正常重拖，后续接受 V01 专项调查结论。R01、R02 原始间歇性漏提交、[V01](../reviews/M5-V01.md) 为 Accepted Risk，原始原因仍未确定。R02 主体拖动冲突、R03、R04 CLOSED。U01 和部署回滚预案 APPROVED。真实使用周期和全新 Windows 原包断网安装由作者延期，后者须在对外分发前执行。正式断网覆盖升级 PENDING，未获执行授权。
 
 作者确认 Tasks 状态文字最终对齐通过。冻结应用 `5e1f4d6cea001bcda6a4fd93f62b495390f4fadd`。本轮构建与自动化属于开发者验证，最终交付差异尚待核验，M5 作者正式批准 PENDING。保留此前全部条件通过与失败记录。
+
+## 最终批准 · 作者转达
+
+**2026-12-16 · M5 Approved / Completed**　Implementation COMPLETED，Developer Verification PASSED，Independent Review、Independent Final Verification、Project Owner Approval 均为 APPROVED。Learning DEFERRED BY PROJECT OWNER。独立最终核验提交 `c40a3769117566bf793605c77d68ff0e327e1427`，批准应用源码 `5e1f4d6cea001bcda6a4fd93f62b495390f4fadd`。仅授权本机离线覆盖，执行结果另记。未授权公开分发或启动 M6。
+
+R01、R02 历史间歇问题及 V01 保留 Accepted Risk，原始原因未定。R02 主体拖动冲突、R03、R04 CLOSED。U01 APPROVED。真实使用周期和对外分发前的全新 Windows 断网安装仍由作者延期。

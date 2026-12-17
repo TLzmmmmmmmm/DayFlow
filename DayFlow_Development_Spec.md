@@ -30,7 +30,7 @@
 | M2 Learning | DEFERRED BY PROJECT OWNER |
 | M3 | M3.1–M3.5 已实现，标准 Electron、正式打包与独立 Preview 均通过开发回归，历史启动阻塞已在本机解除。[验收记录](docs/acceptance/M3.md) · 2026-12-15 M3 Approved / Completed。独立审查及作者批准 APPROVED，人工验收 PASSED，阻塞项 0。Learning 为 DEFERRED BY PROJECT OWNER。 R07-A 进入 M4.2 跟踪。 |
 | M4 | 2026-12-16 [Approved / Completed](docs/acceptance/M4.md)。[独立最终复审](docs/reviews/M4-independent-re-review.md)、人工验收及证据管理通过。Learning DEFERRED BY PROJECT OWNER。 |
-| M5 | [v0.1.0 候选交付](docs/reports/M5.md) 功能冻结，等待最终独立验证及作者批准。[验收记录](docs/acceptance/v0.1.0.md) 中 U01 独立复审 APPROVED，人工与跨日期 PASSED，R03 CLOSED。未部署。 |
+| M5 | [v0.1.0](docs/reports/M5.md) Approved / Completed（2026-12-16）。独立最终核验及作者批准通过。本机正式部署已授权，执行结果见[验收记录](docs/acceptance/v0.1.0.md)。M6 未启动。 |
 
 ## 1. 背景与目标
 
