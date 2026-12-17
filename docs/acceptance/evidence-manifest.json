@@ -249,6 +249,41 @@
       "created": "2026-12-16T22:33:39.031931-08:00",
       "verificationSummary": "Original trace unavailable. 10 original-path probes and 4 targeted probes passed without retries. 40 creates matched after restart. Historical cause unknown. CRC and backup hash verified, each item extracted and compared. Same disk.",
       "installerSHA256": "ea08b3ccfa9755b842ea026b8acbc4af2fa42f7b63bafd5e9cf5c93924446790"
+    },
+    {
+      "milestone": "M5",
+      "scope": "Frozen Windows candidate 0.1.0",
+      "testedCommitSHA": [
+        "5e1f4d6cea001bcda6a4fd93f62b495390f4fadd"
+      ],
+      "snapshotCommit": "5e1f4d6cea001bcda6a4fd93f62b495390f4fadd",
+      "reviewBaseline": "c21a10fe70da1890c70a4270f91630ef1bcb009b",
+      "archiveFilename": "DayFlow-M5-RC-5e1f4d6.zip",
+      "archiveLocation": "M5/RC-5e1f4d6/DayFlow-M5-RC-5e1f4d6.zip",
+      "sha256": "2873502454a1a861055fb92fabadfc770f1f97edac6392c305814545c7034579",
+      "archiveSizeBytes": 44445597,
+      "fileCount": 257,
+      "sourceBytes": 45817764,
+      "created": "2026-12-16T22:47:53.564096-08:00",
+      "verificationSummary": "Clean checkout. Unit 19/19. See results for all GUI runs. NSIS payload matched 101/101 tested files. Each archive member verified after extraction. Both CRC and backup hash passed. Same disk. Deployment pending.",
+      "installerSHA256": "196d23cc9ee2d551be16a540cc8de67ecc88c0ae25420b7b8638076cf414084e",
+      "results": {
+        "20-electron": {
+          "exitCode": 0,
+          "passed": 110,
+          "failed": 0
+        },
+        "21-packaged": {
+          "exitCode": 0,
+          "passed": 110,
+          "failed": 0
+        },
+        "22-ui": {
+          "exitCode": 0,
+          "passed": 2,
+          "failed": 0
+        }
+      }
     }
   ]
 }

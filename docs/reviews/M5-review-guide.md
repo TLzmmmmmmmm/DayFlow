@@ -1,6 +1,6 @@
 # M5 独立审查入口
 
-当前被冻结的稳定性修复等待 Independent Final Verification。95dabf3 为本轮审查基线，U01 已批准。先核对[本轮专项调查](M5-independent-review.md)、[验收记录](../acceptance/v0.1.0.md)、[部署预案](../reports/M5-deployment.md)与[私有证据索引](../acceptance/evidence-manifest.json)。以下其余历史审查步骤按各自版本执行。
+最终差异核验基线 c21a10f。冻结源码 5e1f4d6。请核对 [V01 调查](M5-V01.md) 和本轮 NSIS 哈希。先核对[本轮专项调查](M5-independent-review.md)、[验收记录](../acceptance/v0.1.0.md)、[部署预案](../reports/M5-deployment.md)与[私有证据索引](../acceptance/evidence-manifest.json)。以下其余历史审查步骤按各自版本执行。
 
 ```powershell
 git diff --check m4-approved HEAD
@@ -8,7 +8,8 @@ git diff m4-approved HEAD -- src package.json package-lock.json electron-builder
 git diff d3f4a0d190166b4534913c18764b80cbdce9628c e039e2a7eeb4619474dcc7068372866cdbe3d50a -- tests
 git diff 21352ef 8973a303a9279b1a0d50b7054100a0faf297b112 -- src tests
 git diff 95dabf3 8e41740492c1908aabf45f6e90a80242cdf94bce -- src tests
-git diff --exit-code 8e41740492c1908aabf45f6e90a80242cdf94bce HEAD -- src tests build package.json package-lock.json electron-builder.yml
+git diff c21a10f HEAD
+git diff --exit-code 5e1f4d6cea001bcda6a4fd93f62b495390f4fadd HEAD -- . ':(exclude)docs/**'
 ```
 
 1. 对比 d306582 与 d3f4a0d 的界面和拖动反馈修复，版本、图标、依赖打包规则和测试增量可解释。锁文件只改根版本。按 README 在独立克隆执行，避免把含私人信息的原始日志加入 Git。
