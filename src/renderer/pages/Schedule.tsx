@@ -1,7 +1,8 @@
 import { NotePreview } from '../components/EventDetails'
 import { eventTime } from '../../shared/schedule'
 import { EventEditor, type EditorSeed } from '../components/EventEditor'
-import { useState } from 'react'
+import type { Locator } from '../components/CalendarEdges'
+import { useRef, useState } from 'react'
 import type { DateSelection } from '../components/WeekPicker'
 import { DateHeader } from '../components/DateNavigator'
 import { DayCalendar } from '../components/DayCalendar'
@@ -13,6 +14,7 @@ import { ScheduleList } from '../components/ScheduleList'
 type Props = DateSelection & { planning: Planning, openGoal: (id?: string) => void }
 
 export function Schedule({date, select, planning, openGoal}: Props) {
+  const locate = useRef<Locator>(null)
   const [zoom, setZoom] = useState(0)
   const [fitVersion, resetView] = useState(0)
   const [editor,setEditor] = useState<EditorSeed>()
@@ -30,7 +32,8 @@ export function Schedule({date, select, planning, openGoal}: Props) {
     if (item) setEditor({item})
   }
   return <section className="workspace" onPointerDownCapture={e => {
-    if (!(e.target as Element).closest('.fc-event,.fold-rows,.agenda [data-id],dialog,.zoom')) {
+    if ((e.target as Element).matches('.fc-scroller')) return
+    if (!(e.target as Element).closest('.fc-event,.fold-rows,.agenda [data-id],dialog,.zoom,.edge-chip')) {
       planning.calendar.setSelected(undefined)
     }
   }}>
@@ -46,7 +49,7 @@ export function Schedule({date, select, planning, openGoal}: Props) {
           <button aria-label="Zoom in" disabled={zoom >= 7} onClick={() => setZoom(zoom + 1)}>+</button>
         </div>
       </div>
-      <DayCalendar create={create} edit={edit} key={fitVersion} date={date.toISODate()} {...planning.calendar} zoom={zoom}/>
+      <DayCalendar locate={locate} editing={!!editor} create={create} edit={edit} key={fitVersion} date={date.toISODate()} {...planning.calendar} zoom={zoom}/>
       <footer>
         <span className="save-state" aria-live="polite">{planning.status || 'Local SQLite'}</span>
         {selected && selected.endAtMs-selected.startAtMs <= 15*60000
@@ -59,7 +62,8 @@ export function Schedule({date, select, planning, openGoal}: Props) {
         <h3><span>☑</span>To do list</h3>
         <TaskList key={planning.checklist.date} {...planning.checklist}/>
       </section>
-      <ScheduleList create={() => create()} edit={edit} {...planning.calendar}/>
+      <ScheduleList create={() => create()} edit={edit} {...planning.calendar}
+        setSelected={id => { planning.calendar.setSelected(id); locate.current?.(id) }}/>
       <GoalPanel goals={planning.goals} open={openGoal}/>
     </div>
   </section>

@@ -1,3 +1,5 @@
+import { CalendarEdges, type Locator } from './CalendarEdges'
+import type { Ref } from 'react'
 import { NoteIcon } from './EventDetails'
 import { DateTime } from 'luxon'
 import { useLayoutEffect, useRef, useState } from 'react'
@@ -41,6 +43,8 @@ function offsetLabel(ms:number) {
 }
 
 type Props = {
+  locate: Ref<Locator>
+  editing: boolean
   create: (start:string,end?:string) => void
   edit: (id:string) => void
   date: string
@@ -53,7 +57,7 @@ type Props = {
   onRangeChange: (original: ScheduleEvent, startAtMs: number, endAtMs: number) => Promise<{ok:boolean}>
 }
 
-export function DayCalendar({ date, events, zoom, selected, setSelected, onRangeChange,create,edit,clearSaved,reportTimeError }: Props) {
+export function DayCalendar({ locate, editing, date, events, zoom, selected, setSelected, onRangeChange,create,edit,clearSaved,reportTimeError }: Props) {
   const day = DateTime.fromISO(date)
   const fall = day.plus({days:1}).offset < day.offset
   // FullCalendar needs the last attempted range for a second gesture while
@@ -192,6 +196,8 @@ export function DayCalendar({ date, events, zoom, selected, setSelected, onRange
         </div>
       }}
     />}
+    {height > 0 && <CalendarEdges key={'edges:'+date+':'+hour} grid={container} locate={locate}
+      events={gridRows} select={setSelected} editing={editing}/>}
     </div>
   </div>
 }
