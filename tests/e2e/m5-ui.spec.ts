@@ -24,19 +24,27 @@ for (const width of [1050,1421]) test('M5 category alignment and Tasks controls 
     }
     await page.screenshot({path:info.outputPath('icons.png')})
     await page.getByRole('button',{name:'Tasks',exact:true}).click()
+    const status=page.locator('.tasks-page > .save-state')
+    await expect(status).toHaveText('Local SQLite')
+    await expect(page.locator('.tasks-heading .save-state')).toHaveCount(0)
+    const initial=(await status.boundingBox())!
     await page.getByRole('button',{name:'Goals',exact:true}).click()
     const input=page.getByPlaceholder('Add a goal…')
     await input.fill('Release DayFlow')
     await input.press('Enter')
-    const pill=page.locator('.tasks-heading .saved')
-    await expect(pill).toHaveText('Saved')
-    await expect(pill.locator('svg')).toHaveCount(0)
-    expect(Math.abs(await center(pill)-await center(page.locator('.tasks-heading h2')))).toBeLessThanOrEqual(1)
+    await expect(status).toHaveText('Saved')
+    await expect(status.locator('svg')).toHaveCount(0)
+    await expect(status).toHaveCSS('border-top-style','none')
+    await expect(status).toHaveCSS('background-color','rgba(0, 0, 0, 0)')
+    const saved=(await status.boundingBox())!
+    const viewport=page.viewportSize()!
+    expect(Math.abs(initial.x+initial.width-saved.x-saved.width)).toBeLessThanOrEqual(1)
+    expect(Math.abs(initial.y-saved.y)).toBeLessThanOrEqual(1)
+    expect(viewport.width-saved.x-saved.width).toBeCloseTo(width*.03,0)
+    expect(viewport.height-saved.y-saved.height).toBeLessThanOrEqual(18)
     const remove=page.getByRole('button',{name:'Delete goal',exact:true})
-    for (const control of [pill,remove]) {
-      await expect(control).toHaveCSS('border-top-style','solid')
-      await expect(control).not.toHaveCSS('background-color','rgba(0, 0, 0, 0)')
-    }
+    await expect(remove).toHaveCSS('border-top-style','solid')
+    await expect(remove).not.toHaveCSS('background-color','rgba(0, 0, 0, 0)')
     await page.screenshot({path:info.outputPath('controls.png')})
     await remove.focus()
     await remove.press('Enter')

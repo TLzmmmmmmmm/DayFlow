@@ -1,5 +1,9 @@
 nav button { width:100% }
 .tasks-page {
+  min-width:0; min-height:0; display:grid; grid-template-rows:minmax(0,1fr) auto;
+}
+.tasks-page > .save-state { justify-self:end; margin:.75rem clamp(1rem, 3vw, 3rem) 1rem }
+.tasks-content {
   min-width:0; min-height:0; overflow:auto;
   padding:clamp(1rem, 3vw, 3rem);
 }
@@ -65,11 +69,6 @@ nav button { width:100% }
 
 .tasks-heading { justify-content:space-between; gap:1rem }
 .tasks-heading h2 { line-height:1.15 }
-.tasks-heading .saved {
-  display:inline-grid; place-items:center; line-height:1; padding:.32rem .68rem;
-  border:1px solid #79ce9f; border-radius:999px; color:#135d38;
-  background:#d6f7e2; font-size:.8rem; font-weight:600;
-}
 .view-picker { display:flex; padding:3px; border-radius:11px; background:#1b1a34; border:1px solid var(--line) }
 .view-picker button { font-size:1rem; padding:0 1rem; color:var(--muted) }
 .view-picker [aria-pressed=true] { background:#41346d; color:white }

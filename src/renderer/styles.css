@@ -248,7 +248,6 @@ footer { color:var(--muted); font-size:.9rem; border-top:1px solid var(--line); 
 .fold-offset { display:block; color:#e2c9ff; font-size:.78rem }
 
 .save-state { color:#c9bbff; font-size:.87rem; white-space:nowrap }
-.tasks-heading .save-state { margin-right:auto }
 footer { gap:.5rem }
 footer span:last-child { text-align:right }
 @media (max-width:900px) { footer span:last-child { display:none } }
