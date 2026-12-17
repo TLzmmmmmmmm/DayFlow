@@ -173,6 +173,64 @@
         "offlineSetup": "pending"
       },
       "installerSHA256": "f4d58871e917bce074c020ba624eec1fb3468835363ad0245418431448442f04"
+    },
+    {
+      "milestone": "M5",
+      "scope": "Final stabilization R04 and body conflict",
+      "snapshotCommit": "8e41740492c1908aabf45f6e90a80242cdf94bce",
+      "testedCommitSHA": [
+        "8e41740492c1908aabf45f6e90a80242cdf94bce",
+        "95dabf34ef91a359db7eb0f3bacd04055b1d8ec4"
+      ],
+      "workspaceBase": "95dabf34ef91a359db7eb0f3bacd04055b1d8ec4",
+      "archiveFilename": "DayFlow-M5-evidence-8e41740.zip",
+      "archiveLocation": "M5/8e41740/DayFlow-M5-evidence-8e41740.zip",
+      "sha256": "027dac87108836a454774250f9c711b9cac4096d1d4730ccaab5c5dd1839c956",
+      "archiveSizeBytes": 74440489,
+      "fileCount": 535,
+      "sourceBytes": 77192067,
+      "created": "2026-12-16T18:00:59.589336-08:00",
+      "verificationSummary": "Both CRC and SHA-256 checks passed. Every indexed file extracted separately and matched original SHA-256 and size. Index excluded from count. Same disk.",
+      "results": {
+        "08": {
+          "exit": 0,
+          "passed": [
+            "110"
+          ],
+          "failed": []
+        },
+        "13-packaged": {
+          "exit": 1,
+          "passed": [
+            "98"
+          ],
+          "failed": [
+            "12"
+          ]
+        },
+        "15-focus": {
+          "exit": 0,
+          "passed": [
+            "61"
+          ],
+          "failed": []
+        },
+        "22-control": {
+          "exit": 0,
+          "passed": [
+            "110"
+          ],
+          "failed": []
+        },
+        "unit": "19/19",
+        "ownerCrossDate": "passed before U01",
+        "review": "pending",
+        "ownerU01": "passed at 95dabf3",
+        "offlineSetup": "deferred by owner",
+        "officialUpgrade": "pending authorization",
+        "ownerCycle": "deferred by owner"
+      },
+      "installerSHA256": "ea08b3ccfa9755b842ea026b8acbc4af2fa42f7b63bafd5e9cf5c93924446790"
     }
   ]
 }

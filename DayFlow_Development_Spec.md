@@ -30,7 +30,7 @@
 | M2 Learning | DEFERRED BY PROJECT OWNER |
 | M3 | M3.1–M3.5 已实现，标准 Electron、正式打包与独立 Preview 均通过开发回归，历史启动阻塞已在本机解除。[验收记录](docs/acceptance/M3.md) · 2026-12-15 M3 Approved / Completed。独立审查及作者批准 APPROVED，人工验收 PASSED，阻塞项 0。Learning 为 DEFERRED BY PROJECT OWNER。 R07-A 进入 M4.2 跟踪。 |
 | M4 | 2026-12-16 [Approved / Completed](docs/acceptance/M4.md)。[独立最终复审](docs/reviews/M4-independent-re-review.md)、人工验收及证据管理通过。Learning DEFERRED BY PROJECT OWNER。 |
-| M5 | [v0.1.0 候选交付](docs/reports/M5.md) 首轮 Conditional Pass，待独立复审。[25 条首版验收矩阵](docs/acceptance/v0.1.0.md) 已记录。原包断网安装、真实输入法与真实使用周期待确认，未正式发布。 |
+| M5 | [v0.1.0 候选交付](docs/reports/M5.md) 功能冻结，等待最终独立验证及作者批准。[验收记录](docs/acceptance/v0.1.0.md) 中 U01 独立复审 APPROVED，人工与跨日期 PASSED，R03 CLOSED。未部署。 |
 
 ## 1. 背景与目标
 
@@ -441,7 +441,7 @@ dayflow/
 | M2 | Tasks 周计划、每日清单、目标与步骤编辑 | 内存状态跨页面保留，按日期查看清单，勾选步骤后自动重算进度 |
 | M3 | 待办、事件和目标持久化，右栏同步 | 清单与事件分别同步，SQLite 事务、异常恢复、跨页撤销 |
 | M4 | 编辑器、快捷键、输入法、双向调时 | 手动调整不牵动其他事件，区分待办勾选与目标步骤 |
-| M5 | Windows 安装包、离线重启、本人实际使用 | P0 验收与一轮反馈 |
+| M5 | Windows 安装包、离线恢复、最终稳定性 | 作者授权后在正式部署阶段验证断网覆盖升级 |
 | M6 | P1 文本解析、预览、冲突提示与时长统计 | 无网络时仍能完整使用 MVP |
 
 阶段与验收主责以[实施计划](docs/superpowers/plans/2026-12-13-dayflow.md)为准。T17、T18 由 M1 主验，T20、T23–T25 由 M2 主验，T19、T22 由 M3 主验，T21 由 M4 主验。M1 先验证 T21 的双端操作，M3 补验重启与撤销，M5 回归首版全流程。
@@ -483,9 +483,10 @@ dayflow/
 
 ### Definition of Done
 
-- P0 功能逐项通过，P1 用例随 P1 验收。Windows 安装包在本人电脑实际安装测试。
+- P0 功能逐项记录。T10 的安装范围按以下作者决议分阶段执行。P1 用例随 P1 验收。
 - README 说明开发启动、构建、存储路径、已知限制及截图；Git 无密钥、私有日程和数据库。
-- 记录至少一轮实际使用反馈；性能和效率指标在实测后再报告。
+- 2026-12-16 作者调整 M5 验收门槛。真实周期 DEFERRED BY PROJECT OWNER，改为日常持续反馈，不再阻塞批准。性能和效率指标以实测为准。
+- 全新 Windows 原版断网安装 DEFERRED BY PROJECT OWNER，须在对外分发前完成。M3 正式版断网覆盖升级 PENDING，获部署授权后先备份程序和数据、验证恢复，再断网升级并重启核对。未执行的项目不可记为通过。
 
 ### 可选量化评估（并非已实现成果）
 

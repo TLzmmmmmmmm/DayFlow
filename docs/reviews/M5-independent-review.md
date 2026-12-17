@@ -49,3 +49,30 @@
 ## M5-U01 开发复核附记 · 2026-12-16
 
 干净克隆单元 19/19，Electron 开发版 105/105，Windows 打包版 105/105。6 项 U01 在两套中全部通过。打包专项 56/56，单独计数，不与全套相加。 R01 的 db-review 子进程和 R02 的 end-only、刷新交错、保护拒绝反馈继续回归。未从本轮成功反推历史原因，未将 R02 归为已接受风险。R03 仍分别记录 25 项矩阵、Renderer 离线自动化、此前隔离 NSIS 实验及未完成的原包断网与作者周期。作者确认此前跨日期人工核验通过。本轮 U01 尚待作者复验和独立复审。
+
+## 2026-12-16 · Final Stabilization
+
+审查基线 [95dabf3](https://github.com/TLzmmmmmmmm/DayFlow/commit/95dabf34ef91a359db7eb0f3bacd04055b1d8ec4)。以下结论来自作者和 Independent Reviewer。此前的 Conditional Pass、失败日志及对照保留。
+
+| 项目 | 本轮结论 |
+| --- | --- |
+| M5-U01 | Independent Review APPROVED，Project Owner Manual Acceptance PASSED。跨日期人工验收 PASSED |
+| M5-R01 | 保留非阻塞风险。SQLite 测试子进程首次异常退出未定因，尚无数据损坏证据 |
+| M5-R02 | 原间歇漏提交仍未定因，按复审建议保留，不扩大原问题调查。新增主体拖动交错复现另列 |
+| M5-R03 | CLOSED。作者将真实周期和全新环境原版断网安装延期。正式覆盖升级留待获授权的部署阶段 |
+| M5-R04 | Medium。Reviewer 确认 clearSaved 无法阻止较早 Task 成功回执在拒绝手势后重新显示 Saved。开发处理如下，待独立最终验证 |
+
+### 修复前事实
+
+使用 95dabf3 独立克隆和真实 Electron。在临时配置中调用生产 IPC 与 SQLite，延迟的是返回值，未模拟事务成功。before 的两项 T03 通过，以下五项失败。原始数据见工作区证据 before、bodyprobe、context，诊断测试和原始 Trace 均保留。
+
+- Task 回执延迟，拒绝 Resize 或主体移动后，观察到 events:update 为零。释放回执后任务真实落库，界面均误显示 Saved。两个 Task 反序释放也复现。
+- SQLite 触发器拒绝测试 Task 插入。回执返回真实错误，再次拒绝主体移动后，原存储错误被 Drop position changed 提示替换。任务表仍为空。
+- 外部更新结束至 12:00。首次移动被拒，按住旧事件再移动两小时，松手前释放回读。时间轴显示 11:00–13:00，右侧和 SQLite 为 09:00–12:00。只出现第一次失败的更新请求。额外观测明确第二次 eventDragStop 后进入 eventLeave、eventReceive，未进入 eventDrop。原先新测试假设两次 eventDrop，依据实际回调改为检查完整顺序，同时保留数据库、双视图与请求次数断言。没有修改已有 M0–M5 正常断言。
+
+### 开发处理与剩余风险
+
+- 写入持有开始时的反馈序号，手势结束后旧序号仅丧失显示成功的资格。真实失败始终处理，错误信息优先于手势提示。正常后续移动仍按其结果显示 Saved。提交顺序、数据回填、pendingWrites 加减及 Undo 路径保留。
+- 当前界面只有一个时间网格。FullCalendar 6.1.22 在接收上下文改变时可能走转移分支。撤回未授权的临时转入并应用受控事件，普通 drop 保护拒绝后也同步当前列表。无需写库或增加 IPC。未来升级 FullCalendar 要复核此事件序列。
+- T03 的上、下边缘测试在异常时另存 extension-failure.json，含时间序列、视图、反馈、IPC 结果与只读数据库快照，随后重新抛出原错。进程已退出时可能只能保留 Playwright 日志和 Trace。
+- [当前复测记录](../acceptance/v0.1.0.md)单独列明实际被测提交与控制实验。此前 M5-R01、R02 的原因均未由这些结果确定。当前 M5 未获最终批准。

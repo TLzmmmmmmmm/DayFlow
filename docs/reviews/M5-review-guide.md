@@ -1,13 +1,14 @@
 # M5 独立审查入口
 
-首轮 Conditional Pass，[本轮调查](M5-independent-review.md)待独立复审。请先固定远端 codex/m5-release 的 SHA。批准的 M4 基线为 3d528c7c7474661aa7fcb1203f42ca4116149639。交付物、验收状态和预期行为见[报告](../reports/M5.md)、[验收矩阵](../acceptance/v0.1.0.md)、[人工清单](../acceptance/M5/Manual-Acceptance.html)和[证据清单](../acceptance/evidence-manifest.json)。
+当前被冻结的稳定性修复等待 Independent Final Verification。95dabf3 为本轮审查基线，U01 已批准。先核对[本轮专项调查](M5-independent-review.md)、[验收记录](../acceptance/v0.1.0.md)、[部署预案](../reports/M5-deployment.md)与[私有证据索引](../acceptance/evidence-manifest.json)。以下其余历史审查步骤按各自版本执行。
 
 ```powershell
 git diff --check m4-approved HEAD
 git diff m4-approved HEAD -- src package.json package-lock.json electron-builder.yml tests
 git diff d3f4a0d190166b4534913c18764b80cbdce9628c e039e2a7eeb4619474dcc7068372866cdbe3d50a -- tests
 git diff 21352ef 8973a303a9279b1a0d50b7054100a0faf297b112 -- src tests
-git diff --exit-code 8973a303a9279b1a0d50b7054100a0faf297b112 HEAD -- src tests build package.json package-lock.json electron-builder.yml
+git diff 95dabf3 8e41740492c1908aabf45f6e90a80242cdf94bce -- src tests
+git diff --exit-code 8e41740492c1908aabf45f6e90a80242cdf94bce HEAD -- src tests build package.json package-lock.json electron-builder.yml
 ```
 
 1. 对比 d306582 与 d3f4a0d 的界面和拖动反馈修复，版本、图标、依赖打包规则和测试增量可解释。锁文件只改根版本。按 README 在独立克隆执行，避免把含私人信息的原始日志加入 Git。
@@ -19,3 +20,9 @@ git diff --exit-code 8973a303a9279b1a0d50b7054100a0faf297b112 HEAD -- src tests 
 ## M5-U01 增补审查
 
 固定应用提交 8973a30，核对 21352ef 之后仅有 Renderer、专项测试及文档变化。按 README 构建后运行 `npm.cmd run test:e2e -- tests/e2e/offscreen.spec.ts`，再以 DAYFLOW_TEST_EXE 指向同一候选的 win-unpacked/DayFlow.exe 重跑。优先检查 CalendarEdges 的 measure、reveal、press/release、取消监听与日期键，以及 Schedule 的单击定位。核对右栏、网格选中、当前日期和 Undo。保留 25 项矩阵和早先 M5-R01、R02 的未定因限制，原包断网测试按验收页执行。
+
+## 最终验证
+
+- 核对 run 08、13-packaged、15-focus 中的 stabilization、extension、range-race、offscreen、db-review、persistence。按 README 配置后执行 `npm.cmd run test:e2e -- tests/e2e/stabilization.spec.ts tests/e2e/extension.spec.ts`。保持 America/Los_Angeles。使用临时测试目录，禁止操作日常数据库。
+- 对照工作区 before、context 和正式构建的 initial、held、confirmed、retry、undo、final、external、conflict。检查拒绝时零更新、合法重试一次更新、真实失败不丢失和第二个手势的回调顺序。
+- 独立确认 R04 与主体移动交错。R01 和 R02 历史原因保持未定，R03 CLOSED。真实周期与全新环境断网安装由作者延期，正式覆盖升级仍需明确授权。

@@ -6,15 +6,15 @@
 h1,h2,p{margin:6px 0}h2{font-size:18px}code,small,p{color:#b8c3cd}code{word-break:break-all}
 header,section{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}header{position:sticky;top:0;background:#101317fa;padding:15px 0;border-bottom:1px solid #415160}b,output{color:#77e2cc}
 article{background:#191e26;border:1px solid #303a46;border-radius:15px;margin-top:18px;padding:20px}
-article[data-result=Pass]{border-color:#42998b}article[data-result=Fail]{border-color:#f47e7e}
+article[data-result=PASSED]{border-color:#42998b}article[data-result=FAILED]{border-color:#f47e7e}
 button,select,textarea{background:#101317;border:1px solid #536072;border-radius:8px;color:inherit;padding:8px 12px;font:inherit}
 button{cursor:pointer;background:#80e6cb;color:#112b27;font-weight:700}textarea{display:block;width:100%;margin-top:5px;resize:vertical}label{display:block;margin-top:12px;font-size:14px}
 </style>
 <b>DAYFLOW　/　M5 PREVIEW</b><h1>v0.1.0 · 真实使用与人工验收</h1>
-<code>8973a303a9279b1a0d50b7054100a0faf297b112</code>
-<p>作者已确认此前跨日期人工验收通过。第 29–32 项新增交互单独复验，旧版清单与填写记录保留在原位置。</p>
-<p>使用桌面的 DayFlow M5 Preview。不要在日常账户运行 Setup。T10 使用独立环境，未实际断网安装时保留未测。选择空白日期，分组操作，避免使用私人信息。每项全部符合预期选 Pass，有偏差选 Fail 并记录复现步骤，未完成保留未测。</p>
-<p>最后三项单独记录前晚至次日的真实体验。不要填写私人正文。记录仅存于当前浏览器和文件位置。换浏览器或移动前请导出 TXT。自动化结果不代替人工验收。</p>
+<code>8e41740492c1908aabf45f6e90a80242cdf94bce</code>
+<p>作者确认跨日期 PASSED，M5-U01 独立复审 APPROVED、人工复验 PASSED（第 29–32 项）。R03 CLOSED。M5 最终验证与作者批准 PENDING。未授权正式安装。</p>
+<p>只使用桌面 DayFlow M5 Preview。第 36 项仅供将来正式部署。T10 全新 Windows 断网安装与第 33–35 项真实周期由作者延期，不阻塞 M5 审批。对外分发前必须完成全新环境验证。</p>
+<p>已确认的结论按 95dabf3 记录。PENDING 表示此清单暂无该项人工结论。符合预期选 PASSED，偏差选 FAILED。请勿输入私密信息。记录仅存于本机当前文件和浏览器，切换前请导出 TXT。</p>
 <header><output></output><small></small><button>导出 TXT</button></header>
 <main></main>
 <script>
@@ -61,16 +61,16 @@ const cases=[
   ],
   [
     "T06",
-    "23–次日01；DST 23h/25h 日期。仅在具备对应时区的独立环境验收 DST，无条件时保留未测。",
+    "23–次日01；DST 23h/25h 日期。仅在具备对应时区的独立环境验收 DST，无条件时保留 PENDING。",
     "正确查询并显示，无重复存储"
   ],
   [
     "T07",
-    "模拟 SQLite 写失败。只复核隔离自动化证据，不在个人数据库注入故障。没有核对证据请保留未测。",
+    "模拟 SQLite 写失败。只复核隔离自动化证据，不在个人数据库注入故障。没有核对证据请保留 PENDING。",
     "UI 恢复或保留编辑，显示错误"
   ],
   [
-    "T10",
+    "T10 · 全新 Windows 断网安装",
     "仅限干净的独立 Windows 环境。核对原版安装包 SHA-256，在断网条件安装，从开始菜单启动。创建待办、事件、含已完成步骤的目标，退出后仍断网重开。",
     "无需下载组件，首启空白，重启后四类记录和进度保持。记录系统版本和断网方式。Preview 不能代替本项。"
   ],
@@ -96,7 +96,7 @@ const cases=[
   ],
   [
     "T16",
-    "分别模拟清单、事件和目标步骤写入失败。只复核隔离自动化证据，不在个人数据库注入故障。没有核对证据请保留未测。",
+    "分别模拟清单、事件和目标步骤写入失败。只复核隔离自动化证据，不在个人数据库注入故障。没有核对证据请保留 PENDING。",
     "各自对应视图一致回滚，进度保持原值，撤销栈不变"
   ],
   [
@@ -177,11 +177,12 @@ const cases=[
     "匿名反馈",
     "记录最顺手和最费力的操作各一项、期望动作以及实际结果。导出前检查隐私。",
     "一轮前晚到次日的反馈可供独立审查。"
-  ]
+  ],
+  ["正式部署 · 断网覆盖升级","PENDING。仅在单独授权后，先备份 M3 程序及数据并验证恢复。在断网状态下使用已核验安装包覆盖升级，从开始菜单启动，退出并重启 Windows 后再核对。","升级、启动、重启、数据比对全部成功。如有异常停止并执行正式回滚预案。"]
 ]
 const sha=document.querySelector('code').textContent
 const key='DayFlow-M5-'+sha
-const states=['未测','Pass','Fail']
+const states=['PENDING','PASSED','FAILED','DEFERRED']
 let saved=[]
 const note=document.querySelector('small')
 try {saved=JSON.parse(localStorage.getItem(key)||'[]');note.textContent='本机记录'} catch {note.textContent='无法读取，请导出 TXT'}
@@ -190,6 +191,8 @@ const rows=cases.map(([title,steps,expected],i)=>{
  card.innerHTML='<section><h2>'+String(i+1).padStart(2,'0')+'　'+title+'</h2><select aria-label="'+title+'">'+states.map(s=>'<option>'+s+'</option>').join('')+'</select></section><p>'+steps+'</p><b>预期</b> '+expected+'<label>实际结果与备注<textarea rows="2"></textarea></label>'
  document.querySelector('main').append(card)
  const select=card.querySelector('select'),text=card.querySelector('textarea')
+ if(title.startsWith('M5-U01')) select.value='PASSED'
+ if(/^(T10|真实周期|匿名反馈)/.test(title)) select.value='DEFERRED'
  if(states.includes(saved?.[i]?.result)) select.value=saved[i].result
  text.value=saved?.[i]?.actual||''
  select.onchange=text.oninput=()=>refresh(true)
@@ -204,7 +207,7 @@ function refresh(store){
 refresh(false)
 document.querySelector('button').onclick=()=>{
  const data=refresh(false)
- const lines=['DayFlow M5 Preview · 人工验收',sha,new Date().toLocaleString(),document.querySelector('output').textContent]
+ const lines=['DayFlow M5 Preview · 人工验收',sha,'作者确认跨日期 PASSED · M5-U01 APPROVED / PASSED · M5-R03 CLOSED · 本轮未授权部署',new Date().toLocaleString(),document.querySelector('output').textContent]
  cases.forEach(([title,steps,expected],i)=>lines.push('',(i+1)+'. '+title+' ['+data[i].result+']',steps,'预期　'+expected,'实际结果与备注　'+data[i].actual))
  const a=document.createElement('a')
  a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/plain;charset=utf-8'}))
