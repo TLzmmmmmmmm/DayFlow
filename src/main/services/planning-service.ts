@@ -21,7 +21,11 @@ export class PlanningService {
     this.lists = repositories(db)
   }
   write<T>(operation:(stores:ReturnType<typeof repositories>) => T) {
-    return this.history.write(capture => operation(repositories(this.db,capture)))
+    const {data,record} = this.db.transaction(() =>
+      this.history.collect(capture => operation(repositories(this.db,capture)))
+    ).immediate()
+    record()
+    return data
   }
   undo() { this.history.undo() }
 }

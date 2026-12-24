@@ -15,19 +15,19 @@ export class Undo {
     return this.db.prepare('SELECT '+columns+' FROM '+table+' WHERE id=?').get(id) as Row | undefined
   }
 
-  write<T>(operation:(capture:Capture) => T): T {
+  collect<T>(operation:(capture:Capture) => T) {
     const changes = new Map<string,Change>()
-    const result = this.db.transaction(() => {
+    {
       const data = operation((table,id) => {
         const key = table + ':' + id
         if (!changes.has(key)) changes.set(key,{table,id,before:this.read(table,id)})
       })
       for (const change of changes.values()) change.after = this.read(change.table,change.id)
-      return data
-    }).immediate()
-    const changed = [...changes.values()].filter(c => !isDeepStrictEqual(c.before,c.after))
-    if (changed.length) this.stack.push(changed)
-    return result
+      return {data, record: () => {
+        const changed = [...changes.values()].filter(c => !isDeepStrictEqual(c.before,c.after))
+        if (changed.length) this.stack.push(changed)
+      }}
+    }
   }
 
   undo() {
