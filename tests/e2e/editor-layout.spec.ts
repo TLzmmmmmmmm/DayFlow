@@ -27,7 +27,7 @@ test('M4 T18 long Chinese text, three panels, zoom, editor and narrow layout', a
     for (const [width,height] of [[1421,941],[1050,760]]) {
       await page.setViewportSize({width,height})
       await page.getByText('Fit day').click()
-      await expect(page.getByText('07:00',{exact:true})).toBeInViewport()
+      await expect(page.getByText('08:00',{exact:true})).toBeInViewport()
       const panels = page.locator('.panels .panel')
       await expect(panels).toHaveCount(3)
       for (const panel of await panels.all()) {

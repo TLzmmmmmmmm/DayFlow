@@ -34,8 +34,8 @@ for(const width of [1421,1050]) test('U01 viewport, navigation and gestures '+wi
   try {
     const p=await prepare(app,[
       ['Late shift','2026-12-15T23:00','00:45'],['Breakfast','04:30','04:55'],
-      ['Gym','06:00','07:00'],['Partial','06:30','07:30'],['Start','07:00','08:00'],
-      ['Workshop','10:00','11:00'],['Review','16:00','17:00'],['Evening','21:00','22:00']
+      ['Gym','07:00','07:30'],['Partial','07:45','08:15'],['Start','08:00','09:00'],
+      ['Workshop','10:00','11:00'],['Review','15:00','16:00'],['Evening','20:30','21:30']
     ])
     await p.setViewportSize({width,height:width===1421?941:760})
     await fit(p)
@@ -128,7 +128,7 @@ test('U01 overlap, tooltip limits, clipping, refresh and date cancellation',asyn
     }
     await previous(p)
     await expect(top(p)).toHaveText('1 earlier event')
-    await expect(p.getByText('07:00',{exact:true})).toBeInViewport()
+    await expect(p.getByText('08:00',{exact:true})).toBeInViewport()
     await p.reload()
     await expect(top(p)).toHaveText('7 earlier events')
     await p.emulateMedia({reducedMotion:'reduce'})
@@ -255,7 +255,7 @@ test('U01 exact lower boundary, partial end, resize and rapid date change',async
     })
     await expect(p.locator('.agenda')).toContainText('No events')
     await expect(p.locator('.edge-chip')).toHaveCount(0)
-    await expect(p.getByText('07:00',{exact:true})).toBeInViewport()
+    await expect(p.getByText('08:00',{exact:true})).toBeInViewport()
     await previous(p)
     await fit(p)
     await expect(top(p)).toHaveText('1 earlier event')

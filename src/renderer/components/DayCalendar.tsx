@@ -118,7 +118,7 @@ export function DayCalendar({ locate, editing, date, events, zoom, selected, set
     })
   }
   // Match the 15-minute hit grid so centered drags stay on their intended snap.
-  const hour = Math.max(26, Math.ceil(height / 17 * Math.pow(1.25, zoom)))
+  const hour = Math.max(26, Math.ceil(height / 14 * Math.pow(1.25, zoom)))
   return <div className="calendar">
     {(fall || offsetRows.length > 0) && <div className="fold-rows">
       <small>Repeated hour · Grid moves use the first occurrence. Double-click to choose an offset.</small>
@@ -143,7 +143,7 @@ export function DayCalendar({ locate, editing, date, events, zoom, selected, set
     {height > 0 && <FullCalendar key={date + ':' + hour}
       plugins={plugins} initialView="timeGridDay" initialDate={date}
       headerToolbar={false} dayHeaders={false} allDaySlot={false}
-      height="100%" scrollTime="07:00" nowIndicator
+      height="100%" scrollTime="08:00" nowIndicator
       nowIndicatorClassNames={arg => arg.isAxis ? [] : ['now']}
       slotDuration="00:15" slotLabelInterval="01:00" slotLabelFormat={{ hour: '2-digit', minute: '2-digit', hour12: false }}
       editable eventResizableFromStart snapDuration="00:15" dragRevertDuration={0}
