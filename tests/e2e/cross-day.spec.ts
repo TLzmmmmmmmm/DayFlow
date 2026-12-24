@@ -22,6 +22,9 @@ async function select(p:Page,offset:number){
   await expect(p.getByPlaceholder('Add a task…')).toBeEnabled()
 }
 const cases:[string,number,number,number,number,number,string,number][]=[
+  ['Title selected',1380,1500,0,-30,0,'body',0],
+  ['Title unselected',1380,1500,0,-30,0,'body',0],
+  ['Center unselected',1380,1500,0,-30,0,'body',0],
   ['Top',1380,1500,0,-30,0,'body',0],
   ['Bottom',1380,1500,1,30,0,'body',0],
   ['A',1380,1500,0,-30,0,'body',0],
@@ -53,14 +56,35 @@ for(const [name,a,b,day,delta,zoom,kind,grab] of cases)test('U01 '+name+' existi
     await expect(block).toHaveCount(1)
     await p.locator('.fc-scroller:has(.fc-timegrid-slots)').last().evaluate((el,y)=>{el.scrollTop=y},day?0:100000)
     await p.waitForTimeout(200)
-    await block.click()
-    await expect(p.locator('.chosen .fc-event-resizer')).toHaveCount(name==='H'?0:1)
+    if(!name.endsWith('unselected')){
+      await block.click()
+      await expect(p.locator('.chosen .fc-event-resizer')).toHaveCount(name==='H'?0:1)
+    }
     await observe(app,p)
     await p.screenshot({path:info.outputPath('before.png')})
     const edge=name==='Top'||name==='Bottom'
-    const target=edge?p.locator('.fc-event.chosen'):kind==='body'?block:p.locator('.chosen .fc-event-resizer-'+kind)
+    const target=name.startsWith('Title')?block.locator('strong b'):edge?p.locator('.fc-event.chosen'):kind==='body'?block:p.locator('.chosen .fc-event-resizer-'+kind)
     const offset=edge?((await target.boundingBox())!.height/2-2)*(day?1:-1):grab
-    await drag(p,target,delta/60,async()=>{await p.screenshot({path:info.outputPath('moving.png')})},offset)
+    await drag(p,target,delta/60,async()=>{
+      if(kind==='body'){
+        const from=localText(base+a+delta).replace('T',' ')
+        const to=localText(base+b+delta).replace('T',' ')
+        await expect(p.locator('.move-preview')).toHaveText('Moving · '+from+' → '+to+' · '+(b-a)+' min')
+        await expect(p.locator('.move-preview')).toBeVisible()
+      }else await expect(p.locator('.move-preview')).toHaveCount(0)
+      const feedback=await p.evaluate(()=>({
+        mirror:document.querySelector('.fc-event-mirror .event')?.getAttribute('aria-label'),
+        right:document.querySelector('.agenda time')?.textContent,
+        movement:document.querySelector('.move-preview')?.textContent,
+        segments:[...document.querySelectorAll('.fc-event .event')].map(el=>{
+          const {top,bottom}=el.getBoundingClientRect()
+          return {top,bottom}
+        })
+      }))
+      writeFileSync(info.outputPath('feedback.json'),JSON.stringify(feedback))
+      await p.screenshot({path:info.outputPath('moving.png')})
+    },offset)
+    await expect(p.locator('.move-preview')).toHaveCount(0)
     await p.waitForTimeout(250)
     const result=await capture(app,p,info,'gesture')
     const start=base+a+(kind==='end'?0:delta),end=base+b+(kind==='start'?0:delta)

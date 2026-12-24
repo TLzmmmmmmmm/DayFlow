@@ -1,8 +1,9 @@
+import {createPortal} from 'react-dom'
 import { fitEvent } from './event-fit'
 import { CalendarEdges, type Locator } from './CalendarEdges'
 import type { Ref } from 'react'
 import { NoteIcon } from './EventDetails'
-import { minute, localClock, firstMinute, afterLastMinute } from '../../shared/civil'
+import { minute, localClock, localText, firstMinute, afterLastMinute } from '../../shared/civil'
 import { appearance } from '../../shared/schedule'
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { EventChangeArg } from '@fullcalendar/core'
@@ -139,17 +140,27 @@ export function DayCalendar({ locate, editing, date, events, zoom, selected, set
         id: event.id, start: event.startMin*60000, end: event.endMin*60000, title: event.title,
         classNames: event.id === selected ? [appearance(event), 'chosen'] : [appearance(event)], extendedProps: { item: event }
       }))}
-      eventContent={({event}) => {
+      eventContent={({event,isMirror,isDragging}) => {
         const original:ScheduleEvent = event.extendedProps.item
         const item = { ...original, startMin: event.start ? minute(event.start.getTime()/60000) : original.startMin,
           endMin: event.end ? minute(event.end.getTime()/60000) : original.endMin }
         const label = event.title + ' ' + eventTime(item)
+        // The visible edge can stay clipped to midnight even though both
+        // endpoints are moving. Show the whole proposed range outside the
+        // clipped segment, without changing the committed agenda or snapshot.
+        const spanning = Math.floor(original.startMin/1440)!==Math.floor(original.endMin/1440)
+        const preview = isMirror && isDragging && spanning && container.current
+          ? createPortal(
+            <span className="move-preview" data-side={localText(original.startMin).startsWith(date)?'top':'bottom'}>
+              Moving · {localText(item.startMin).replace('T',' ')} → {localText(item.endMin).replace('T',' ')} · {item.endMin-item.startMin} min
+            </span>,container.current)
+          : null
         return <div className="event" ref={el=>fitEvent(el,zoom)} data-id={event.id} role="button" tabIndex={0}
           aria-label={label + (item.notes.trim() ? ' · '+item.notes : '')}
           onKeyDown={e => {
             if (e.key === 'Enter' && !e.repeat) { e.preventDefault(); edit(event.id) }
           }} title={item.notes.trim()?undefined:label}>
-          <strong><b><i/>{event.title}</b></strong><NoteIcon notes={item.notes}/><time>{eventTime(item)}</time>
+          <strong><b><i/>{event.title}</b></strong><NoteIcon notes={item.notes}/><time>{eventTime(item)}</time>{preview}
         </div>
       }}
     />}

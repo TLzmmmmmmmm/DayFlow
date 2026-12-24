@@ -282,6 +282,14 @@ footer .selected-time { display:block; overflow:hidden; white-space:nowrap; text
 .calendar-grid { min-height:0; flex:1 }
 
 .calendar-grid { position:relative }
+.move-preview {
+  position:absolute; z-index:12; left:50%; transform:translateX(-50%);
+  pointer-events:none; width:max-content; max-width:94%; text-align:center;
+  border:1px solid #9485c7; background:#221c43; color:#f4eeff;
+  border-radius:9px; padding:6px 10px; font-size:12px; font-variant-numeric:tabular-nums;
+}
+.move-preview[data-side=top] { top:10px }
+.move-preview[data-side=bottom] { bottom:10px }
 .edge-anchor {
   position:absolute; left:50%; transform:translateX(-50%); z-index:10;
   pointer-events:none; width:max-content; max-width:100%;
