@@ -16,7 +16,7 @@ export function shouldHandleShortcut(e:KeyboardEvent) {
   if (e.defaultPrevented || e.isComposing || e.keyCode === 229 || e.repeat ||
       e.shiftKey || e.altKey || e.metaKey || document.querySelector('dialog[open]')) return false
   if (e.target instanceof HTMLElement &&
-      (e.target.matches('input:not([type=checkbox]),textarea,select') || e.target.isContentEditable)) return false
+      (e.target.matches('input,textarea,select') || e.target.isContentEditable)) return false
   return !e.ctrlKey && e.key === 'Delete'
 }
 
