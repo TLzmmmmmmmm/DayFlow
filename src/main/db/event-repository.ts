@@ -28,12 +28,14 @@ export class Events extends Repository {
     const day=Math.floor(start/1440)*1440
     const counts=Array<number>(12).fill(0)
     const near=new Set<number>()
+    // Count the whole start day, plus touching/overlapping ranges on either
+    // side (even when the new event spans several subsequent dates).
     const rows=this.db.prepare(
       'SELECT start_min,end_min,color_key FROM events WHERE start_min<=? AND end_min>=?'
-    ).all(end,day) as {start_min:number,end_min:number,color_key:number}[]
+    ).all(Math.max(day+1440,end),day) as {start_min:number,end_min:number,color_key:number}[]
     for(const row of rows){
       if(row.start_min<day+1440 && row.end_min>day) counts[row.color_key]++
-      if(row.end_min>=start)near.add(row.color_key)
+      if(row.start_min<=end && row.end_min>=start)near.add(row.color_key)
     }
     const min=Math.min(...counts)
     const candidates=counts.map((_,i)=>i).filter(i=>counts[i]===min)
