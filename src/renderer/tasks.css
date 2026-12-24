@@ -117,3 +117,9 @@ progress::-webkit-progress-value { border-radius:10px; background:linear-gradien
 .confirm-goal button:not(.confirm-delete):hover { background:#4a456e }
 .confirm-delete { color:#ffdce2; background:#852e4a }
 .confirm-delete:hover { background:#a63a57 }
+
+.carry { flex:none; position:relative; display:flex; align-items:center; color:#c9b7e7; cursor:help }
+.carry svg { width:.93em; height:.93em }
+.carry [role=tooltip] { position:fixed; z-index:20;
+  width:max-content; max-width:240px; color:#ede8ff; background:#28233f; border:1px solid #665a89;
+  box-shadow:0 4px 15px #0006; font-size:12px; line-height:1.6; border-radius:8px; padding:7px 10px; pointer-events:none }

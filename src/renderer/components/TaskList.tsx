@@ -1,3 +1,5 @@
+import {bounds} from '../../shared/civil'
+import type {Task} from '../../shared/types'
 import { useState } from 'react'
 import type { Planning } from '../hooks/usePlanning'
 import { AddTitle, TitleField, Completion } from './TitleFields'
@@ -35,6 +37,7 @@ export function TaskList({ ready,loadFailed,reload,tasks,add,rename,check,remove
             }} onDragEnd={clearDrag}>⠿</span>
           <Completion name={task.title} done={task.completed} save={v => check(task.id,v)}/>
           <TitleField label="Task name" title={task.title} rename={title => rename(task.id,title)}/>
+          {task.originalDate<task.planDate && <Carry task={task}/>}
           <button aria-label="Delete task" className="remove"
             onClick={() => remove(task.id)}>×</button>
         </div>
@@ -42,4 +45,24 @@ export function TaskList({ ready,loadFailed,reload,tasks,add,rename,check,remove
     </div>
     <AddTitle disabled={!ready} label="Add a task" add={add}/>
   </div>
+}
+
+function Carry({task}:{task:Task}){
+  const days=(bounds(task.planDate).startMin-bounds(task.originalDate).startMin)/1440
+  const date=new Date(task.originalDate+'T00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric',year:'numeric'})
+  const label='Originally scheduled for '+date
+  const elapsed='Carried over '+days+(days===1?' day':' days')
+  const [position,show]=useState<{top:number,left:number}>()
+  function open(target:HTMLElement){
+    const box=target.getBoundingClientRect()
+    show({left:Math.max(8,Math.min(innerWidth-251,box.right-222)),top:box.bottom+78<innerHeight?box.bottom+4:box.top-78})
+  }
+  return <span onFocus={e=>open(e.currentTarget)} onBlur={()=>show(undefined)}
+    onPointerEnter={e=>open(e.currentTarget)} onPointerLeave={()=>show(undefined)}
+    onKeyDown={e=>{if(e.key==='Escape')show(undefined)}} className="carry" tabIndex={0} role="img" aria-label={['Carried over',label,elapsed].join('. ')}>
+    <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 4h6a4 4 0 0 1 0 8H3m3-3-3 3 3 3"/>
+    </svg>
+    {position && <span style={position} role="tooltip"><strong>Carried over</strong><br/>{label}<br/>{elapsed}</span>}
+  </span>
 }

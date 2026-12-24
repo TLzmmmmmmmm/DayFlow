@@ -11,3 +11,5 @@ const channels = [
 contextBridge.exposeInMainWorld('dayflow', Object.fromEntries(
   channels.map(channel => [channel,(...args:unknown[]) => ipcRenderer.invoke(channel,...args)])
 ))
+
+ipcRenderer.on('dayflow-resume',()=>window.dispatchEvent(new Event('dayflow-resume')))

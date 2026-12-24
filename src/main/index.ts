@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog } from 'electron'
+import { app, BrowserWindow, dialog, powerMonitor } from 'electron'
 import { basename, join } from 'node:path'
 import { devRendererUrl } from './renderer-url'
 import { openDatabase } from './db/connection'
@@ -33,6 +33,9 @@ function createWindow(db:ReturnType<typeof openDatabase>): BrowserWindow {
     }
   })
 
+  const resume=()=>win.webContents.send('dayflow-resume')
+  powerMonitor.on('resume',resume)
+  win.once('closed',()=>powerMonitor.off('resume',resume))
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
   win.webContents.on('will-navigate', event => event.preventDefault())
   win.once('ready-to-show', () => win.show())

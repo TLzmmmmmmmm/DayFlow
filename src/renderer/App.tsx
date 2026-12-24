@@ -1,3 +1,4 @@
+import {useRollover} from './hooks/useRollover'
 import logo from '../../build/dayflow-logo-final.svg?no-inline'
 import { Tasks } from './pages/Tasks'
 import { usePlanning } from './hooks/usePlanning'
@@ -15,6 +16,7 @@ export function App() {
     setGoalEntry(goal)
     navigate('tasks')
   }
+  useRollover({date,select},planning)
   useShortcuts(planning,page === 'schedule')
   return <main>
     {planning.error && <div role="alert" className="storage-error">

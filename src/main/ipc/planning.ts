@@ -23,7 +23,7 @@ function handlers(db: Database.Database) {
     })),
     'tasks:list': validated(dateRange,(a,b) => service.lists.tasks.list(a,b)),
     'tasks:create': validated(z.tuple([taskDraft]),draft => service.write(s => s.tasks.create(draft))),
-    'tasks:update': validated(z.tuple([id,taskDraft.partial()]),(k,p) => service.write(s => s.tasks.update(k,p))),
+    'tasks:update': validated(z.tuple([id,taskDraft.pick({title:true})]),(k,p) => service.write(s => s.tasks.update(k,p))),
     'tasks:delete': validated(z.tuple([id]),k => service.write(s => s.tasks.delete(k))),
     'tasks:setCompleted': validated(z.tuple([id,z.boolean()]),(k,v) => service.write(s => s.tasks.setCompleted(k,v))),
     'tasks:reorder': validated(z.tuple([day,z.array(id),z.array(id)]),

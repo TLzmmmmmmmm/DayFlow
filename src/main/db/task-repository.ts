@@ -28,11 +28,9 @@ export class Tasks extends Repository {
     this.change('INSERT INTO tasks VALUES (?,?,?,?,?,0)',key,title,planDate,planDate,this.position(planDate))
     return this.get(key)
   }
-  update(key:string, patch:Partial<Draft>) {
-    const old = this.get(key)
-    const {title,planDate} = taskDraft.parse({title:old.title,planDate:old.planDate,...patch})
-    const position = old.planDate === planDate ? old.sortOrder : this.position(planDate)
-    this.change('UPDATE tasks SET title=?,plan_date=?,sort_order=? WHERE id=?',title,planDate,position,key)
+  update(key:string, patch:Pick<Draft,'title'>) {
+    const name=taskDraft.pick({title:true}).parse(patch)
+    this.change('UPDATE tasks SET title=? WHERE id=?',name.title,id.parse(key))
     return this.get(key)
   }
   setCompleted(key:string, done:boolean) {
