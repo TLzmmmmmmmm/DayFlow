@@ -1,13 +1,13 @@
 import { expect, type Locator, type Page } from '@playwright/test'
 
-export async function drag(page: Page, target: Locator, hours: number, beforeRelease?:() => Promise<void>) {
+export async function drag(page: Page, target: Locator, hours: number, beforeRelease?:() => Promise<void>, grabOffsetY = 0) {
   await expect(target).toBeVisible()
   const handle = await target.evaluate(el => el.classList.contains('fc-event-resizer'))
   const box = (await target.boundingBox())!
   const slots = page.locator('.fc-timegrid-slot-lane')
   const hour = (await slots.nth(40).boundingBox())!.y - (await slots.nth(36).boundingBox())!.y
   const x = box.x + box.width / 2
-  const y = box.y + box.height / 2
+  const y = box.y + box.height / 2 + grabOffsetY
   await page.mouse.move(x, y)
   // Capture the actual down target, not merely the element at the planned coordinates.
   await target.evaluate(el => {

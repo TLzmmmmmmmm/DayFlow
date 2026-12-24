@@ -61,7 +61,9 @@ for (const kind of ['body','start','end']) {
       expect(restored).toMatchObject({...old,notes:'marker',updatedAtMs:restored.updatedAtMs})
       await views(page,'14:00 – 16:00')
       await row(page).click()
-      await drag(page,kind==='body'?block(page):handle(page,kind),.5)
+      // The exact midpoint of this two-hour event straddles a snap boundary
+      // after Chromium rounds the pointer. Start inside the slot to reach IPC.
+      await drag(page,kind==='body'?block(page):handle(page,kind),.5,undefined,kind==='body'?5:0)
       await record(app,page,info)
       await pending(page,2)
       await page.screenshot({path:info.outputPath('stale.png')})
