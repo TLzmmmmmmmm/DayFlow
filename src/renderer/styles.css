@@ -148,8 +148,7 @@ footer { color:var(--muted); font-size:.9rem; border-top:1px solid var(--line); 
 .agenda .fold-offset { grid-column:2/-1 }
 /* Match the optical center of the text rather than the top-heavy folded corner. */
 .note-icon { align-self:center; transform:translateY(1px); color:var(--tone); opacity:.85 }
-.event .note-icon { margin-left:-.35rem }
-.tiny-event .note-icon { display:none }
+.event .note-icon { margin-left:-.35rem; transform:none }
 .note-preview {
   position:fixed; z-index:50; pointer-events:none; width:max-content;
   max-width:min(340px,calc(100vw - 16px)); max-height:min(300px,calc(100vh - 16px));
@@ -172,7 +171,7 @@ footer { color:var(--muted); font-size:.9rem; border-top:1px solid var(--line); 
 }
 .calendar .chosen .fc-event-resizer-start { top:-4px }
 .calendar .chosen .fc-event-resizer-end { bottom:-4px }
-.calendar .fc-timegrid-event.chosen { container:handle-box / size }
+.calendar .fc-timegrid-event { container:handle-box / size }
 @container handle-box (height < 18px) {
   .calendar .fc .fc-timegrid-event.chosen .fc-event-resizer { height:4px }
   .calendar .chosen .fc-event-resizer-start { top:-2px }
@@ -206,8 +205,26 @@ footer { color:var(--muted); font-size:.9rem; border-top:1px solid var(--line); 
 
 /* Keep short items in their actual slot. A minimum collision height splits adjacent events. */
 .calendar .fc-timegrid-event.fc-timegrid-event-short { margin-block:1px }
-.calendar .fc-timegrid-event-short .event { font-size:11px; line-height:1; border-block:0; border-radius:3px }
-.calendar .fc-timegrid-event-short .event span, .calendar .fc-timegrid-event-short .event time { display:none }
+/* Measure the rendered segment, including partial days and parallel events. */
+.calendar-grid .event { font-size:var(--block-title); line-height:1.1; overflow:hidden }
+.calendar-grid .event:focus-visible { outline:2px solid white }
+.calendar-grid .event time { font-size:var(--block-time) }
+@container handle-box (height < 32px) or (width < 400px) {
+  .calendar-grid .event { padding-inline:6px; gap:6px; border-radius:4px; border-block:0 }
+}
+@container handle-box (height < 23px) or (width < 340px) {
+  .calendar-grid .event :is(span,.note-icon) { display:none }
+}
+@container handle-box (height < 18px) or (width < 300px) {
+  .calendar-grid .event time { display:none }
+}
+@container handle-box (height < 18px) {
+  .calendar-grid .event { font-size:min(var(--block-title), 90cqh); line-height:1 }
+}
+@container handle-box (height < 13px) or (width < 40px) {
+  .calendar-grid .event { background:var(--tone); padding:0 }
+  .calendar-grid .event strong { visibility:hidden }
+}
 
 .storage-error {
   position:fixed; bottom:16px; left:50%; transform:translateX(-50%); z-index:100;
@@ -255,9 +272,6 @@ footer span:last-child { text-align:right }
 .task-list button:disabled,.task-list input:disabled { opacity:.55; cursor:default }
 .task-rows [role=alert] button { color:#c8a6ff; text-decoration:underline }
 
-.calendar .fc .fc-timegrid-event:has(.tiny-event) { margin-block:0 }
-.calendar .tiny-event { min-height:1px; background:var(--tone); padding:0 }
-.calendar .tiny-event strong { visibility:hidden }
 footer .selected-time { display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; color:#e6dcff }
 
 .calendar { display:flex; flex-direction:column }

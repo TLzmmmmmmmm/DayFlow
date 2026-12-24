@@ -139,7 +139,9 @@ export function DayCalendar({ locate, editing, date, events, zoom, selected, set
     onTouchStartCapture={e => {
       const touch = e.changedTouches[0]
       origin.current = gestureOrigin(e.currentTarget,e.target,touch.clientX,touch.clientY)
-    }} style={{ '--hour': hour + 'px' } as React.CSSProperties}>
+    }} style={{ '--hour': hour + 'px',
+      '--block-title': (zoom < 0 ? 12 : zoom > 0 ? 16 : 14) + 'px',
+      '--block-time': (zoom < 0 ? 11 : zoom > 0 ? 13 : 12) + 'px' } as React.CSSProperties}>
     {height > 0 && <FullCalendar key={date + ':' + hour}
       plugins={plugins} initialView="timeGridDay" initialDate={date}
       headerToolbar={false} dayHeaders={false} allDaySlot={false}
@@ -197,8 +199,11 @@ export function DayCalendar({ locate, editing, date, events, zoom, selected, set
         const item = { ...original, startAtMs: event.start?.getTime() ?? original.startAtMs,
           endAtMs: event.end?.getTime() ?? original.endAtMs }
         const label = event.title + ' ' + eventTime(item)
-        const tiny = hour*(item.endAtMs-item.startAtMs)/3600000 < 9
-        return <div className={tiny ? 'event tiny-event' : 'event'} data-id={event.id} title={item.notes.trim()?undefined:label}>
+        return <div className="event" data-id={event.id} role="button" tabIndex={0}
+          aria-label={label + (item.notes.trim() ? ' · '+item.notes : '')}
+          onKeyDown={e => {
+            if (e.key === 'Enter' && !e.repeat) { e.preventDefault(); edit(event.id) }
+          }} title={item.notes.trim()?undefined:label}>
           <CategoryIcon category={item.category}/>
           <strong>{event.title}</strong><NoteIcon notes={item.notes}/><time>{eventTime(item)}</time>
         </div>

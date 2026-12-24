@@ -171,7 +171,8 @@ test('M4-U02 note preview, clear, update and reopen',async ({},info)=>{
     const tip=page.getByRole('tooltip')
     await expect(page.locator(active).nth(1).locator('.note-icon')).toHaveCount(0)
     for (const target of [block,row]) {
-      await expect(target.locator('.note-icon')).toBeVisible()
+      if (target===block) await expect(target.locator('.note-icon')).toBeHidden()
+      else await expect(target.locator('.note-icon')).toBeVisible()
       await target.hover()
       await expect(tip).toBeVisible()
       await expect(tip).toContainText('第一行')
