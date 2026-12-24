@@ -189,6 +189,9 @@ for (const screen of ['Schedule','Tasks']) {
     try {
       const page = await app.firstWindow()
       await page.getByRole('button',{name:screen,exact:true}).click()
+      // Test the read barrier without triggering a second, legitimate rollover refresh.
+      await page.getByRole('button',{name:'Next month'}).click()
+      await expect(page.getByPlaceholder('Add a task…')).toBeEnabled()
       await add(page,'Add a task','Original')
       const name = page.getByLabel('Task name')
       await expect(name).toHaveValue('Original')

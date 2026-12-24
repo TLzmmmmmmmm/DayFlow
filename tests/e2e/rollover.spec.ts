@@ -176,3 +176,67 @@ test('12-E03 E04 real cold start catches up once with no test clock',async({},in
     }
   }finally{await app.close()}
 })
+
+test('12-E14 past create triggers a fresh read and preserves the chosen original day',async({},info)=>{
+  const app=await launchDayFlow(info.outputPath('past-add'))
+  try{
+    const p=await start(app)
+    await p.getByLabel('Previous day').click()
+    await expect(p.locator(selected)).toHaveAttribute('data-date','2036-12-20')
+    const input=p.getByPlaceholder('Add a task…')
+    await input.fill('Late')
+    await input.press('Enter')
+    await expect.poll(()=>all(p)).toEqual([expect.objectContaining({
+      planDate:day,originalDate:'2036-12-20',title:'Late',completed:false
+    })])
+    await expect(p.locator(names)).toHaveCount(0)
+    await expect(p.locator(selected)).toHaveAttribute('data-date','2036-12-20')
+    await p.getByLabel('Next day').click()
+    await expect(p.locator(names)).toHaveValue('Late')
+    await expect(p.locator('.carry')).toHaveCount(1)
+  }finally{await app.close()}
+})
+
+test('12-E14 midnight waits for a drop and for pressed check and delete controls',async({},info)=>{
+  const app=await launchDayFlow(info.outputPath('pressed'))
+  try{
+    const p=await start(app)
+    const input=p.getByPlaceholder('Add a task…')
+    for(const title of ['A','B','C']){
+      await input.fill(title)
+      await input.press('Enter')
+    }
+    await expect(p.locator(names)).toHaveCount(3)
+    const grip=p.locator('.task-list .grip').first()
+    const dataTransfer=await p.evaluateHandle(()=>new DataTransfer())
+    await grip.dispatchEvent('dragstart',{dataTransfer})
+    async function wake(date:string){
+      await clock(app,p,date)
+      await app.evaluate(({powerMonitor})=>{powerMonitor.emit('resume')})
+      await p.waitForTimeout(1100)
+    }
+    await wake(next)
+    await expect(p.locator(selected)).toHaveAttribute('data-date',day)
+    await p.locator('[data-task-id]').last().dispatchEvent('drop',{dataTransfer})
+    await p.locator('.task-list .grip').last().dispatchEvent('dragend',{dataTransfer})
+    await expect(p.locator(selected)).toHaveAttribute('data-date',next)
+    await expect(p.locator(names).first()).toHaveValue('B')
+    expect((await all(p)).map(t=>t.title)).toEqual(['B','C','A'])
+    for(const [selector,before,after] of [
+      ['input[type=checkbox]',next,'2036-12-23'],['.remove','2036-12-23','2036-12-24']
+    ]){
+      const control=p.locator('.task-list '+selector).first()
+      await control.hover()
+      await p.mouse.down()
+      await wake(after)
+      await expect(p.locator(selected)).toHaveAttribute('data-date',before)
+      await p.mouse.up()
+      await expect(p.locator(selected)).toHaveAttribute('data-date',after)
+    }
+    await expect(p.locator(names)).toHaveCount(1)
+    expect(await all(p)).toMatchObject([
+      {title:'B',completed:true,planDate:next,originalDate:day},
+      {title:'A',completed:false,planDate:'2036-12-24',originalDate:day}
+    ])
+  }finally{await app.close()}
+})
