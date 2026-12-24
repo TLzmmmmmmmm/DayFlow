@@ -365,6 +365,28 @@
       "created": "2026-12-23T18:40:02.8570659-08:00",
       "verificationSummary": "Both copies extracted and CRC/SHA checked on same disk. See v0.1.1 report for failures and manual checks outstanding. No production install.",
       "installerSHA256": "e6ad86307151ffe4a991d545a2d290f0fc890ae5b18d231f3b7096f13f70c2fc"
+    },
+    {
+      "milestone": "v0.1.2",
+      "scope": "F112-01 through F112-07 isolated V2 development, initial failures, full regressions and Preview",
+      "snapshotCommit": "5e0c8adf279bcce0e090eb17a18e356b15a06206",
+      "applicationCommit": "44e93b911c7f570c5e483735271c9ddc5368cac9",
+      "testedCommitSHA": [
+        "fa1103e7ac621ec46b2890c2d809429308379e07",
+        "ad62bb7d564f1026c3cc540c583f90dd0c6ac920",
+        "0153f6dcdcbb69cd851bcf3d8ede9dc27889133a",
+        "44e93b911c7f570c5e483735271c9ddc5368cac9",
+        "5e0c8adf279bcce0e090eb17a18e356b15a06206"
+      ],
+      "archiveFilename": "DayFlow-v0.1.2-5e0c8ad.zip",
+      "archiveLocation": "v0.1.2/DayFlow-v0.1.2-5e0c8ad.zip",
+      "sha256": "d2c20c7d6e2189b59b138209e693e45a693f3babb6cc38a7f1c2335d829583c7",
+      "archiveSizeBytes": 113361483,
+      "fileCount": 588,
+      "sourceBytes": 116826351.0,
+      "created": "2026-12-23T23:48:04.3741980-08:00",
+      "verificationSummary": "Both copies extracted and CRC/SHA checked on same disk. See v0.1.2 report for failures and manual checks outstanding. No production install.",
+      "installerSHA256": "4fc70048bd5d24914eb9894cf3dee52303d60fcde1bdf8b3100ba2f381131ab4"
     }
   ]
 }

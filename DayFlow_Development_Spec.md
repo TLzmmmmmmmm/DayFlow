@@ -2,7 +2,7 @@
 
 | 项目 | 说明 |
 |---|---|
-| 产品版本 | 正式版 v0.1.0，开发预览 v0.1.1（待独立审查和作者验收） |
+| 产品版本 | 正式版 v0.1.1，隔离预览 v0.1.2（待独立审查和作者验收） |
 | 设计基准 | v3 已通过，三张 PNG 均为 1421 × 941 px |
 | 日期 | 2026-12-13 制定，2026-12-23 同步版本路线 |
 | 规格效力 | 本文件为当前唯一有效的产品规格。第 9 节对应实施计划，第 10 节定义验收编号。历史版本仅供追溯。 |
@@ -57,7 +57,7 @@
 |---|---|---|---|
 | F01 | 全天时间轴、08:00–22:00 默认视野和 Fit day、缩放字号 | 当前 | v0.1.1 |
 | F02 | 今天、前后一天、小月历、跨周导航、保留选中日期 | P0 | v0.1 |
-| F03 | 事件 CRUD 和 Notes，后续分类改为独立颜色与完成，按星期重复 | 分版 | v0.1.1–3 |
+| F03 | 事件 CRUD、Notes、持久原色与完成。按星期重复另行规划 | 分版 | v0.1.2–3 |
 | F04 | 点击或拖选创建、拖动主体、上下边缘双向调整时长，手动调整后续安排 | P0 | v0.1 |
 | F05 | 本地 SQLite 持久化 | P0 | v0.1 |
 | F06 | Delete、文本原生快捷键，无应用撤销或重做 | 当前 | v0.1.1 |
@@ -134,17 +134,17 @@ v0.1 独立可用。周计划在 Tasks 中按天列任务，F10 的七天时间�
 ### 3.3 Schedule · 单日排程
 
 - **M5-U01 · 视口外事件（2026-12-16 作者批准 A + D，纳入 v0.1.0）。** 以当前日期实际网格与滚动视口为准。事件结束不晚于上边界计入 earlier，开始不早于下边界计入 later。部分可见不计。跨日取当日展示区间，重叠按不同 ID 分计，不重复统计镜像和重复小时专用行。
-- 边缘使用水平居中的深紫半透明胶囊、细边框、浅紫 SVG 箭头与英文单复数。无对应事件时消失，不改变网格高度、默认范围或右栏布局。悬停约 400 ms 按时间显示最多五项分类色、时间和标题，超出显示 +N more。隐藏备注正文，离开、滚动、拖动、编辑或换日关闭，与 Notes 预览互斥。
+- 边缘使用水平居中的深紫半透明胶囊、细边框、浅紫 SVG 箭头与英文单复数。无对应事件时消失，不改变网格高度、默认范围或右栏布局。悬停约 400 ms 按时间显示最多五项事件色、时间和标题，超出显示 +N more。隐藏备注正文，离开、滚动、拖动、编辑或换日关闭，与 Notes 预览互斥。
 - 单击提示定位该方向最近的隐藏事件，选中并同步两视图。右侧 Schedule 单击或键盘激活选中并定位，完整可见不滚动，部分可见尽量完整展示，过长优先起点。双击仍打开同一编辑器。支持平滑滚动和减少动态效果偏好。定位不写库、不改变日期、缩放。
 - 滚动、重排、重新挂载、换日、编辑、数据刷新及重启后自动重新计算。拖动、调时、框选期间暂停提示交互。取消过期定位，保留 M3-R07-B、M4-R04 和 M4-R05 保护。
 - **顶部。** 前后一天、英文日期、`Today`、缩小、`Fit day`、放大。默认一屏约 08:00–22:00，可自由缩放、滚动到 00:00。Fit day 恢复默认视野，不改事件时间。整点显示标签，缩放后可显示半小时辅助线。
 **M4 人工验收期间的作者批准修订（2026-12-15）**　见[原始反馈整理](docs/reviews/M4-owner-manual-findings.md)。以下要求补充原设计，人工复验仍待完成。
 
 - U01 普通与短事件手柄同轴居中，水平偏差不超过 1 CSS px。有效高度不足以安全区分两端时，隐藏手柄并允许放大或双击编辑。不可改变事件真实区间。
-- U02 复用 notes。非空时两处标题旁显示小型 SVG，极短块可隐藏图标。悬停约 400ms 显示标题、起止时间、分类和可换行的纯文本备注，长内容限高，双击查看全文。不得拦截交互，拖动、编辑和换日关闭。清空与重启保持同步。
+- U02 复用 notes。非空时两处标题旁显示小型 SVG，极短块可隐藏图标。悬停约 400ms 显示标题、起止时间和可换行的纯文本备注，长内容限高，双击查看全文。不得拦截交互，拖动、编辑和换日关闭。清空与重启保持同步。
 - U03 右栏 Schedule、Goal 采用统一圆形、居中 SVG 加号，保留标签与键盘操作。
-- U04 日程列表使用对称内边距、分类色条、右对齐时间及圆角高亮。悬停或选择不改变尺寸，长标题截断，备注标记和重复时间偏移可见，不改三模块顺序及宽度。
-- 重复小时中无法用普通网格表达的区间，时间轴顶部单列真实起止偏移，可选中及双击。网格主体拖入按首次出现处理并展示规则，手柄调至歧义时间需在编辑器中指定偏移。
+- U04 日程列表使用对称内边距、事件色条、右对齐时间及圆角高亮。悬停或选择不改变尺寸，长标题截断，备注标记和跨日标记可见，不改三模块顺序及宽度。
+- 跨日标记显示结束日相对起始日的 +Nd。只有真实起点和终点可调整，日期裁剪边不显示手柄。
 
 - **中央。** 事件块显示图标、标题和起止时间，左缘色条辅助辨认。主体可拖动，选中后显示上下手柄。相邻事件之间保留可见的深色空隙，由块内视觉留白实现。即使两个事件首尾相接，也不改时间、吸附位置或冲突计算。短事件优先展示标题，聚焦或选中后可查看完整时间。
 - **右侧。** 自上而下三个独立模块，保留卡片间距。底部状态栏显示保存状态、操作提示和错误。
@@ -152,7 +152,7 @@ v0.1 独立可用。周计划在 Tasks 中按天列任务，F10 的七天时间�
 | 右栏模块 | 内容与操作 |
 |---|---|
 | To do list | 与 Tasks 共用所选日的完整清单。用加号输入名称，勾选框标记完成，无时间或时长。 |
-| Schedule | 按开始时间展示与当天时间轴完全相同的全部事件，包含独立创建的日程。显示分类色、名称与时间。 |
+| Schedule | 按开始时间展示与当天时间轴完全相同的全部事件，包含独立创建的日程。显示事件色、名称与时间。 |
 | Goal | 展示目标名称、自动计算的进度百分比和进度条。目标与步骤统一在 Tasks 维护。 |
 
 时间轴和右栏共享一组事件。两处创建、移动、调时、跨日、删除、写失败恢复均同步。
@@ -162,7 +162,7 @@ v0.1 独立可用。周计划在 Tasks 中按天列任务，F10 的七天时间�
 ### 3.4 创建、编辑与删除
 
 1. 点击空白位置：预填 30 分钟事件；拖选区间：预填选中时长。
-2. 弹出紧凑编辑框，自动聚焦标题；可选分类、备注。
+2. 弹出紧凑编辑框，自动聚焦标题；备注可选。
 3. Enter 保存，Esc 取消；无需额外确认页。保存失败则保留编辑内容并显示原因。
 4. 单击选中，双击编辑。普通事件、任务、步骤直接删除，删除目标确认名称和步骤数。
 5. 拖动事件主体：开始与结束时间同时移动相同的时间量，保持原时长。
@@ -179,13 +179,13 @@ v0.1 独立可用。周计划在 Tasks 中按天列任务，F10 的七天时间�
 
 Ctrl+N 无动作，Ctrl+K 到 v0.1.4 才启用。保持中文输入法和弹窗隔离。仅中央时间轴事件块按每级 1.1 倍连续缩放，标题和时间基准分别为 14px 和 12px。按真实片段宽高和字形上下沿保留留白，优先标题，空间不足时收起图标和时间，最小可读标题无法容纳时退化为色块。Notes 与字形居中。保留键盘访问和双端手柄。
 
-### 3.5 时间及冲突规则（至 v0.1.1）
+### 3.5 时间及冲突规则（v0.1.2）
 
-- 默认按本地时区显示，当前开发测试环境为 America/Los_Angeles；数据库保存 UTC 时间戳。切换系统时区后按新的本地时区显示同一时刻，不保持原墙上时间（以后可增设固定时区）。
-- 单日查询使用本地日期起点与次日本地日期起点转换得到的 UTC 范围，不直接加 24 小时；正确处理夏令时的 23/25 小时日。
+- 公历日序以 1970-01-01 为零，乘 1440 加日内分钟。计划日期和钟表值跨区不变，系统本地时钟只决定 Today、当前线与顺延目标。
+- 每日固定 96 格。查询半开区间，午夜终点归前一日。Q52 允许超过 24 小时，不设 31 天限制。日片段共用一个 ID、备注、原色和完成值，移动保持总长，编辑和删除作用于整条记录。
 - 普通事件必须满足 start < end。点击和拖选默认吸附 15 分钟；编辑可按分钟输入。
 - 支持跨午夜事件：如 23:00–次日 01:00，应在两个日期分别显示对应片段，而非复制两条记录。
-- 手动录入不存在的夏令时本地时间时提示重新选择；重复的本地时间须明确偏移量或提示用户，不能默默改变意图。
+- 春季可选 02:30，秋季只有一个 01:30。01:00 至 04:00 总是 180 分钟。
 - 冲突定义为 `A.start < B.end && B.start < A.end`。首版允许重叠，并排显示以便选中。v0.1.4 仅导入询问冲突。不会因重叠自行移动或删除事件。
 - 当天已安排时长：使用事件区间裁剪至当天后求并集长度，重叠只计一次；不是实际专注时间。
 
@@ -203,7 +203,7 @@ Insights 延期，可能取消。日计划时长独立进入 Schedule。
 | Styling | CSS / Tailwind CSS（可选） | 优先交付，不引入复杂设计系统 |
 | Local DB | SQLite + better-sqlite3 | 本地事务、索引和结构化存储 |
 | Validation | Zod | 运行时校验 IPC、表单和导入数据 |
-| Date/Time | Luxon 或等价支持 IANA 时区的库 | 明确时间戳转换与 DST 处理 |
+| Date/Time | civil.ts 与 FullCalendar UTC 布局坐标 | 固定计划分钟，真实毫秒仅供审计等用途 |
 | Testing | Vitest；必要时 Playwright Electron 测试 | 单元、集成、端到端验证 |
 | Packaging | electron-builder（Windows NSIS） | 生成本地安装程序 |
 | Voice（P2） | Speech-to-text adapter | 不阻塞文本输入 |
@@ -233,84 +233,40 @@ Renderer 负责交互，Preload 暴露白名单，Main 校验发送者及参数�
 
 ## 6. 数据库与接口
 
-### 6.1 初始 Schema（参考，迁移脚本落地时验证）
+### 6.1 Schema V2
 
-待办按日历日期归入清单，只记录名称、顺序与是否完成。事件单独记录起止时间。目标保存名称及其步骤，每一步各自记录完成状态。清单、事件和步骤分别使用独立 ID，无需定义一条待办对应几个时间块。
+仅 dayflow-v2.sqlite。新建空库在立即事务内写入结构及 user_version=2，重开验证定义、完整性和外键。异常关闭并提示保留现场，不清空重建。以 [建表定义](src/main/db/migrations.ts) 为准。
 
-```sql
-PRAGMA foreign_keys = ON;
-CREATE TABLE tasks (
-    id TEXT PRIMARY KEY NOT NULL,
-    title TEXT NOT NULL CHECK (length(trim(title)) > 0),
-    plan_date TEXT NOT NULL,
-    sort_order INTEGER NOT NULL,
-    completed INTEGER NOT NULL DEFAULT 0 CHECK (completed IN (0, 1))
-);
-CREATE INDEX idx_tasks_day_order ON tasks(plan_date, sort_order);
-CREATE TABLE events (
-    id TEXT PRIMARY KEY NOT NULL,
-    title TEXT NOT NULL CHECK (length(trim(title)) > 0),
-    start_at_ms INTEGER NOT NULL,
-    end_at_ms INTEGER NOT NULL,
-    category TEXT NOT NULL DEFAULT 'personal',
-    notes TEXT NOT NULL DEFAULT '',
-    created_at_ms INTEGER NOT NULL,
-    updated_at_ms INTEGER NOT NULL,
-    CHECK (end_at_ms > start_at_ms)
-);
-CREATE INDEX idx_events_start ON events(start_at_ms);
-CREATE TABLE goals (
-    id TEXT PRIMARY KEY NOT NULL,
-    title TEXT NOT NULL CHECK (length(trim(title)) > 0)
-);
-CREATE TABLE goal_steps (
-    id TEXT PRIMARY KEY NOT NULL,
-    goal_id TEXT NOT NULL REFERENCES goals(id) ON DELETE CASCADE,
-    title TEXT NOT NULL CHECK (length(trim(title)) > 0),
-    sort_order INTEGER NOT NULL,
-    completed_at_ms INTEGER
-);
-CREATE INDEX idx_goal_steps_order ON goal_steps(goal_id, sort_order);
-CREATE VIEW goal_progress AS
-SELECT g.id AS goal_id, COUNT(s.id) AS total_steps,
-       COUNT(s.completed_at_ms) AS completed_steps
-FROM goals AS g LEFT JOIN goal_steps AS s ON s.goal_id = g.id
-GROUP BY g.id;
-CREATE TABLE settings (
-    key TEXT PRIMARY KEY NOT NULL,
-    value_json TEXT NOT NULL
-);
-```
-
-时间戳统一为 Unix epoch 毫秒 UTC。`tasks.plan_date` 是清单所属的本地日历日期 `YYYY-MM-DD`，不含具体时刻。`completed` 只表示是否勾选。事件初始分类沿用 study/project/work/health/personal/other，颜色由前端映射。
+待办保留 original_date 和 plan_date，前者取首次所选日期。事件用整数 start_min、end_min、color_key 0–11、completed 0/1、标题、备注、ID 和审计毫秒。保留 goals、goal_steps、settings 和 goal_progress。
 
 使用 schema migration（如 `PRAGMA user_version`）管理版本，每次连接启用外键校验，写操作使用事务。UUID 由 main 生成。默认不存储真实日程在 repo，测试使用临时数据库和合成数据。
 
-Tasks 与 To do list 都从 `tasks` 按 `plan_date` 读取，按 `sort_order, id` 排序。时间轴和右栏 Schedule 共用 `events` 范围查询 `WHERE start_at_ms < :range_end AND end_at_ms > :range_start ORDER BY start_at_ms, id`。按事件 ID 更新，同名事件允许共存。跨午夜事件在两个日期各展示对应片段，仍使用原 ID。
+Tasks 与 To do list 都从 `tasks` 按 `plan_date` 读取，按 `sort_order, id` 排序。时间轴和右栏 Schedule 共用 `events` 范围查询 `WHERE start_min < :range_end AND end_min > :range_start ORDER BY start_min, id`。按事件 ID 更新，同名事件允许共存。跨午夜事件在两个日期各展示对应片段，仍使用原 ID。
 
 目标进度用 `goal_progress` 返回的完成数和总数计算。先处理总数为零的情况。两个页面复用同一计算逻辑，数据库不存储可单独编辑的百分比。
 
 ### 6.2 TypeScript 契约（示意）
 
 ```ts
-type Category = 'study' | 'project' | 'work' | 'health' | 'personal' | 'other';
 interface TaskDraft {
   title: string;
   planDate: string;
 }
 interface Task extends TaskDraft {
+  originalDate: string;
   id: string;
   sortOrder: number;
   completed: boolean;
 }
 interface EventDraft {
   title: string;
-  startAtMs: number;
-  endAtMs: number;
-  category: Category;
+  startMin: number;
+  endMin: number;
   notes: string;
 }
 interface ScheduleEvent extends EventDraft {
+  colorKey: number;
+  completed: boolean;
   id: string;
   createdAtMs: number;
   updatedAtMs: number;
@@ -334,9 +290,10 @@ type Result<T> = { ok: true; data: T } | {
 
 | IPC channel | 输入 | 输出 |
 |---|---|---|
+| tasks:rollover | 无 | 移动结果 |
 | tasks:list | startDate, endDateExclusive | Result<Task[]> |
 | tasks:create | TaskDraft | Result<Task> |
-| tasks:update | id, partial TaskDraft | Result<Task> |
+| tasks:update | id, 标题补丁 | Result<Task> |
 | tasks:delete | id | Result<void> |
 | tasks:reorder | planDate, orderedIds, expectedIds（操作前有序 ID） | Result<void>，顺序过期时返回 ORDER_CONFLICT |
 | tasks:setCompleted | taskId, completed | Result<Task> |
@@ -348,9 +305,9 @@ type Result<T> = { ok: true; data: T } | {
 | goals:renameStep | goalId, stepId, title | Result<Goal> |
 | goals:removeStep | goalId, stepId | Result<Goal> |
 | goals:setStepCompleted | goalId, stepId, completed | Result<Goal> |
-| events:list | rangeStartMs, rangeEndMs | Result<ScheduleEvent[]> |
+| events:list | startMin, endMin | Result<ScheduleEvent[]> |
 | events:create | EventDraft | Result<ScheduleEvent> |
-| events:update | id, partial EventDraft, expected? | Result<ScheduleEvent> |
+| events:update | id, 事件补丁, expected（完成必传旧值） | Result<ScheduleEvent> |
 | events:delete | id | Result<void> |
 | settings:get / settings:set | key / key,value | Result<value> / Result<void> |
 
@@ -358,11 +315,19 @@ type Result<T> = { ok: true; data: T } | {
 
 PlanningService.write 使用立即事务。校验受影响行数、字段期望值、排序及目标步骤。写失败保留草稿或恢复显示，提交成功而重读失败时保留已确认数据。v0.1.1 保持 Schema v1，不提供应用级历史。
 
-## 7. 后续版本契约（尚未实施）
+## 7. 版本契约（v0.1.2 预览，v0.1.3 与 v0.1.4 尚未开发）
 
 ### v0.1.2
 
-按升级前显示时区将旧 UTC 转为固定日期与分钟。先在可恢复副本核对五表，折叠后非正时长或精度丢失时停止。每天 1440 计划分钟，系统换区不改记录，当前线取当地时间。保留跨日和历史，不设 31 天窗口。取消 Category 列及关联界面，非绿色原色持久化，普通事件优先当天未用色，系列固定色优先。仅右栏手动勾选，布尔值控制双视图变绿，取消恢复原色。已完成仍可编辑删除。Scheduled Time 按日裁剪合并，相交只计一次。
+F112-01 至 07。按起始日统计相交记录原色，含已完成记录。12 个非绿色中优先最少使用，再避开相邻与重叠，同分随机。保存不重抽。仅右栏独立复选框可以切换事件完成，明确目标和旧值。完成后两视图变绿，取消恢复原色。完成仍可编辑移动删除，无自动完成或完成时间。Scheduled Time 裁剪合并所有事件，含完成项，空日 0，最多 24 小时，加载失败显示破折号。
+
+### Q53–Q63 · 任务与数据决策
+
+按本轮授权合并记录。授权逐号标明了 Q59、Q63，其余按行为归组。
+
+- Q53–Q58、Q60–Q62。启动、跨日、恢复和重新聚焦时，由主进程取系统当地今天。单次事务移动所有过去未完成任务，今天清单在前，按原计划日、顺序、ID 追加。只改计划日和顺序，同名保留，不复制。首次所选日期永久保留。两处清单在标题右侧显示浅紫回转箭头，完成后仍可悬停或聚焦查看原日期和公历日差。无开关、弹窗、估时、次数或历史副本。事件、目标和步骤均不参与。
+- Q59 C。仅 v0.1.1 → v0.1.2 使用全新空库，不自动转换或导入旧业务数据。V2 起长期保留并保护性迁移。正式切换须另获批准，关程序、备份整个旧目录含伴随文件、验证恢复后才能启用新文件。故障保留两套数据，旧程序只配旧库。
+- Q63 C。原本查看今天才跟随新今天。浏览其他日期保持选择。输入、组词、编辑、拖动和待确认写入结束后重新核对。
 
 ### v0.1.3
 
@@ -416,8 +381,8 @@ dayflow/
 | M3 | 待办、事件和目标持久化，右栏同步 | 清单与事件分别同步，SQLite 事务、异常恢复、跨页撤销 |
 | M4 | 编辑器、快捷键、输入法、双向调时 | 手动调整不牵动其他事件，区分待办勾选与目标步骤 |
 | M5 | Windows 安装包、离线恢复、最终稳定性 | 本机断网覆盖及重启已验证 |
-| v0.1.1 Preview | 桌面、图标、可读性、移除应用历史 | 先验证独立立即事务，再移除历史。首装和从 0.1.0 首次升级补建桌面入口，后续升级保留用户选择 |
-| v0.1.2 规划 | 固定钟表、原色、完成、Scheduled Time | 先在旧库副本验证迁移，再接入查询及双视图 |
+| v0.1.1 正式 | 桌面、图标、可读性、移除应用历史 | 先验证独立立即事务，再移除历史。首装和从 0.1.0 首次升级补建桌面入口，后续升级保留用户选择 |
+| v0.1.2 Preview | 固定钟表、新 V2、原色、事件完成、Scheduled Time、待办顺延 | 旧库保护、96 格、并集、并发与跨日，待独立审查及人工验收 |
 | v0.1.3 规划 | 单事件按星期重复 | 实例按需展开，单次例外和停止保全同事务 |
 | v0.1.4 规划 | Quick Input、Copy Context | 使用统一实例查询、冲突决策与批量事务，显式 +1 可超过 24 小时 |
 
@@ -477,7 +442,7 @@ dayflow/
 
 ## 12. 决策记录与后续事项
 
-Windows 本地、深色英文界面，支持中英文输入。已部署 v0.1.0，v0.1.1 尚待审查和作者验收。后续按 §7。
+Windows 本地、深色英文界面，支持中英文输入。已部署 v0.1.1，v0.1.2 待独立审查和作者验收。后续按 §7。
 
 ### 12.1 首版交互结论
 
@@ -491,8 +456,8 @@ Windows 本地、深色英文界面，支持中英文输入。已部署 v0.1.0�
 
 ### 12.2 沿用的建议与后续事项
 
-- 沿用 30 分钟点击默认时长、15 分钟吸附、默认分类、允许重叠、事件以 UTC 保存。首次打开的日期仍可按实际使用反馈调整。
-- 事件完成状态和绿色显示排入 v0.1.2。浅色主题切换和 Insights 励志语录保留在 [后续想法](futureDev.md) 中。
+- 30 分钟点击默认时长、15 分钟吸附、允许重叠。按 3.5 保存计划分钟。
+- 事件完成状态和绿色显示已进入 v0.1.2 Preview。浅色主题切换和 Insights 励志语录保留在 [后续想法](futureDev.md) 中。
 - 2026-12-14，[M0 已批准](docs/acceptance/M0.md)。[M1](docs/acceptance/M1.md) 初审为 Conditional Pass，独立复审已通过技术验收，作者于 2026-12-14 正式批准。[M2 开发验证](docs/acceptance/M2.md)已通过，初审 Conditional Pass，2026-12-15 独立复审和作者批准，含真实 Windows 中文输入法验收。
 - 历史方案见 [M0 基线中的单日版规格](https://github.com/TLzmmmmmmmm/DayFlow/blob/6457340092af03afde0977ca56c90bf66a6fd51e/DayFlow_Development_Spec.md)。早期方案定位当前时间附近、仅延长事件，原 M2 计划接入 SQLite。采用方案 B 与 [Schedule v3](design/v3/Schedule.png) 后，当时默认视野固定约 07:00–24:00，支持双端延长和缩短，M2 验证周计划与目标，M3 再接入持久化。
 
