@@ -2,7 +2,7 @@ import { fitEvent } from './event-fit'
 import { CalendarEdges, type Locator } from './CalendarEdges'
 import type { Ref } from 'react'
 import { NoteIcon } from './EventDetails'
-import { minute, localClock } from '../../shared/civil'
+import { minute, localClock, firstMinute, afterLastMinute } from '../../shared/civil'
 import { appearance } from '../../shared/schedule'
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { EventChangeArg } from '@fullcalendar/core'
@@ -48,9 +48,11 @@ export function DayCalendar({ locate, editing, date, events, zoom, selected, set
   function commit({event,oldEvent,revert}:EventChangeArg,moveBy?:number) {
     const original:ScheduleEvent = oldEvent.extendedProps.item
     if (!event.start || !event.end) return revert()
-    const start = minute(event.start.getTime()/60000)
-    const end = minute(moveBy === undefined ? event.end.getTime()/60000 : start + original.endMin-original.startMin)
-    if (end <= start) return revert()
+    const first = event.start.getTime()/60000
+    const last = moveBy === undefined ? event.end.getTime()/60000 : first + original.endMin-original.startMin
+    if (last<=first || first<firstMinute || last>=afterLastMinute ||
+        !Number.isInteger(first)||!Number.isInteger(last)) return revert()
+    const start=minute(first),end=minute(last)
     if (moveBy !== undefined && start-original.startMin !== moveBy/60000) {
       revert()
       reportTimeError('Drop position changed. Try again or edit the time directly.')

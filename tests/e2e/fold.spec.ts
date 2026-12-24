@@ -12,6 +12,8 @@ test('12-B one wall hour through restart, resize and deletion across zones',asyn
     const app=await launchDayFlow(profile)
     try{
       const p=await app.firstWindow()
+      await expect(p.getByPlaceholder('Add a task…')).toBeEnabled()
+      console.log('checking',timezoneId)
       const cdp=await p.context().newCDPSession(p)
       await cdp.send('Emulation.setTimezoneOverride',{timezoneId})
       await p.addInitScript(day=>{Date.now=()=>Date.parse(day+'T12:00')},day)
@@ -33,6 +35,7 @@ test('12-B one wall hour through restart, resize and deletion across zones',asyn
       await expect(p.locator('.scheduled strong')).toHaveText('3h 00m')
       await row.click()
       if(i===2){
+        await p.locator('.fc-timegrid-slots').evaluate(el=>{el.closest('.fc-scroller')!.scrollTop=0})
         await drag(p,p.locator('.chosen .fc-event-resizer-start'),.5)
         await expect(row.locator('time')).toHaveText('01:30 – 04:00')
         await row.dblclick()

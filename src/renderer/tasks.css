@@ -123,3 +123,6 @@ progress::-webkit-progress-value { border-radius:10px; background:linear-gradien
 .carry [role=tooltip] { position:fixed; z-index:20;
   width:max-content; max-width:240px; color:#ede8ff; background:#28233f; border:1px solid #665a89;
   box-shadow:0 4px 15px #0006; font-size:12px; line-height:1.6; border-radius:8px; padding:7px 10px; pointer-events:none }
+
+.entry:has(.carry) .item-title:not(:focus) { field-sizing:content; flex:0 1 auto; min-width:1.6em }
+.entry .carry { margin-right:auto }

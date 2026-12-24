@@ -50,6 +50,7 @@ export class Events extends Repository {
     return this.get(key)
   }
   update(key:string,patch:Patch,expected?:Patch) {
+    if (patch.completed!==undefined && typeof expected?.completed!=='boolean') throw new TypeError('Expected previous completion')
     const current = this.get(key)
     // Only compare the fields the editor changed, in the same transaction as the merge.
     if (expected) {

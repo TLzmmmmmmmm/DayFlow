@@ -2,7 +2,7 @@ import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import type { DateTime } from 'luxon'
 import type { Goal, Task, Result } from '../../shared/types'
 import type { EventDraft, ScheduleEvent } from '../../shared/schedule'
-import { bounds, scheduledMinutes } from '../../shared/civil'
+import { bounds, scheduledMinutes, today } from '../../shared/civil'
 import { latestOnly } from './latest'
 
 const rangeConflict = 'Event time changed. Check the latest schedule and drag again.'
@@ -108,6 +108,12 @@ export function usePlanning(date: DateTime<true>) {
     return refresh()
   }
   const readError = failedDay === day
+  async function saveTask(request:Promise<Result<Task>>){
+    const result=await save(request,taskSaved)
+    if(result.ok && !result.data.completed && result.data.planDate<today())
+      window.dispatchEvent(new Event('dayflow-resume'))
+    return result
+  }
   const eventSaved:Commit<ScheduleEvent> = (view,event) => {
     const {startMin,endMin} = bounds(view.day)
     const events = upsert(view.events,event)
@@ -177,12 +183,12 @@ export function usePlanning(date: DateTime<true>) {
       tasks:visible?.tasks ?? [],date:day,
       ready:Boolean(visible), loadFailed:!visible && readError, reload,
       add:(title:string) => visible && current.current.toISODate() === day
-        ? save(api['tasks:create']({title,planDate:day}),taskSaved)
+        ? saveTask(api['tasks:create']({title,planDate:day}))
         : Promise.resolve({ok:false as const,error:{code:'NOT_READY',message:'Load tasks first.'}}),
       rename:(key:string,name:string) => save(api['tasks:update'](key,{title:name}),taskSaved),
       remove:(key:string) => save(api['tasks:delete'](key),view =>
         ({...view,tasks:view.tasks.filter(t => t.id !== key)})),
-      check:(key:string,value:boolean) => save(api['tasks:setCompleted'](key,value),taskSaved),
+      check:(key:string,value:boolean) => saveTask(api['tasks:setCompleted'](key,value)),
       reorder
     },
     goals:data?.goals ?? [],

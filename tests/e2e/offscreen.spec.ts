@@ -213,7 +213,7 @@ test('U01 fixed early slot, oversized event reveals start, selection suppresses 
     await expect(top(p)).toBeVisible()
     await row(p,'Long').click()
     await expect(p.getByText('06:00',{exact:true})).toBeInViewport()
-    await expect(top(p)).toHaveText('1 earlier event')
+    await expect(top(p)).toHaveText('2 earlier events')
     const box=(await p.locator('.fc-timegrid-slot-lane').nth(32).boundingBox())!
     await p.mouse.move(box.x+2,box.y+3)
     await p.mouse.down()

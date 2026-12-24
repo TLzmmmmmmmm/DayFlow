@@ -107,7 +107,7 @@ footer { color:var(--muted); font-size:.9rem; border-top:1px solid var(--line); 
 .tone-10 { --tone:#91ace5 }
 .tone-11 { --tone:#f99d71 }
 .event-done { --tone:#66e5a4 }
-.agenda-row { display:flex; align-items:center; gap:3px }
+.agenda-row { margin-top:4px; display:flex; align-items:center; gap:3px }
 .agenda-row input { flex:none; accent-color:#66e5a4; width:15px; height:15px; cursor:pointer }
 .agenda-row button[data-id] { flex:1; min-width:0; padding-inline:6px; column-gap:6px }
 .scheduled { display:flex; justify-content:space-between; color:#beb8db; font-size:.87rem; margin:0 .35rem .4rem }
@@ -145,7 +145,7 @@ footer { color:var(--muted); font-size:.9rem; border-top:1px solid var(--line); 
 .agenda button[data-id] {
   display:grid; grid-template-columns:6px minmax(0,1fr) auto; align-items:center;
   column-gap:10px; padding:9px 12px; width:100%; text-align:left;
-  font-size:.94rem; line-height:20px; border-radius:10px; margin-top:4px;
+  font-size:.94rem; line-height:20px; border-radius:10px; margin-top:0;
 }
 .agenda button[aria-pressed=true] { background:#8e62ff2b; color:white }
 .agenda i { background:var(--tone); height:16px; width:6px; border-radius:6px }

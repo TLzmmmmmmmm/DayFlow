@@ -27,13 +27,15 @@ export function useRollover({date,select}:DateSelection,planning:Planning){
         follow??=previous.current
         requested=true
       }
+      if(!requested&&!follow)return
       if(busy())return
       if(requested){
         running=true
         requested=false
         const result=await current.current.planning.rollover()
         running=false
-        if(disposed||!result.ok)return
+        if(disposed)return
+        if(!result.ok){previous.current=local;return}
         previous.current=local
         if(today()!==local||busy())return
       }
