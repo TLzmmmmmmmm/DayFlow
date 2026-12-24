@@ -52,4 +52,4 @@ git diff --check
 
 在仓库外的独立干净克隆执行交付验证，按[证据规范](docs/evidence-management.md)归档输出。Electron 测试使用临时配置。独立仓储测试会启动 Electron 子进程。测试需要可交互桌面，避免同时使用鼠标。打包采用 electron-builder NSIS，使用 better-sqlite3 自带的 x64 模块。构建输出位于 release。
 
-已知限制包括未签名、外部指针输入导致拖动漏提交、开发工具链安全警告和物理断网安装待验。Insights、Settings、AI、冲突提示及时间统计不属于本次交付。参见[实现报告](docs/reports/M5.md)、[规格](DayFlow_Development_Spec.md)和[计划](docs/superpowers/plans/2026-12-13-dayflow.md)。
+已知限制包括未签名、外部指针输入导致拖动漏提交、开发工具链安全警告和物理断网安装待验。Insights、Settings、AI、冲突提示及时间统计不属于本次交付。参见[历史 M5 实现报告](docs/reports/M5.md)、[规格](DayFlow_Development_Spec.md)和[计划](docs/superpowers/plans/2026-12-13-dayflow.md)。
