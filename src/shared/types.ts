@@ -1,5 +1,6 @@
 export interface Task {
   id: string
+  originalDate: string
   planDate: string
   title: string
   completed: boolean

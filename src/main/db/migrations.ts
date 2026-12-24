@@ -1,36 +1,13 @@
 import type Database from 'better-sqlite3'
 
-// Version 1 uses positional INSERTs. Validate column order as well as names.
-const layout = {
-  tasks: 'id title plan_date sort_order completed',
-  events: 'id title start_at_ms end_at_ms category notes created_at_ms updated_at_ms',
-  goals: 'id title',
-  goal_steps: 'id goal_id title sort_order completed_at_ms',
-  settings: 'key value_json',
-  goal_progress: 'goal_id total_steps completed_steps'
-}
+// Only a genuinely empty database may be initialized. Never upgrade a V1 file.
+const schema = `
 
-function validateLayout(db: Database.Database) {
-  const kind = db.prepare('SELECT type FROM sqlite_schema WHERE name=?').pluck()
-  const fields = db.prepare('SELECT name FROM pragma_table_info(?) ORDER BY cid').pluck()
-  for (const [name,columns] of Object.entries(layout)) {
-    const type = name === 'goal_progress' ? 'view' : 'table'
-    if (kind.get(name) !== type || fields.all(name).join(' ') !== columns) {
-      throw new Error('Incompatible version 1 schema: '+name)
-    }
-  }
-}
-
-export function migrate(db: Database.Database) {
-  db.transaction(() => {
-    const version = db.pragma('user_version', { simple: true })
-    if (version === 1) return validateLayout(db)
-    if (version !== 0) throw new Error('Unsupported database version')
-    db.exec(`
       CREATE TABLE tasks (
           id TEXT PRIMARY KEY NOT NULL,
           title TEXT NOT NULL CHECK (length(trim(title)) > 0),
-          plan_date TEXT NOT NULL,
+          original_date TEXT NOT NULL CHECK(date(original_date,'+0 days') IS original_date),
+          plan_date TEXT NOT NULL CHECK(date(plan_date,'+0 days') IS plan_date),
           sort_order INTEGER NOT NULL,
           completed INTEGER NOT NULL DEFAULT 0 CHECK (completed IN (0, 1))
       );
@@ -38,15 +15,17 @@ export function migrate(db: Database.Database) {
       CREATE TABLE events (
           id TEXT PRIMARY KEY NOT NULL,
           title TEXT NOT NULL CHECK (length(trim(title)) > 0),
-          start_at_ms INTEGER NOT NULL,
-          end_at_ms INTEGER NOT NULL,
-          category TEXT NOT NULL DEFAULT 'personal',
+          start_min INTEGER NOT NULL CHECK(typeof(start_min)='integer' AND start_min>=-1035593280),
+          end_min INTEGER NOT NULL CHECK(typeof(end_min)='integer' AND end_min<4223371680),
+          color_key INTEGER NOT NULL CHECK(typeof(color_key)='integer' AND color_key BETWEEN 0 AND 11),
+          completed INTEGER NOT NULL DEFAULT 0 CHECK(completed IN (0,1)),
           notes TEXT NOT NULL DEFAULT '',
           created_at_ms INTEGER NOT NULL,
           updated_at_ms INTEGER NOT NULL,
-          CHECK (end_at_ms > start_at_ms)
+          CHECK (end_min > start_min)
       );
-      CREATE INDEX idx_events_start ON events(start_at_ms);
+      CREATE INDEX idx_events_start ON events(start_min,id);
+      CREATE INDEX idx_events_end ON events(end_min);
       CREATE TABLE goals (
           id TEXT PRIMARY KEY NOT NULL,
           title TEXT NOT NULL CHECK (length(trim(title)) > 0)
@@ -68,8 +47,30 @@ export function migrate(db: Database.Database) {
           key TEXT PRIMARY KEY NOT NULL,
           value_json TEXT NOT NULL
       );
-      PRAGMA user_version = 1;
-    `)
-    validateLayout(db)
-  }).immediate()
+`
+
+export function migrate(db:Database.Database) {
+  const version = () => db.pragma('user_version',{simple:true})
+  const empty = () => !db.prepare('SELECT 1 FROM sqlite_schema LIMIT 1').get()
+  if (version()===0 && empty()) {
+    db.transaction(()=>{
+      if(version()===2)return
+      if(version()!==0 || !empty()) throw Error('Unexpected database')
+      db.exec(schema)
+      db.pragma('user_version = 2')
+      validate(db)
+    }).immediate()
+    return
+  }
+  if(version()!==2) throw Error('Expected a V2 database')
+  validate(db)
+}
+
+function validate(db:Database.Database) {
+  const definitions = new Set(db.prepare('SELECT sql FROM sqlite_schema').pluck().all())
+  for(const statement of schema.split(';')){
+    if(statement.trim() && !definitions.has(statement.trim()))throw Error('Incompatible V2 schema')
+  }
+  if(db.pragma('integrity_check',{simple:true})!=='ok'||db.pragma('foreign_key_check').length)
+    throw Error('Database integrity check failed')
 }

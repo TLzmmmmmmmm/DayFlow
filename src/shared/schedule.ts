@@ -1,26 +1,28 @@
 import type { DateTime } from 'luxon'
-import { dayRange } from './time'
+import { bounds, localText, type PlanMinute } from './civil'
 
 export interface ScheduleEvent {
   id: string
   title: string
-  category: 'study' | 'project' | 'work' | 'health' | 'personal' | 'other'
-  startAtMs: number
-  endAtMs: number
+  colorKey: number
+  completed: boolean
+  startMin: PlanMinute
+  endMin: PlanMinute
   notes: string
   createdAtMs: number
   updatedAtMs: number
 }
 
 export function eventTime(event: ScheduleEvent) {
-  const clock = (ms: number) => new Date(ms).toTimeString().slice(0, 5)
-  return clock(event.startAtMs) + ' – ' + clock(event.endAtMs)
+  const start=localText(event.startMin), end=localText(event.endMin)
+  const days=Math.floor(event.endMin/1440)-Math.floor(event.startMin/1440)
+  return start.slice(11)+' – '+end.slice(11)+(days?' +'+days+'d':'')
 }
 
 export function visibleEvents(events: ScheduleEvent[], date: DateTime) {
-  const { startMs, endMs } = dayRange(date.toISODate()!, date.zoneName!)
-  return events.filter(item => item.startAtMs < endMs && item.endAtMs > startMs)
-    .sort((a,b) => a.startAtMs - b.startAtMs)
+  const { startMin, endMin } = bounds(date.toISODate()!)
+  return events.filter(item => item.startMin < endMin && item.endMin > startMin)
+    .sort((a,b) => a.startMin - b.startMin)
 }
 
-export type EventDraft = Omit<ScheduleEvent,'id'|'createdAtMs'|'updatedAtMs'>
+export type EventDraft = {title:string,notes:string,startMin:number,endMin:number}

@@ -3,50 +3,74 @@ import type { ScheduleEvent } from '../../shared/schedule'
 import { eventDraft, eventRange, id } from '../../shared/schemas'
 import { Repository } from './rows'
 
-const columns = `SELECT id,title,category,notes,start_at_ms AS startAtMs,end_at_ms AS endAtMs,
+const columns = `SELECT id,title,color_key AS colorKey,completed,notes,start_min AS startMin,end_min AS endMin,
   created_at_ms AS createdAtMs,updated_at_ms AS updatedAtMs FROM events`
-type Draft = Omit<ScheduleEvent,'id'|'createdAtMs'|'updatedAtMs'>
+type Draft = {title:string,startMin:number,endMin:number,notes:string}
+type Patch = Partial<Draft & {completed:boolean}>
+function decode(value:unknown):ScheduleEvent {
+  const row=value as ScheduleEvent
+  return {...row,completed:Boolean(row.completed)}
+}
 
 export class EventConflict extends Error {}
 
 export class Events extends Repository {
   list(start:number,end:number) {
     eventRange.parse([start,end])
-    return this.db.prepare(columns+' WHERE start_at_ms<? AND end_at_ms>? ORDER BY start_at_ms,id').all(end,start) as ScheduleEvent[]
+    return this.db.prepare(columns+' WHERE start_min<? AND end_min>? ORDER BY start_min,id').all(end,start).map(decode)
   }
   private get(key:string) {
     const row = this.db.prepare(columns+' WHERE id=?').get(id.parse(key))
     if (!row) throw new Error('Missing event')
-    return row as ScheduleEvent
+    return decode(row)
+  }
+  private assignColor(start:number,end:number){
+    const day=Math.floor(start/1440)*1440
+    const counts=Array<number>(12).fill(0)
+    const near=new Set<number>()
+    const rows=this.db.prepare(
+      'SELECT start_min,end_min,color_key FROM events WHERE start_min<=? AND end_min>=?'
+    ).all(end,day) as {start_min:number,end_min:number,color_key:number}[]
+    for(const row of rows){
+      if(row.start_min<day+1440 && row.end_min>day) counts[row.color_key]++
+      if(row.end_min>=start)near.add(row.color_key)
+    }
+    const min=Math.min(...counts)
+    const candidates=counts.map((_,i)=>i).filter(i=>counts[i]===min)
+    const distinct=candidates.filter(i=>!near.has(i))
+    const pool=distinct.length?distinct:candidates
+    return pool[Math.floor(Math.random()*pool.length)]
   }
   create(input:Draft) {
     const e = eventDraft.parse(input)
     const key = randomUUID()
     const now = Date.now()
-    this.change('INSERT INTO events VALUES (?,?,?,?,?,?,?,?)',
-      key,e.title,e.startAtMs,e.endAtMs,e.category,e.notes,now,now)
+    this.change('INSERT INTO events VALUES (?,?,?,?,?,0,?,?,?)',
+      key,e.title,e.startMin,e.endMin,this.assignColor(e.startMin,e.endMin),e.notes,now,now)
     return this.get(key)
   }
-  update(key:string,patch:Partial<Draft>,expected?:Partial<Draft>) {
+  update(key:string,patch:Patch,expected?:Patch) {
     const current = this.get(key)
     // Only compare the fields the editor changed, in the same transaction as the merge.
     if (expected) {
       // A gesture is relative to the entire original range. Even a concurrent
       // change to one endpoint that happens to equal the target invalidates it.
-      if (expected.startAtMs !== undefined && expected.endAtMs !== undefined &&
-          (expected.startAtMs !== current.startAtMs || expected.endAtMs !== current.endAtMs)) {
+      if (expected.startMin !== undefined && expected.endMin !== undefined &&
+          (expected.startMin !== current.startMin || expected.endMin !== current.endMin)) {
         throw new EventConflict()
       }
-      for (const field of Object.keys(expected) as (keyof Draft)[]) {
+      for (const field of Object.keys(expected) as (keyof Patch)[]) {
         if (expected[field] !== current[field] && patch[field] !== current[field]) throw new EventConflict()
       }
     }
-    const {title,startAtMs,endAtMs,category,notes} = current
-    const e = eventDraft.parse({title,startAtMs,endAtMs,category,notes,...patch})
-    if (e.title === title && e.startAtMs === startAtMs && e.endAtMs === endAtMs &&
-        e.category === category && e.notes === notes) return current
-    this.change(`UPDATE events SET title=?,start_at_ms=?,end_at_ms=?,category=?,notes=?,updated_at_ms=? WHERE id=?`,
-      e.title,e.startAtMs,e.endAtMs,e.category,e.notes,Date.now(),key)
+    const {title,startMin,endMin,notes} = current
+    const {completed=current.completed,...changes}=patch
+    if(typeof completed!=='boolean') throw TypeError()
+    const e = eventDraft.parse({title,startMin,endMin,notes,...changes})
+    if (e.title === title && e.startMin === startMin && e.endMin === endMin &&
+        completed === current.completed && e.notes === notes) return current
+    this.change(`UPDATE events SET title=?,start_min=?,end_min=?,completed=?,notes=?,updated_at_ms=? WHERE id=?`,
+      e.title,e.startMin,e.endMin,Number(completed),e.notes,Date.now(),key)
     return this.get(key)
   }
   delete(key:string) {

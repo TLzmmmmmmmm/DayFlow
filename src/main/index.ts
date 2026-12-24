@@ -52,11 +52,11 @@ function createWindow(db:ReturnType<typeof openDatabase>): BrowserWindow {
 
 app.whenReady().then(() => {
   try {
-    const db = openDatabase(join(app.getPath('userData'), 'dayflow.sqlite'))
+    const db = openDatabase(join(app.getPath('userData'), 'dayflow-v2.sqlite'))
     app.once('will-quit', () => db.close())
     createWindow(db)
   } catch {
-    dialog.showErrorBox('DayFlow', 'Could not open the local database. Check your storage and folder permissions.')
+    dialog.showErrorBox('DayFlow', 'Unable to open dayflow-v2.sqlite. Keep the file and its sidecars. Check permissions, database version and backups before retrying.')
     app.quit()
     return
   }

@@ -3,7 +3,7 @@ import type { Task } from '../../shared/types'
 import { taskDraft, dateRange, day, id } from '../../shared/schemas'
 import { Repository } from './rows'
 
-const columns = 'SELECT id,title,plan_date AS planDate,sort_order AS sortOrder,completed FROM tasks'
+const columns = 'SELECT id,title,original_date AS originalDate,plan_date AS planDate,sort_order AS sortOrder,completed FROM tasks'
 type Draft = Pick<Task,'title'|'planDate'>
 function task(row: unknown): Task {
   if (!row) throw new Error('Missing task')
@@ -25,7 +25,7 @@ export class Tasks extends Repository {
   create(input:Draft) {
     const {title,planDate} = taskDraft.parse(input)
     const key = randomUUID()
-    this.change('INSERT INTO tasks VALUES (?,?,?,?,0)',key,title,planDate,this.position(planDate))
+    this.change('INSERT INTO tasks VALUES (?,?,?,?,?,0)',key,title,planDate,planDate,this.position(planDate))
     return this.get(key)
   }
   update(key:string, patch:Partial<Draft>) {
@@ -42,6 +42,18 @@ export class Tasks extends Repository {
   }
   delete(key:string) {
     this.change('DELETE FROM tasks WHERE id=?',id.parse(key))
+  }
+  // Caller holds PlanningService's IMMEDIATE transaction. Recheck every move.
+  rollover(today:string) {
+    day.parse(today)
+    const rows = this.db.prepare(
+      'SELECT id,plan_date FROM tasks WHERE completed=0 AND plan_date<? ORDER BY plan_date,sort_order,id'
+    ).all(today) as {id:string,plan_date:string}[]
+    const base = Number(this.position(today))
+    rows.forEach((row,i)=>this.change(
+      'UPDATE tasks SET plan_date=?,sort_order=? WHERE id=? AND completed=0 AND plan_date=? AND plan_date<?',
+      today,base+i,row.id,row.plan_date,today))
+    return rows.length
   }
   reorder(date:string, keys:string[], expected:string[]) {
     this.db.transaction(() => {
