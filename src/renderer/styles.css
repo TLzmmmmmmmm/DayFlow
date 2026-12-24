@@ -112,8 +112,8 @@ footer { color:var(--muted); font-size:.9rem; border-top:1px solid var(--line); 
 .category-icon svg { display:block; width:1.15rem; height:1.15rem }
 .event strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600 }
 .event time { margin-left:auto; color:#e0daf4; white-space:nowrap; font-size:.88rem }
-@container (width < 300px) { .event time { display:none } }
-@container (width < 180px) { .event span { display:none } }
+@container (width < 300px) { .fold-rows .event time { display:none } }
+@container (width < 180px) { .fold-rows .event span { display:none } }
 @media(max-width:1150px) {
   .date-header { gap:.3rem }
   .date-header button:last-child { margin-left:0; padding:0 .5rem }
@@ -203,28 +203,24 @@ footer { color:var(--muted); font-size:.9rem; border-top:1px solid var(--line); 
 
 .calendar .fc .fc-timegrid-slots tr:first-child .fc-timegrid-slot-label-cushion { top:0 }
 
-/* Keep short items in their actual slot. A minimum collision height splits adjacent events. */
+/* Preserve real slot geometry. Reclaim the library's asymmetric top inset. */
+.calendar .fc-timegrid-event .fc-event-main { padding:0 1px }
 .calendar .fc-timegrid-event.fc-timegrid-event-short { margin-block:1px }
-/* Measure the rendered segment, including partial days and parallel events. */
-.calendar-grid .event { font-size:var(--block-title); line-height:1.1; overflow:hidden }
+.calendar-grid .event {
+  line-height:1.3; overflow:hidden; border-block:0;
+  box-shadow:inset 0 1px var(--tone),inset 0 -1px var(--tone);
+}
 .calendar-grid .event:focus-visible { outline:2px solid white }
-.calendar-grid .event time { font-size:var(--block-time) }
-@container handle-box (height < 32px) or (width < 400px) {
-  .calendar-grid .event { padding-inline:6px; gap:6px; border-radius:4px; border-block:0 }
-}
-@container handle-box (height < 23px) or (width < 340px) {
-  .calendar-grid .event :is(span,.note-icon) { display:none }
-}
-@container handle-box (height < 18px) or (width < 300px) {
-  .calendar-grid .event time { display:none }
-}
-@container handle-box (height < 18px) {
-  .calendar-grid .event { font-size:min(var(--block-title), 90cqh); line-height:1 }
-}
-@container handle-box (height < 13px) or (width < 40px) {
-  .calendar-grid .event { background:var(--tone); padding:0 }
-  .calendar-grid .event strong { visibility:hidden }
-}
+.calendar-grid .event strong { min-width:0; height:100%; align-content:center }
+.calendar-grid .event strong b { position:relative; font-weight:inherit }
+.calendar-grid .event strong i { display:inline-block; width:0; height:0; vertical-align:baseline }
+.calendar-grid .event time { font-size:var(--clock); flex:none }
+.calendar-grid .event.compact { padding-inline:5px; gap:6px; border-radius:4px; box-shadow:none }
+.calendar-grid .event .note-icon { width:1em; height:1em; margin-left:-.2em }
+.calendar-grid .event:not([data-detail="full"]) :is(span,.note-icon),
+.calendar-grid .event:is([data-detail="bar"],[data-detail="title"]) time { display:none }
+.calendar-grid .event[data-detail="bar"] { background:var(--tone); padding:0 }
+.calendar-grid .event[data-detail="bar"] strong { visibility:hidden }
 
 .storage-error {
   position:fixed; bottom:16px; left:50%; transform:translateX(-50%); z-index:100;

@@ -30,11 +30,13 @@ for (const [width,height] of [[1421,941],[1050,760]]) {
       const cdp=await page.context().newCDPSession(page)
       for(const scale of [1,1.25,1.5]){
         await cdp.send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:scale,mobile:false})
-        for(const [level,title,time] of [[0,14,12],[-3,12,11],[7,16,13]]){
+        for(const level of [0,-3,7]){
           await page.getByText('Fit day').click()
           for(let i=0;i<Math.abs(level);i++) await page.getByLabel(level>0?'Zoom in':'Zoom out').click()
-          await expect(project.locator('strong')).toHaveCSS('font-size',title+'px')
-          await expect(project.locator('time')).toHaveCSS('font-size',time+'px')
+          for(const [part,size] of [['strong',14],['time',12]] as const){
+            await expect.poll(()=>project.locator(part).evaluate(el=>parseFloat(getComputedStyle(el).fontSize)))
+              .toBeCloseTo(size*1.1**level,1)
+          }
           expect(await fixed()).toEqual(original)
           await project.evaluate(el=>el.scrollIntoView({block:'center'}))
           const errors=await page.locator('.calendar-grid .event strong').evaluateAll(items=>items.filter(el=>
