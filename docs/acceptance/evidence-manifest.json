@@ -1,4 +1,31 @@
 {
+  "approvalV011": {
+    "date": "2026-12-23",
+    "build": "df1d9dbec6f73f137f0874bcfda06bb08fec8d9d",
+    "review": "0e23a16bc9600a9b17a84c9ba31d3133eaa1d248",
+    "development": "COMPLETED",
+    "r1": "CONDITIONAL PASS",
+    "r2": "PASSED",
+    "authorAcceptance": "PASSED",
+    "owner": "APPROVED",
+    "closed": [
+      "V111-U01",
+      "V111-U02",
+      "V111-U03",
+      "V111-U04",
+      "V111-R01"
+    ],
+    "Q51": "B",
+    "acceptedRisks": [
+      "clean Windows install deferred before distribution",
+      "other physical DPI deferred",
+      "intermittent mouse, input and test failures",
+      "tiny blocks",
+      "unsigned installer",
+      "same-disk evidence copies"
+    ],
+    "record": "docs/acceptance/v0.1.1.md"
+  },
   "snapshotCommit": "c1e967a6583417d0f621cc670ba02bbfc5dcd1b2",
   "created": "2026-12-16T11:25:00-08:00",
   "locationBase": "%USERPROFILE%/DayFlowEvidence",

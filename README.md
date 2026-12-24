@@ -1,6 +1,6 @@
-# DayFlow · v0.1.1 Preview
+# DayFlow · v0.1.1
 
-Windows 本地个人日计划工具。v0.1.0 已于 2026-12-16 [完成本机离线覆盖和重启验证](docs/acceptance/v0.1.0.md)。当前分支为隔离预览，首轮有条件通过，待独立复审及作者第二轮视觉验收，未正式发布。
+Windows 本地个人日计划工具。v0.1.0 已于 2026-12-16 [完成本机离线覆盖和重启验证](docs/acceptance/v0.1.0.md)。v0.1.1 已于 2026-12-23 通过独立复审和作者验收，获批本机升级。正式入口为 DayFlow。以下为隔离预览说明。
 
 打开桌面 **DayFlow v0.1.1-R2 Preview**。独立目录为 `%LOCALAPPDATA%\DayFlowPreview\v0.1.1-R2\UserData`，使用合成数据。保留首轮 Preview、M5 Preview 与开始菜单正式入口。不要运行构建目录的安装器或直接打开 win-unpacked 中的 DayFlow.exe。
 
