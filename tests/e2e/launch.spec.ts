@@ -7,6 +7,7 @@ test('DayFlow opens an isolated local window with no renderer Node access', asyn
     const page = await app.firstWindow()
     await expect(page).toHaveTitle('DayFlow')
     await expect(page.getByRole('heading', { name: 'DayFlow' })).toBeVisible()
+    await expect.poll(()=>page.locator('h1 img').evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBe(1024)
     expect(page.url()).toMatch(/^file:/)
     expect(await page.evaluate(() => typeof window.require)).toBe('undefined')
     const sandboxed = await app.evaluate(({ app, BrowserWindow }) => {

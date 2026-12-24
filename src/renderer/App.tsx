@@ -1,3 +1,4 @@
+import logo from '../../build/dayflow-logo-final.svg?no-inline'
 import { Tasks } from './pages/Tasks'
 import { usePlanning } from './hooks/usePlanning'
 import { Schedule } from './pages/Schedule'
@@ -22,10 +23,7 @@ export function App() {
       <button aria-label="Dismiss" onClick={planning.dismiss}>×</button>
     </div>}
     <aside>
-      <h1><svg viewBox="0 0 56 36" aria-hidden="true">
-        <defs><linearGradient id="flow"><stop stopColor="#9e24ec"/><stop offset="1" stopColor="#939cff"/></linearGradient></defs>
-        <path d="M6 24C16 24 19 -3 32 15S45 13 50 13M50 13C42 13 38 41 24 22" stroke="url(#flow)" strokeWidth="10" fill="none" strokeLinecap="round"/>
-      </svg>DayFlow</h1>
+      <h1><img src={logo} alt=""/>DayFlow</h1>
       <nav>
         <button aria-current={page === 'schedule' ? 'page' : undefined} onClick={() => navigate('schedule')}>
           <b aria-hidden="true">▣</b> Schedule

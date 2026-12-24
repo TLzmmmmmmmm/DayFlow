@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-labelledby="title">
+<title id="title">DayFlow</title>
+<defs>
+<linearGradient id="stem" x2="0" y2="1">
+<stop stop-color="#31105e"/><stop offset=".45" stop-color="#5726a7"/><stop offset="1" stop-color="#823df2"/>
+</linearGradient>
+<linearGradient id="arch" x1="0" y1=".2" x2="1" y2=".42">
+<stop stop-color="#a24ee0"/><stop offset=".105" stop-color="#d080ee"/><stop offset=".25" stop-color="#a23fe8"/><stop offset=".51" stop-color="#8737e8"/><stop offset=".97" stop-color="#461b85"/>
+</linearGradient>
+<linearGradient id="side" x1=".75" y1=".03" x2=".54" y2="1">
+<stop stop-color="#a850eb"/><stop offset=".2" stop-color="#b75ff2"/><stop offset=".45" stop-color="#8a3be6"/><stop offset=".7" stop-color="#602cb5"/><stop offset="1" stop-color="#431d83"/>
+</linearGradient>
+<linearGradient id="base" x1="0" y1=".6" x2="1" y2=".46">
+<stop stop-color="#351564"/><stop offset=".38" stop-color="#6229be"/><stop offset=".75" stop-color="#9037eb"/><stop offset="1" stop-color="#bb56f2"/>
+</linearGradient>
+<linearGradient id="swoop" x1=".17" y1=".95" x2=".84" y2=".04">
+<stop stop-color="#5522a7"/><stop offset=".41" stop-color="#772dce"/><stop offset=".73" stop-color="#9c40ed"/><stop offset="1" stop-color="#8038de"/>
+</linearGradient>
+<linearGradient id="crest" x1=".13" y1=".93" x2=".8" y2=".03">
+<stop stop-color="#6026b3"/><stop offset=".36" stop-color="#7935de"/><stop offset=".85" stop-color="#cf7ae8"/><stop offset="1" stop-color="#a55bea"/>
+</linearGradient>
+<linearGradient id="shine" x1="0" y1="1" x2="1" y2="0">
+<stop stop-color="#a252ee" stop-opacity="0"/><stop offset=".6" stop-color="#efa3f7"/><stop offset="1" stop-color="#dc83ff" stop-opacity="0"/>
+</linearGradient>
+<linearGradient id="rim" x2="0" y2="1">
+<stop stop-color="#e391fa" stop-opacity="0"/><stop offset=".28" stop-color="#f2a8fa"/><stop offset=".85" stop-color="#b968fa" stop-opacity="0"/>
+</linearGradient>
+</defs>
+<g id="left">
+<path fill="url(#stem)" d="M104 224H296V428Q296 459 273 485L104 676Z"/>
+<path fill="#250a49" opacity=".51" d="M104 224H296V319Q131 313 104 438Z"/>
+</g>
+<g id="bowl">
+<path fill="url(#arch)" d="M104 384V192Q104 64 232 64H492C771 64 927 390 700 660C814 479 713 260 485 260H268Q124 260 104 384Z"/>
+<path fill="url(#shine)" d="M104 384Q109 246 263 246H410L461 260H268Q124 260 104 384Z"/>
+<path fill="url(#side)" d="M492 64C728 64 915 230 937 454C924 713 687 828 485 766C574 766 652 727 700 660C882 398 747 104 492 64Z"/>
+<path fill="url(#rim)" d="M492 64C747 104 882 398 700 660C885 429 808 102 521 65Z"/>
+<path fill="url(#base)" d="M937 454C969 729 767 962 492 962H238L245 766H485C699 791 901 708 937 454Z"/>
+<path fill="url(#shine)" d="M485 766C699 791 901 708 937 454C924 693 704 817 485 766Z"/>
+<path fill="#27104e" opacity=".31" d="M245 766H407C344 801 337 921 421 962H238Z"/>
+</g>
+<g id="flow">
+<path fill="url(#swoop)" d="M236 962C96 962 64 800 154 702L360 467C470 354 607 393 675 503C610 461 527 468 459 565L320 766C264 843 290 962 408 962Z"/>
+<path fill="url(#crest)" d="M193 956C90 927 73 791 154 702L360 467C470 354 607 393 675 503C594 414 480 435 392 532L221 743Q158 832 193 956Z"/>
+<path fill="url(#shine)" d="M193 956Q151 835 215 737C306 623 378 513 461 464Q579 406 675 503C593 422 481 440 397 539L227 749Q159 840 193 956Z"/>
+<path fill="url(#rim)" transform="rotate(180 341 860)" d="M274 758C392 758 418 877 362 954L373 963C445 868 408 758 274 758Z"/>
+</g>
+</svg>
