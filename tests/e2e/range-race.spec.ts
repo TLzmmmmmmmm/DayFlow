@@ -17,7 +17,7 @@ async function views(page:Page,time:string) {
 }
 async function stored(page:Page) {
   return page.evaluate(async key=>{
-    const result=await window.dayflow['events:list'](0,4102444800000)
+    const result=await window.dayflow['events:list'](0,68374080)
     if (!result.ok) throw Error()
     return result.data.find(item=>item.id===key)!
   },id)
@@ -52,7 +52,7 @@ for (const kind of ['body','start','end']) {
       await views(page,'14:00 – 16:00')
       const moved=await stored(page)
       await holdReads(page)
-      await testSQL(app,'UPDATE events SET start_at_ms=start_at_ms-18000000,end_at_ms=end_at_ms-18000000')
+      await testSQL(app,'UPDATE events SET start_min=start_min-300,end_min=end_min-300')
       const input=page.getByPlaceholder('Add a task…')
       await input.fill('Refresh')
       await input.press('Enter')
@@ -70,7 +70,7 @@ for (const kind of ['body','start','end']) {
       const calls=await record(app,page,info)
       expect(await stored(page)).toEqual(restored)
       expect(calls).toHaveLength(2)
-      expect(calls[1].args[2]).toEqual({startAtMs:moved.startAtMs,endAtMs:moved.endAtMs})
+      expect(calls[1].args[2]).toEqual({startMin:moved.startMin,endMin:moved.endMin})
       expect(calls[1].ok).toBe(false)
       await expect(page.getByRole('alert')).toContainText('time changed')
       await expect(page.getByRole('alert')).not.toContainText('draft')
@@ -102,7 +102,7 @@ test('M4-R05 external time change rejects stale move even if one endpoint equals
     const page=await app.firstWindow()
     await views(page,'09:00 – 11:00')
     await observe(app,page)
-    await testSQL(app,`UPDATE events SET start_at_ms=start_at_ms+3600000 WHERE id='${id}'`)
+    await testSQL(app,`UPDATE events SET start_min=start_min+60 WHERE id='${id}'`)
     const changed=await stored(page)
     await drag(page,block(page),1)
     await expect(page.locator('footer')).toContainText('Save failed')
@@ -125,12 +125,11 @@ test('M4-R05 unrelated external changes survive move and shortcut',async ({},inf
   try {
     const page=await app.firstWindow()
     await views(page,'09:00 – 11:00')
-    await testSQL(app,`UPDATE events SET title='Changed',notes='kept',category='work' WHERE id='${id}'`)
+    await testSQL(app,`UPDATE events SET title='Changed',notes='kept',completed=1 WHERE id='${id}'`)
     const changed=await stored(page)
     await drag(page,block(page),1)
     await views(page,'10:00 – 12:00')
-    expect(await stored(page)).toMatchObject({id,title:'Changed',notes:'kept',category:'work',
-      startAtMs:changed.startAtMs+3600000,endAtMs:changed.endAtMs+3600000})
+    expect(await stored(page)).toMatchObject({id,title:'Changed',notes:'kept',completed:true,startMin:changed.startMin+60,endMin:changed.endMin+60})
     await expect(row(page)).toContainText('Changed')
     await expect(block(page)).toContainText('Changed')
     await page.keyboard.press('Control+z')
@@ -169,9 +168,9 @@ test('M4-R05 rapid moves and resize while first acknowledgement is held',async (
     expect(calls).toHaveLength(3)
     for (const [i,call] of calls.entries()) {
       expect(call.ok).toBe(true)
-      expect(call.args[2]).toEqual({startAtMs:old.startAtMs+i*3600000,endAtMs:old.endAtMs+i*3600000})
+      expect(call.args[2]).toEqual({startMin:old.startMin+i*60,endMin:old.endMin+i*60})
     }
-    expect(await stored(page)).toMatchObject({startAtMs:old.startAtMs+7200000,endAtMs:old.endAtMs+9000000})
+    expect(await stored(page)).toMatchObject({startMin:old.startMin+120,endMin:old.endMin+150})
     await page.keyboard.press('Control+z')
     await views(page,'11:00 – 13:30')
   } finally {await app.close()}
@@ -184,7 +183,7 @@ test('M4-R05 end-only conflict refreshes both views and a direct retry clears th
     await observe(app,page)
     await views(page,'09:00 – 11:00')
     await block(page).click()
-    await testSQL(app,`UPDATE events SET end_at_ms=end_at_ms+3600000 WHERE id='${id}'`)
+    await testSQL(app,`UPDATE events SET end_min=end_min+60 WHERE id='${id}'`)
     const changed=await stored(page)
     await drag(page,handle(page,'start'),.5)
     await expect(page.getByRole('alert')).toContainText('time changed')
@@ -211,7 +210,7 @@ test('M5-R02 refresh arriving during retry must not restore the stale grid',asyn
     await views(page,'09:00 – 11:00')
     await block(page).click()
     await observe(app,page)
-    await testSQL(app,`UPDATE events SET end_at_ms=end_at_ms+3600000 WHERE id='${id}'`)
+    await testSQL(app,`UPDATE events SET end_min=end_min+60 WHERE id='${id}'`)
     const changed=await stored(page)
     await holdReads(page)
     await drag(page,handle(page,'start'),.5)
@@ -228,6 +227,6 @@ test('M5-R02 refresh arriving during retry must not restore the stale grid',asyn
     await expect(page.locator('.save-state')).toHaveText('Saved')
     const saved=await stored(page)
     expect(saved.updatedAtMs).toBeGreaterThan(changed.updatedAtMs)
-    expect(saved).toEqual({...changed,startAtMs:changed.startAtMs+1800000,updatedAtMs:saved.updatedAtMs})
+    expect(saved).toEqual({...changed,startMin:changed.startMin+30,updatedAtMs:saved.updatedAtMs})
   } finally {await app.close()}
 })

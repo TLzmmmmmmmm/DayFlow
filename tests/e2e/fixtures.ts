@@ -9,7 +9,7 @@ export async function testSQL(app:ElectronApplication, sql:string) {
     const {createRequire}: typeof import('node:module') = process.mainModule!.require('node:module')
     const load = createRequire(app.getAppPath() + '/package.json')
     const SQLite:typeof import('better-sqlite3') = load('better-sqlite3')
-    const db = new SQLite(app.getPath('userData') + '/dayflow.sqlite',{fileMustExist:true})
+    const db = new SQLite(app.getPath('userData') + '/dayflow-v2.sqlite',{fileMustExist:true})
     try { db.exec(sql) } finally { db.close() }
   },sql)
 }
@@ -20,12 +20,12 @@ export async function seed(app:ElectronApplication, date = DateTime.local().toIS
   await app.evaluate(({app},events) => {
     const {createRequire}: typeof import('node:module') = process.mainModule!.require('node:module')
     const SQLite:typeof import('better-sqlite3') = createRequire(app.getAppPath()+'/package.json')('better-sqlite3')
-    const db = new SQLite(app.getPath('userData')+'/dayflow.sqlite',{fileMustExist:true})
+    const db = new SQLite(app.getPath('userData')+'/dayflow-v2.sqlite',{fileMustExist:true})
     try {
       db.transaction(() => {
         db.exec('DELETE FROM events')
-        const stmt = db.prepare('INSERT INTO events VALUES (@id,@title,@startAtMs,@endAtMs,@category,@notes,@createdAtMs,@updatedAtMs)')
-        for (const event of events) stmt.run(event)
+        const stmt = db.prepare('INSERT INTO events VALUES (@id,@title,@startMin,@endMin,@colorKey,0,@notes,@createdAtMs,@updatedAtMs)')
+        for (const event of events) stmt.run({...event,completed:0})
       })()
     } finally { db.close() }
   },sampleDay(day))

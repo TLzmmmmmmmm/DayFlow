@@ -1,5 +1,5 @@
 import {test,expect,type Locator} from '@playwright/test'
-import {launchSample,testSQL} from './fixtures'
+import {launchSample} from './fixtures'
 
 test.use({trace:'retain-on-failure'})
 
@@ -8,19 +8,14 @@ async function center(el:Locator) {
   return rect.y+rect.height/2
 }
 
-for (const width of [1050,1421]) test('M5 category alignment and Tasks controls '+width,async ({},info)=>{
+for (const width of [1050,1421]) test('M5 color alignment and Tasks controls '+width,async ({},info)=>{
   const app=await launchSample(info.outputPath('ui'))
   try {
     const page=await app.firstWindow()
     await page.setViewportSize({width,height:width===1050?760:941})
-    await testSQL(app,"UPDATE events SET category='other' WHERE title='Reading'")
-    await page.reload()
-    for (const category of ['health','work','study','other']) {
-      const event=page.locator('.'+category+' .event')
-      const icon=event.locator('.category-icon svg')
-      await expect(icon).toBeVisible()
-      expect(Math.abs(await center(icon)-await center(event.locator('strong')))).toBeLessThanOrEqual(1)
-      await expect(icon.locator('..')).toHaveCSS('pointer-events','none')
+    for (const chip of await page.locator('.agenda-row i').all()){
+      const parent=chip.locator('..')
+      expect(Math.abs(await center(chip)-await center(parent.locator('time')))).toBeLessThanOrEqual(1)
     }
     const scheduleY=await center(page.locator('footer .save-state'))
     await page.screenshot({path:info.outputPath('icons.png')})

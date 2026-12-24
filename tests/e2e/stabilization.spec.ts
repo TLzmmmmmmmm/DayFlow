@@ -119,7 +119,7 @@ test('M5-R02 conflict refresh lands during a second body drag',async({},info)=>{
   try {
     await expect(row(p)).toHaveText('09:00 – 11:00')
     await observe(app,p)
-    await testSQL(app,`UPDATE events SET end_at_ms=end_at_ms+3600000 WHERE id='${id}'`)
+    await testSQL(app,`UPDATE events SET end_min=end_min+60 WHERE id='${id}'`)
     const latest=await capture(app,p,info,'external')
     await holdReads(p)
     await drag(p,block(p),1)

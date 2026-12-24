@@ -1,6 +1,6 @@
 import { test,expect } from '@playwright/test'
 import { launchDayFlow } from './window'
-import { dayRange } from '../../src/shared/time'
+import { bounds } from '../../src/shared/civil'
 
 const zone = 'America/Los_Angeles'
 for (const date of ['2026-03-08','2026-11-01']) {
@@ -17,38 +17,28 @@ for (const date of ['2026-03-08','2026-11-01']) {
       const spring = date.includes('-03-')
       await page.locator('.fc-timegrid-slot-lane').nth(spring ? 10 : 6).click()
       const start = page.getByLabel('Start',{exact:true})
-      const end = page.getByLabel('End',{exact:true})
       const title = page.getByLabel('Title',{exact:true})
       await expect(start).toHaveValue(date+(spring?'T02:30':'T01:30'))
       await title.fill('Transition')
       await title.press('Enter')
-      await expect(page.locator('dialog [role=alert]')).toContainText(spring?'does not exist':'offset')
-      const {startMs,endMs} = dayRange(date,zone)
-      const events = () => page.evaluate(async ({startMs,endMs}) => {
-        const result = await window.dayflow['events:list'](startMs,endMs)
+      await expect(page.locator('dialog')).toHaveCount(0)
+      const {startMin,endMin} = bounds(date)
+      const events = () => page.evaluate(async ({startMin,endMin}) => {
+        const result = await window.dayflow['events:list'](startMin,endMin)
         if (!result.ok) throw Error()
         return result.data
-      },{startMs,endMs})
-      expect(await events()).toHaveLength(0)
-      if (spring) {
-        await start.fill(date+'T01:30')
-        await end.fill(date+'T03:30')
-      } else {
-        await page.getByLabel('Start offset').selectOption({label:'UTC-08:00'})
-        await end.fill(date+'T02:30')
-      }
-      await expect(page.locator("dialog [role=alert]")).toHaveCount(0)
+      },{startMin,endMin})
+      expect(await events()).toHaveLength(1)
+      await expect(page.locator('.fc-timegrid-slot-lane')).toHaveCount(96)
       await page.screenshot({path:info.outputPath(spring?'spring.png':'fall.png')})
-      await title.press('Enter')
-      await expect(page.locator('dialog')).toHaveCount(0)
       const [saved] = await events()
-      expect(saved.startAtMs).toBe(Date.parse(date+'T09:30Z'))
-      expect(saved.endAtMs-saved.startAtMs).toBe(3600000)
+      expect(saved.startMin).toBe(startMin+(spring?150:90))
+      expect(saved.endMin-saved.startMin).toBe(30)
       await page.locator('.agenda [data-id]').dblclick()
       await title.fill('Updated')
       await title.press('Enter')
       await expect(page.locator('.agenda [data-id]')).toContainText('Updated')
-      expect((await events())[0].startAtMs).toBe(saved.startAtMs)
+      expect((await events())[0].startMin).toBe(saved.startMin)
     } finally {await app.close()}
   })
 }

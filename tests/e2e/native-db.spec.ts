@@ -6,7 +6,7 @@ import { launchDayFlow } from './window'
 // These statements run via the test driver, never as part of normal app startup.
 test('the Electron SQLite binding persists a value across two launches', async ({}, info) => {
   const profile = info.outputPath('sqlite-profile')
-  const file = join(profile, 'dayflow.sqlite')
+  const file = join(profile, 'dayflow-v2.sqlite')
   for (const action of ['write', 'read'] as const) {
     const app = await launchDayFlow(profile)
     try {

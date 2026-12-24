@@ -11,14 +11,14 @@ test('fresh profile is empty and exposes only validated planning operations', as
     await expect(page.locator('.agenda p')).toHaveText('No events')
     const result = await page.evaluate(async () => {
       const api = window.dayflow
-      const draft = { title:'Event', startAtMs:1, endAtMs:10, category:'work' as const, notes:'' }
+      const draft = { title:'Event', startMin:1, endMin:10, notes:'' }
       const invalid = await Promise.all([
         api['tasks:create']({title:' ',planDate:'2026-12-12'}),
         api['tasks:create']({title:'x',planDate:'2026-02-29'}),
-        api['events:create']({...draft,endAtMs:Infinity}),
-        api['events:create']({...draft,endAtMs:NaN}),
-        api['events:create']({...draft,endAtMs:1}),
-        api['events:create']({...draft,category:'illegal' as 'work'}),
+        api['events:create']({...draft,endMin:Infinity}),
+        api['events:create']({...draft,endMin:NaN}),
+        api['events:create']({...draft,endMin:1}),
+        api['events:create']({...draft,startMin:1.25}),
         api['events:update'](crypto.randomUUID(),{title:'missing'}),
         api['goals:delete']('invalid',[]),
         api['goals:delete'](crypto.randomUUID(),['invalid']),
@@ -29,7 +29,7 @@ test('fresh profile is empty and exposes only validated planning operations', as
     })
     expect(result.rejected).toBe(true)
     expect(result.keys).toEqual(['tasks:list','tasks:create','tasks:update','tasks:delete','tasks:setCompleted','tasks:reorder',
-      'events:list','events:create','events:update','events:delete','goals:list','goals:create','goals:delete','goals:rename',
+      'tasks:rollover','events:list','events:create','events:update','events:delete','goals:list','goals:create','goals:delete','goals:rename',
       'goals:addStep','goals:renameStep','goals:removeStep','goals:setStepCompleted','settings:get','settings:set'].sort())
     expect(result.events).toEqual({ok:true,data:[]})
   } finally {await app.close()}
@@ -41,8 +41,8 @@ test('committed tasks, overnight event, steps and progress survive a full proces
   try {
     let page = await app.firstWindow()
     const date = await page.locator('.month [aria-pressed=true]').getAttribute('data-date')
-    const start = Date.parse(date+'T23:00:00')
-    const end = Date.parse(date+'T00:00:00') + 48*3600000
+    const start = Date.parse(date+'T23:00:00Z')/60000
+    const end = Date.parse(date+'T00:00:00Z')/60000 + 48*60
     const tomorrow = new Date(date+'T12:00:00')
     tomorrow.setDate(tomorrow.getDate()+1)
     const next = tomorrow.getFullYear()+'-'+String(tomorrow.getMonth()+1).padStart(2,'0')+'-'+String(tomorrow.getDate()).padStart(2,'0')
@@ -54,7 +54,7 @@ test('committed tasks, overnight event, steps and progress survive a full proces
       const id = goal.data.id
       const results = await Promise.all([
         api['tasks:create']({title:'Review',planDate:date}),
-        api['events:create']({title:'Night',startAtMs:start,endAtMs:start+7200000,notes:'overnight',category:'study'}),
+        api['events:create']({title:'Night',startMin:start,endMin:start+120,notes:'overnight'}),
         ...['A','B','C','D'].map(s => api['goals:addStep'](id,s))
       ])
       if (!results.every(r => r.ok)) throw Error()
@@ -267,15 +267,16 @@ test('event CRUD crosses dates without leaking an old row and preserves ID until
   const app = await launchDayFlow(info.outputPath('dates'))
   try {
     const page = await app.firstWindow()
+    await expect(page.getByPlaceholder('Add a task…')).toBeEnabled()
     const times = await page.evaluate(async () => {
       const api = window.dayflow
-      const start = new Date().setHours(10,0,0,0)
-      const moved = new Date(start)
-      moved.setDate(moved.getDate()+1)
-      const created = await api['events:create']({title:'Day one',category:'project',notes:'Keep',startAtMs:start,endAtMs:start+3600000})
+      const day=document.querySelector<HTMLElement>('.month [aria-pressed=true]')!.dataset.date
+      const start=Date.parse(day+'T10:00Z')/60000
+      const moved=start+1440
+      const created = await api['events:create']({title:'Day one',notes:'Keep',startMin:start,endMin:start+60})
       if (!created.ok) throw Error()
       const id = created.data.id
-      const updated = await api['events:update'](id,{title:'Day two',startAtMs:+moved,endAtMs:+moved+3600000})
+      const updated = await api['events:update'](id,{title:'Day two',startMin:+moved,endMin:+moved+60})
       if (!updated.ok) throw Error()
       return {id,start,moved:+moved,notes:updated.data.notes}
     })
@@ -285,13 +286,13 @@ test('event CRUD crosses dates without leaking an old row and preserves ID until
     const row = page.locator('.agenda [data-id]')
     await next.click()
     await expect(block).toHaveAttribute('data-id',times.id)
-    await expect(row).toHaveAttribute('data-start-ms',String(times.moved))
+    await expect(row).toHaveAttribute('data-start-min',String(times.moved))
     await expect(row).toContainText('Day two')
     await page.getByLabel('Previous day').click()
     await expect(row).toHaveCount(0)
     await next.click()
     await expect(block).toHaveAttribute('data-id',times.id)
-    await expect(row).toHaveAttribute('data-start-ms',String(times.moved))
+    await expect(row).toHaveAttribute('data-start-min',String(times.moved))
     await expect(row).toContainText('Day two')
     expect(await page.evaluate(async id => (await window.dayflow['events:delete'](id)).ok,times.id)).toBe(true)
     await page.getByLabel('Previous day').click()

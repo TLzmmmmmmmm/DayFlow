@@ -16,8 +16,7 @@ for (const [width,height] of [[1421,941],[1050,760]]) {
           ['12:30','13:30','Project'],['13:30','14:00','Review'],['14:00','15:00','A'],
           ['14:15','14:45','B'],['22:30','23:00','Late']
         ]) {
-          const r=await window.dayflow['events:create']({title,notes:'Notes',category:'study',
-            startAtMs:Date.parse(day+'T'+start),endAtMs:Date.parse(day+'T'+end)})
+          const r=await window.dayflow['events:create']({title,notes:'Notes',startMin:Date.parse(day+'T'+start+'Z')/60000,endMin:Date.parse(day+'T'+end+'Z')/60000})
           if(!r.ok) throw Error(r.error.message)
         }
       })

@@ -19,10 +19,10 @@ type Entry=[string,string,string]
 async function prepare(app:ElectronApplication,entries:Entry[],date='2026-12-16') {
   const p=await app.firstWindow()
   await p.locator('.calendar-grid').waitFor()
-  const ms=(value:string)=>Date.parse(value.includes('T')?value:date+'T'+value)
+  const ms=(value:string)=>Date.parse((value.includes('T')?value:date+'T'+value)+'Z')/60000
   await testSQL(app,entries.map(([name,start,end],i)=>
-    `INSERT INTO events VALUES ('a0000000-0000-4000-8000-${String(i+1).padStart(12,'0')}','${name}',${ms(start)},${ms(end)},'${['work','study','health'][i%3]}','Private note',1,1)`).join(';'))
-  await p.addInitScript(value=>{Date.now=()=>value},ms('12:00'))
+    `INSERT INTO events VALUES ('a0000000-0000-4000-8000-${String(i+1).padStart(12,'0')}','${name}',${ms(start)},${ms(end)},0,0,'Private note',1,1)`).join(';'))
+  await p.addInitScript(value=>{Date.now=()=>value},Date.parse(date+'T12:00'))
   await p.reload()
   await expect(p.locator('.month [aria-pressed=true]')).toHaveAttribute('data-date',date)
   await expect(p.locator('.agenda [data-id]')).toHaveCount(entries.length)
@@ -198,17 +198,17 @@ test('U01 create, edit, delete, navigation without IPC writes',async({},info)=>{
   } finally {await app.close()}
 })
 
-test('U01 repeated-hour row excluded, oversized event reveals start, selection suppresses chips',async({},info)=>{
+test('U01 fixed early slot, oversized event reveals start, selection suppresses chips',async({},info)=>{
   const app=await launchDayFlow(info.outputPath('isolated'))
   try {
     const p=await prepare(app,[
-      ['Fold','2026-11-01T01:45:00-07:00','2026-11-01T01:15:00-08:00'],
+      ['Fold','01:15','01:45'],
       ['Early','04:00','05:00'],['Long','06:00','23:00']
     ],'2026-11-01')
-    await expect(p.locator('.fold-rows .event')).toHaveCount(1)
-    await expect(top(p)).toHaveText('1 earlier event')
+    await expect(top(p)).toHaveText('2 earlier events')
     await row(p,'Fold').click()
-    await expect(p.locator('.fold-rows [aria-pressed=true]')).toContainText('Fold')
+    await expect(block(p,'Fold')).toBeInViewport()
+    await row(p,'Long').click()
     await zoom(p)
     await expect(top(p)).toBeVisible()
     await row(p,'Long').click()

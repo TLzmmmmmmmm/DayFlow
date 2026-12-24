@@ -51,9 +51,9 @@ for(const [width,height] of [[1421,941],[1050,760]]){
       await expect(page.getByPlaceholder('Add a task…')).toBeEnabled()
       const ids=await page.evaluate(async ({minutes,titles})=>{
         const day=document.querySelector<HTMLElement>('.month [aria-pressed=true]')!.dataset.date
-        const at=(time:string)=>Date.parse(day+'T'+time)
-        const add=async (title:string,startAtMs:number,duration:number,notes:string)=>{
-          const r=await window.dayflow['events:create']({title,startAtMs,endAtMs:startAtMs+duration*60000,category:'study',notes})
+        const at=(time:string)=>Date.parse(day+'T'+time+'Z')/60000
+        const add=async (title:string,startMin:number,duration:number,notes:string)=>{
+          const r=await window.dayflow['events:create']({title,startMin,endMin:startMin+duration,notes})
           if (!r.ok) throw Error(r.error.message)
           return r.data.id
         }
@@ -61,7 +61,7 @@ for(const [width,height] of [[1421,941],[1050,760]]){
         let start=at('09:00')
         for(const [i,n] of minutes.entries()){
           ids.push(await add(titles[i],start,n,i===7?'':'Notes · 备注'))
-          start+=n*60000
+          start+=n
         }
         await add('学习 Python Programming '.repeat(12),at('14:30'),25,'Long')
         await add('gjpqy',at('14:35'),20,'')

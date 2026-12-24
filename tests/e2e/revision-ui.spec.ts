@@ -12,12 +12,12 @@ async function populate(page:Page) {
   await expect(page.getByPlaceholder('Add a task…')).toBeEnabled()
   await page.evaluate(async ({durations,notes})=>{
     const date=document.querySelector<HTMLElement>('.month [aria-pressed=true]')!.dataset.date
-    const base=Date.parse(date+'T09:00:00')
+    const base=Date.parse(date+'T09:00:00Z')/60000
     for (const [i,minutes] of durations.entries()) {
-      const startAtMs=base+[0,5,15,30,50,65][i]*60000
+      const startMin=base+[0,5,15,30,50,65][i]
       const title=i===2?'短会 · Project review '+ '课程笔记'.repeat(20):minutes+' min'
-      const result=await window.dayflow['events:create']({title,startAtMs,endAtMs:startAtMs+minutes*60000,
-        category:i===2?'study':'work',notes:i===2||!i?notes:''})
+      const result=await window.dayflow['events:create']({title,startMin,endMin:startMin+minutes,
+        notes:i===2||!i?notes:''})
       if (!result.ok) throw Error()
     }
   },{durations,notes})
@@ -150,7 +150,7 @@ test('M4-R04 extra move cannot commit a different body drop',async ({},info)=>{
     expect(slots('mouseup')-slots('mousedown')).toBe(20)
     expect(trace.filter((t:{name:string})=>t.name==='eventDrop')).toHaveLength(1)
     expect(trace.find((t:{name:string})=>t.name==='eventDrop').start-
-      trace.find((t:{name:string})=>t.name==='eventDragStart').start).toBe(13*900000)
+      trace.find((t:{name:string})=>t.name==='eventDragStart').start).toBe(13*15)
     expect(calls.filter((v:{channel:string})=>v.channel==='events:update')).toHaveLength(0)
     await expect(row.locator('time')).toHaveText('10:05 – 11:05')
     await expect(block.locator('time')).toHaveText('10:05 – 11:05')
@@ -178,7 +178,7 @@ test('M4-U02 note preview, clear, update and reopen',async ({},info)=>{
       await expect(tip).toContainText('第一行')
       await expect(tip).toContainText('Second line <svg')
       await expect(tip.locator('svg')).toHaveCount(0)
-      await expect(tip).toContainText('Study')
+      await expect(tip).not.toContainText('Study')
       await expect(tip).toContainText('09:15 – 09:30')
       const rect=(await tip.boundingBox())!
       expect(rect.x).toBeGreaterThanOrEqual(0)

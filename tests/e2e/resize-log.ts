@@ -29,8 +29,8 @@ export async function observe(app:ElectronApplication,page:Page) {
     Reflect.set(window,'resizeTrace',trace)
     for (const name of ['eventResizeStart','eventResizeStop','eventResize','eventDragStart','eventDragStop','eventDrop','eventLeave','eventReceive','eventsSet']) {
       calendar.on(name,({event,oldEvent}:{event?:{id:string,start:Date,end:Date},oldEvent?:{start:Date,end:Date}}) =>
-        trace.push({time:Date.now(),name,id:event?.id,start:event?.start.getTime(),end:event?.end.getTime(),
-          from:oldEvent?.start.getTime(),to:oldEvent?.end.getTime()}))
+        trace.push({time:Date.now(),name,id:event?.id,start:(event?.start.getTime()??0)/60000,end:(event?.end.getTime()??0)/60000,
+          from:(oldEvent?.start.getTime()??0)/60000,to:(oldEvent?.end.getTime()??0)/60000}))
     }
     let down = false
     for (const name of ['mousedown','mousemove','mouseup'] as const) {
@@ -63,11 +63,11 @@ export async function capture(app:ElectronApplication,page:Page,info:TestInfo,na
   const main = await app.evaluate(({app,ipcMain}) => {
     const {createRequire}:typeof import('node:module') = process.mainModule!.require('node:module')
     const SQLite:typeof import('better-sqlite3') = createRequire(app.getAppPath()+'/package.json')('better-sqlite3')
-    const db = new SQLite(app.getPath('userData')+'/dayflow.sqlite',{readonly:true})
+    const db = new SQLite(app.getPath('userData')+'/dayflow-v2.sqlite',{readonly:true})
     try {
       return {calls:Reflect.get(ipcMain,'resizeCalls'),
         tasks:db.prepare('SELECT id,title FROM tasks ORDER BY sort_order').all() as {id:string,title:string}[],
-        rows:db.prepare('SELECT id,start_at_ms,end_at_ms FROM events ORDER BY id').all()}
+        rows:db.prepare('SELECT id,start_min,end_min FROM events ORDER BY id').all()}
     } finally { db.close() }
   })
   writeFileSync(info.outputPath(name+'.json'),JSON.stringify({...view,...main}))
@@ -86,14 +86,14 @@ export async function record(app:ElectronApplication,page:Page,info:TestInfo) {
   expect(updates.every((call:{ok:boolean}) => call.ok)).toBe(true)
   expect(updates.map((v:{args:unknown[]}) => v.args)).toEqual(
     changes.map((v:{id:string,start:number,end:number,from:number,to:number}) =>
-      [v.id,{startAtMs:v.start,endAtMs:v.end},{startAtMs:v.from,endAtMs:v.to}]))
-  const rows = view.rows as {id:string,start_at_ms:number,end_at_ms:number}[]
+      [v.id,{startMin:v.start,endMin:v.end},{startMin:v.from,endMin:v.to}]))
+  const rows = view.rows as {id:string,start_min:number,end_min:number}[]
   for (const id of new Set(changes.map((v:{id:string}) => v.id))) {
     const row = rows.find(r => r.id === id)!
     const last = changes.findLast((v:{id:string}) => v.id === id)
-    expect([row.start_at_ms,row.end_at_ms]).toEqual([last.start,last.end])
+    expect([row.start_min,row.end_min]).toEqual([last.start,last.end])
     const labels = view.times.filter(item => item[1] === row.id).map(item => item[2])
-    const local = (ms:number) => new Date(ms).toTimeString().slice(0,5)
+    const local = (ms:number) => new Date(ms*60000).toISOString().slice(11,16)
     const expected = local(last.start)+' – '+local(last.end)
     expect(labels).toEqual([expected,expected])
   }

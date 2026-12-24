@@ -4,9 +4,9 @@ import {drag} from './drag'
 
 const cases = [
   // A 30 minute civil resize at the far edge must preserve the other instant.
-  ['spring','2026-03-08','2026-03-08T09:00Z','2026-03-08T11:00Z','2026-03-08T11:30Z','01:00 – 04:30'],
-  ['fall','2026-11-01','2026-11-01T08:00Z','2026-11-01T10:00Z','2026-11-01T10:30Z','01:00 – 02:30'],
-  ['midnight','2026-12-16','2026-12-16T07:00Z','2026-12-16T09:00Z','2026-12-16T09:30Z','23:00 – 01:30']
+  ['spring','2026-03-08','2026-03-08T01:00Z','2026-03-08T04:00Z','2026-03-08T04:30Z','01:00 – 04:30'],
+  ['fall','2026-11-01','2026-11-01T01:00Z','2026-11-01T02:00Z','2026-11-01T02:30Z','01:00 – 02:30'],
+  ['midnight','2026-12-16','2026-12-15T23:00Z','2026-12-16T01:00Z','2026-12-16T01:30Z','23:00 – 01:30 +1d']
 ]
 const id = 'a0000000-0000-4000-8000-000000000001'
 
@@ -17,20 +17,20 @@ for (const [scenario,date,start,end,after,label] of cases) {
       const page = await app.firstWindow()
       expect(await page.evaluate(() => Intl.DateTimeFormat().resolvedOptions().timeZone)).toBe('America/Los_Angeles')
       await seed(app,date)
-      await testSQL(app,`UPDATE events SET start_at_ms=${Date.parse(start)},end_at_ms=${Date.parse(end)} WHERE id='${id}'`)
+      await testSQL(app,`UPDATE events SET start_min=${Date.parse(start)/60000},end_min=${Date.parse(end)/60000} WHERE id='${id}'`)
       await page.addInitScript(day => { Date.now = () => Date.parse(day+'T18:00Z') },date)
       await page.reload()
       const row = page.locator('.agenda [data-id="'+id+'"]')
       const block = page.locator('.event[data-id="'+id+'"]')
-      await expect(row).toHaveAttribute('data-end-ms',String(Date.parse(end)))
+      await expect(row).toHaveAttribute('data-end-min',String(Date.parse(end)/60000))
       await page.locator('.fc-scroller:has(.fc-timegrid-slots)').last().evaluate(el => el.scrollTop = 0)
       await row.click()
       await drag(page,page.locator('.chosen .fc-event-resizer-end'),.5)
       await expect(row.locator('time')).toHaveText(label)
       await expect(block.locator('time')).toHaveText(label)
       await page.reload()
-      await expect(row).toHaveAttribute('data-start-ms',String(Date.parse(start)))
-      await expect(row).toHaveAttribute('data-end-ms',String(Date.parse(after)))
+      await expect(row).toHaveAttribute('data-start-min',String(Date.parse(start)/60000))
+      await expect(row).toHaveAttribute('data-end-min',String(Date.parse(after)/60000))
       console.log({scenario,start,after,label})
     } finally { await app.close() }
   })

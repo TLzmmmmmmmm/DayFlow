@@ -1,3 +1,4 @@
+import {verifyV2} from './v2'
 import { GoalConflict } from '../../src/main/db/goal-repository'
 import { app } from 'electron'
 import assert from 'node:assert/strict'
@@ -14,6 +15,7 @@ import { Goals } from '../../src/main/db/goal-repository'
 import { PlanningService } from '../../src/main/services/planning-service'
 
 function run() {
+  verifyV2(app.getPath('userData'))
   const path = join(app.getPath('userData'), 'test.sqlite')
   const broken = new Database(path)
   broken.exec('CREATE TABLE events (id TEXT)')
@@ -25,7 +27,7 @@ function run() {
   check.exec('DROP TABLE events')
   check.close()
   let db = openDatabase(path)
-  assert.equal(db.pragma('user_version', {simple:true}), 1)
+  assert.equal(db.pragma('user_version',{simple:true}),2)
   assert.equal(db.pragma('journal_mode', {simple:true}), 'wal')
   assert.equal(db.pragma('foreign_keys', {simple:true}), 1)
   for (const table of ['tasks','events','goals','goal_steps','settings','goal_progress']) {
@@ -33,30 +35,30 @@ function run() {
   }
   db.close()
   db = openDatabase(path)
-  assert.equal(db.pragma('user_version', {simple:true}), 1)
-  const draft = { title:'买菜', category:'personal', notes:'', startAtMs:1, endAtMs:2 }
-  for (const change of [{title:' '},{category:'bad'},{startAtMs:NaN},{endAtMs:Infinity},{endAtMs:1},{endAtMs:0}]) {
+  assert.equal(db.pragma('user_version',{simple:true}),2)
+  const draft = { title:'买菜', notes:'', startMin:1, endMin:2 }
+  for (const change of [{title:' '},{startMin:1.5},{startMin:NaN},{endMin:Infinity},{endMin:1},{endMin:0}]) {
     assert.equal(eventDraft.safeParse({...draft,...change}).success, false)
   }
   assert.equal(taskDraft.safeParse({title:'test', planDate:'2026-02-29'}).success, false)
-  console.log('M3.1 migration rollback 0, reopen 1, empty store, WAL, FK and validation passed')
+  console.log('M3.1 invalid layout refused, reopen 2, empty store, WAL, FK and validation passed')
   const tasks = new Tasks(db)
   const events = new Events(db)
   const planDate = '2026-12-15'
   const t = tasks.create({title:draft.title,planDate})
   const next = tasks.create({title:'next',planDate:'2026-12-16'})
-  const e = events.create({...draft,category:'personal'})
-  assert.throws(() => events.update(e.id,{endAtMs:1}))
-  assert.throws(() => events.update(e.id,{startAtMs:Infinity}))
+  const e = events.create({...draft})
+  assert.throws(() => events.update(e.id,{endMin:1}))
+  assert.throws(() => events.update(e.id,{startMin:Infinity}))
   assert.throws(() => tasks.reorder(planDate,[next.id],[t.id]))
   assert.throws(() => tasks.reorder(planDate,[t.id,t.id],[t.id]))
   assert.throws(() => events.update(t.id,{title:'missing'}))
   assert.deepEqual(events.list(0,3),[e])
   events.delete(e.id)
   assert.deepEqual(tasks.list(planDate,next.planDate),[t])
-  const midnight = Date.parse('2026-12-16T00:00:00-08:00')
-  const overnight = events.create({...draft,category:'personal',startAtMs:midnight-3600000,endAtMs:midnight+3600000})
-  events.create({...draft,category:'personal',startAtMs:midnight-1,endAtMs:midnight})
+  const midnight = Date.parse('2026-12-16T00:00:00Z')/60000
+  const overnight = events.create({...draft,startMin:midnight-60,endMin:midnight+60})
+  events.create({...draft,startMin:midnight-1,endMin:midnight})
   tasks.delete(t.id)
   assert.equal(events.list(midnight-1,midnight)[0].id,overnight.id)
   assert.deepEqual(events.list(midnight,midnight+1),[overnight])
@@ -96,12 +98,12 @@ function run() {
   const list = () => new Tasks(db).list(next.planDate,'2026-12-17')
   const original = list()
   const order = [another.id,next.id]
-  service.write(({events}) => events.update(overnight.id,{startAtMs:midnight}))
+  service.write(({events}) => events.update(overnight.id,{startMin:midnight}))
   service.write(({tasks}) => tasks.reorder(next.planDate,order,original.map(t => t.id)))
   service.write(({goals}) => goals.removeStep(g.id,steps[0].id))
   assert.equal(goals.get(g.id).steps.length,3)
   assert.deepEqual(list().map(t=>t.id),order)
-  assert.equal(new Events(db).list(midnight,midnight+1)[0].startAtMs,midnight)
+  assert.equal(new Events(db).list(midnight,midnight+1)[0].startMin,midnight)
   const sorted = list()
   db.exec("CREATE TRIGGER fail_order BEFORE UPDATE ON tasks WHEN NEW.sort_order=1 BEGIN SELECT RAISE(ABORT,'order'); END")
   assert.throws(() => service.write(({tasks}) => tasks.reorder(next.planDate,original.map(t=>t.id),order)),/order/)

@@ -11,7 +11,7 @@ const block = (page:Page) => page.locator('.event[data-id="'+id+'"]')
 const title = (page:Page) => page.getByLabel('Title',{exact:true})
 async function stored(page:Page) {
   return page.evaluate(async key => {
-    const r = await window.dayflow['events:list'](0,4102444800000)
+    const r = await window.dayflow['events:list'](0,68374080)
     if (!r.ok) throw Error()
     const item = r.data.find(e => e.id === key)
     if (!item) throw Error()
@@ -35,7 +35,7 @@ async function delayReply(app:ElectronApplication) {
   })
 }
 
-for (const field of ['title','notes','category']) {
+for (const field of ['title','notes']) {
   test('M4-R01 committed range with delayed confirmation, edit '+field,async ({},info) => {
     const app = await launchSample(info.outputPath('race'))
     try {
@@ -47,12 +47,11 @@ for (const field of ['title','notes','category']) {
       if (resize) await block(page).click()
       await drag(page,resize?page.locator('.chosen .fc-event-resizer-end'):block(page),resize?-.5:5)
       const latest = await stored(page)
-      expect(latest.startAtMs).toBe(old.startAtMs+(resize?0:18000000))
-      expect(latest.endAtMs).toBe(old.endAtMs+(resize?-1800000:18000000))
+      expect(latest.startMin).toBe(old.startMin+(resize?0:300))
+      expect(latest.endMin).toBe(old.endMin+(resize?-30:300))
       await row(page).dblclick()
       await expect(page.getByLabel('Start',{exact:true})).toHaveValue(/T09:00$/)
-      const value = field==='category'?'work':'New'
-      if (field==='category') await page.getByRole('button',{name:'Work',exact:true}).click()
+      const value = 'New'
       if (field==='notes') await page.getByLabel('Notes').fill(value)
       await app.evaluate(({ipcMain}) => Reflect.get(ipcMain,'releaseUpdate')())
       await expect(row(page)).toContainText(resize?'09:00 – 10:30':'14:00 – 16:00')
@@ -62,7 +61,7 @@ for (const field of ['title','notes','category']) {
       const actual = await stored(page)
       const patches = await app.evaluate(({ipcMain}) => Reflect.get(ipcMain,'eventPatches'))
       console.log({old,latest,actual,patches})
-      expect(actual).toMatchObject({id,startAtMs:latest.startAtMs,endAtMs:latest.endAtMs,[field]:value})
+      expect(actual).toMatchObject({id,startMin:latest.startMin,endMin:latest.endMin,[field]:value})
       expect(patches.slice(1)).toEqual([{[field]:value}])
       await page.keyboard.press('Control+z')
       expect(await stored(page)).toEqual(actual)
@@ -77,7 +76,7 @@ test('M4-R01 external move committed before delayed snapshot, then title edit',a
     await expect(row(page)).toContainText('09:00 – 11:00')
     await drag(page,block(page),5)
     await expect(row(page)).toContainText('14:00 – 16:00')
-    await testSQL(app,'UPDATE events SET start_at_ms=start_at_ms-18000000,end_at_ms=end_at_ms-18000000')
+    await testSQL(app,'UPDATE events SET start_min=start_min-300,end_min=end_min-300')
     await holdReads(page)
     const restored = await stored(page)
     await row(page).dblclick()
@@ -87,7 +86,7 @@ test('M4-R01 external move committed before delayed snapshot, then title edit',a
     await title(page).press('Enter')
     await pending(page,1)
     await release(page)
-    expect(await stored(page)).toMatchObject({title:'After move',startAtMs:restored.startAtMs,endAtMs:restored.endAtMs})
+    expect(await stored(page)).toMatchObject({title:'After move',startMin:restored.startMin,endMin:restored.endMin})
     await expect(row(page)).toContainText('09:00 – 11:00')
   } finally {await app.close()}
 })
@@ -99,10 +98,10 @@ test('M4-R01 external time, failed save, retry, rapid edits, restart',async ({},
     const page = await app.firstWindow()
     await row(page).dblclick()
     const original = await stored(page)
-    await testSQL(app,`UPDATE events SET start_at_ms=start_at_ms+18000000,end_at_ms=end_at_ms+18000000 WHERE id='${id}';
+    await testSQL(app,`UPDATE events SET start_min=start_min+300,end_min=end_min+300 WHERE id='${id}';
       CREATE TRIGGER blocked BEFORE UPDATE ON events BEGIN SELECT RAISE(ABORT,'blocked'); END`)
     const changed = await stored(page)
-    expect(changed.startAtMs-original.startAtMs).toBe(18000000)
+    expect(changed.startMin-original.startMin).toBe(300)
     await title(page).fill('First')
     await title(page).press('Enter')
     const alert = page.locator('dialog [role=alert]')
@@ -121,14 +120,12 @@ test('M4-R01 external time, failed save, retry, rapid edits, restart',async ({},
     await title(page).press('Enter')
     await pending(page,1)
     await row(page).dblclick()
-    await page.getByRole('button',{name:'Health',exact:true}).click()
     await title(page).press('Enter')
     await pending(page,2)
     await release(page,1)
     await release(page)
-    const expected = {id,title:'Retry',notes:'Persist me',category:'health',startAtMs:changed.startAtMs,endAtMs:changed.endAtMs}
+    const expected = {id,title:'Retry',notes:'Persist me',startMin:changed.startMin,endMin:changed.endMin}
     expect(await stored(page)).toMatchObject(expected)
-    await expect(row(page)).toHaveClass(/health/)
     await app.close()
     app = await launchDayFlow(profile)
     const next = await app.firstWindow()
@@ -163,7 +160,7 @@ test('M4-R01 partial time change validates against latest untouched endpoint',as
     await row(page).dblclick()
     const start=page.getByLabel('Start',{exact:true})
     const day=(await start.inputValue()).slice(0,10)
-    await testSQL(app,`UPDATE events SET end_at_ms=end_at_ms-3600000 WHERE id='${id}'`)
+    await testSQL(app,`UPDATE events SET end_min=end_min-60 WHERE id='${id}'`)
     const before=await stored(page)
     await start.fill(day+'T10:30')
     await title(page).press('Enter')
@@ -172,6 +169,6 @@ test('M4-R01 partial time change validates against latest untouched endpoint',as
     await start.fill(day+'T09:15')
     await title(page).press('Enter')
     await expect(row(page)).toContainText('09:15 – 10:00')
-    expect(await stored(page)).toMatchObject({endAtMs:before.endAtMs,startAtMs:before.startAtMs+900000})
+    expect(await stored(page)).toMatchObject({endMin:before.endMin,startMin:before.startMin+15})
   } finally {await app.close()}
 })

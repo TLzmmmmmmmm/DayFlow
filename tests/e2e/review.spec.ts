@@ -78,7 +78,7 @@ test('M2-R02: same-name task, event and goal step remain independent', async ({}
     const loaded = page.waitForEvent('load')
     await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].webContents.reload())
     await loaded
-    await expect(page.locator('.agenda [data-id=a0000000-0000-4000-8000-000000000001]')).toHaveAttribute('data-start-ms', String(Date.parse('2026-12-14T17:00:00Z')))
+    await expect(page.locator('.agenda [data-id=a0000000-0000-4000-8000-000000000001]')).toHaveAttribute('data-start-min', String(Date.parse('2026-12-14T09:00:00Z')/60000))
     const title = 'Machine Learning'
     const schedule = page.getByRole('button', { name: 'Schedule', exact: true })
     const task = page.locator('.todos [data-task-id]')
@@ -97,13 +97,13 @@ test('M2-R02: same-name task, event and goal step remain independent', async ({}
 
     async function checkEvent(moved: boolean) {
       const label = moved ? '11:00 – 13:00' : '09:00 – 11:00'
-      const start = Date.parse(moved ? '2026-12-14T19:00:00Z' : '2026-12-14T17:00:00Z')
+      const start = Date.parse(moved ? '2026-12-14T11:00:00Z' : '2026-12-14T09:00:00Z')/60000
       await expect(event.locator('strong')).toHaveText(title)
       await expect(event.locator('time')).toHaveText(label)
       await expect(agenda.locator('span')).toHaveText(title)
       await expect(agenda.locator('time')).toHaveText(label)
-      await expect(agenda).toHaveAttribute('data-start-ms', String(start))
-      await expect(agenda).toHaveAttribute('data-end-ms', String(start + 7200000))
+      await expect(agenda).toHaveAttribute('data-start-min', String(start))
+      await expect(agenda).toHaveAttribute('data-end-min', String(start + 120))
     }
     async function verify(action: string, moved: boolean, done: boolean | null, completed: boolean) {
       await checkEvent(moved)

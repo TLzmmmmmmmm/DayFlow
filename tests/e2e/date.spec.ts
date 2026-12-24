@@ -25,9 +25,8 @@ test('calendar and header share the selected local date', async ({}, info) => {
 })
 
 const transitions = [
-  { date: '2026-03-08', label: '01:00 – 04:00', start: '2026-03-08T09:00:00Z', end: '2026-03-08T11:00:00Z' },
-  // The first 01:00 is PDT. The second occurrence would be 09:00 UTC.
-  { date: '2026-11-01', label: '01:00 – 02:00', start: '2026-11-01T08:00:00Z', end: '2026-11-01T10:00:00Z' }
+  { date: '2026-03-08', label: '01:00 – 03:00', start: '2026-03-08T01:00:00Z', end: '2026-03-08T03:00:00Z' },
+  { date: '2026-11-01', label: '01:00 – 03:00', start: '2026-11-01T01:00:00Z', end: '2026-11-01T03:00:00Z' }
 ]
 
 for (const {date, label, start, end} of transitions) {
@@ -67,13 +66,13 @@ for (const {date, label, start, end} of transitions) {
       await expect(row.locator('time')).toHaveText(label)
       await expect(block.locator('time')).toHaveText(label)
       const [actualStart, actualEnd] = await row.evaluate(el => [
-        Number(el.dataset.startMs), Number(el.dataset.endMs)
+        Number(el.dataset.startMin), Number(el.dataset.endMin)
       ])
-      const durationMs = actualEnd - actualStart
-      console.log({ date, label, actualStart, actualEnd, durationMs })
-      expect(actualStart).toBe(Date.parse(start))
-      expect(actualEnd).toBe(Date.parse(end))
-      expect(durationMs).toBe(7_200_000)
+      const durationMinutes = actualEnd - actualStart
+      console.log({ date, label, actualStart, actualEnd, durationMinutes })
+      expect(actualStart).toBe(Date.parse(start)/60000)
+      expect(actualEnd).toBe(Date.parse(end)/60000)
+      expect(durationMinutes).toBe(120)
     } finally { await app.close() }
   })
 }

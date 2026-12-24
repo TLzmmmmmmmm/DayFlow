@@ -15,10 +15,10 @@ for (const kind of ['outside','wrong slot']) {
       const block = page.locator('.event[data-id="'+id+'"]')
       const agenda = page.locator('.agenda [data-id="'+id+'"] time')
       await expect(agenda).toHaveText('09:00 – 11:00')
-      const start = await page.locator('.agenda [data-id="'+id+'"]').getAttribute('data-start-ms')
-      const from = Number(start)+5*3600000
-      const to = from+5400000
-      await testSQL(app,`UPDATE events SET start_at_ms=${from},end_at_ms=${to} WHERE id='${id}'`)
+      const start = await page.locator('.agenda [data-id="'+id+'"]').getAttribute('data-start-min')
+      const from = Number(start)+5*60
+      const to = from+90
+      await testSQL(app,`UPDATE events SET start_min=${from},end_min=${to} WHERE id='${id}'`)
       await page.reload()
       await expect(agenda).toHaveText('14:00 – 15:30')
       const input = page.getByPlaceholder('Add a task…')
@@ -43,9 +43,9 @@ for (const kind of ['outside','wrong slot']) {
       const main = await app.evaluate(({app,ipcMain},id) => {
         const {createRequire}:typeof import('node:module') = process.mainModule!.require('node:module')
         const SQLite:typeof import('better-sqlite3') = createRequire(app.getAppPath()+'/package.json')('better-sqlite3')
-        const db = new SQLite(app.getPath('userData')+'/dayflow.sqlite',{readonly:true})
+        const db = new SQLite(app.getPath('userData')+'/dayflow-v2.sqlite',{readonly:true})
         try {
-          return {calls:Reflect.get(ipcMain,'resizeCalls'),row:db.prepare('SELECT start_at_ms,end_at_ms FROM events WHERE id=?').get(id)}
+          return {calls:Reflect.get(ipcMain,'resizeCalls'),row:db.prepare('SELECT start_min,end_min FROM events WHERE id=?').get(id)}
         } finally {db.close()}
       },id)
       const trace = await page.evaluate(() => Reflect.get(window,'resizeTrace')) as {name:string,start:number,end:number,slot:number,mounted:boolean,scroll:number}[]
@@ -60,9 +60,9 @@ for (const kind of ['outside','wrong slot']) {
       expect(trace.some(t => t.name === 'eventResizeStart')).toBe(true)
       const callbacks = trace.filter(t => t.name === 'eventResize')
       expect(callbacks).toHaveLength(kind === 'outside' ? 0 : 1)
-      if (kind === 'wrong slot') expect([callbacks[0].start,callbacks[0].end]).toEqual([from-9900000,to])
+      if (kind === 'wrong slot') expect([callbacks[0].start,callbacks[0].end]).toEqual([from-165,to])
       expect(main.calls.filter((c:{channel:string}) => c.channel === 'events:update')).toHaveLength(0)
-      expect(main.row).toEqual({start_at_ms:from,end_at_ms:to})
+      expect(main.row).toEqual({start_min:from,end_min:to})
       expect(views).toEqual(['14:00 – 15:30','14:00 – 15:30'])
       await page.reload()
       await expect(agenda).toHaveText('14:00 – 15:30')

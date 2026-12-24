@@ -1,19 +1,9 @@
-import {describe,it,expect} from 'vitest'
-import {resolveLocal} from '../../src/shared/time'
-
-describe('local event input',() => {
-  const zone = 'America/Los_Angeles'
-  it('rejects missing times, invalid dates and offsets in local input',() => {
-    for (const t of ['2026-03-08T02:30','2026-02-29T12:00','2026-03-01T24:00','2026-12-01T14:00Z','']) {
-      expect(resolveLocal(t,zone)).toEqual([])
-    }
-    expect(resolveLocal('2026-02-28T12:00','invalid')).toEqual([])
-  })
-  it('orders both fall instants by UTC',() => {
-    expect(resolveLocal('2026-11-01T01:30',zone)).toEqual([
-      Date.parse('2026-11-01T08:30:00Z'),Date.parse('2026-11-01T09:30:00Z')])
-  })
-  it('preserves minute precision in other zones',() => {
-    expect(resolveLocal('2026-09-23T14:37','Asia/Shanghai')).toEqual([Date.parse('2026-09-23T06:37Z')])
-  })
+import {test,expect} from 'vitest'
+import {parseMinute,localText,minute} from '../../src/shared/civil'
+for(const text of ['2026-03-08T02:30','2026-11-01T01:30','2028-02-29T23:59','0001-01-01T00:00','9999-12-31T23:59']){
+  test('fixed round trip '+text,()=>expect(localText(parseMinute(text)!)).toBe(text))
+}
+test('reject invalid dates and milliseconds',()=>{
+  for(const bad of ['2026-02-29T12:00','2028-02-29T24:00','2026-01-01T00:00Z'])expect(parseMinute(bad)).toBeUndefined()
+  expect(()=>minute(Date.now())).toThrow()
 })
