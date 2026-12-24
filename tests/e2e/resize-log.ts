@@ -28,17 +28,17 @@ export async function observe(app:ElectronApplication,page:Page) {
     const trace:unknown[] = []
     Reflect.set(window,'resizeTrace',trace)
     for (const name of ['eventResizeStart','eventResizeStop','eventResize','eventDragStart','eventDragStop','eventDrop','eventLeave','eventReceive','eventsSet']) {
-      calendar.on(name,({event,oldEvent}:{event?:{id:string,start:Date,end:Date},oldEvent?:{start:Date,end:Date}}) =>
-        trace.push({time:Date.now(),name,id:event?.id,start:(event?.start.getTime()??0)/60000,end:(event?.end.getTime()??0)/60000,
+      calendar.on(name,({event,oldEvent,delta,startDelta,endDelta}:{delta?:unknown,startDelta?:unknown,endDelta?:unknown,event?:{id:string,start:Date,end:Date},oldEvent?:{start:Date,end:Date}}) =>
+        trace.push({time:Date.now(),name,delta,startDelta,endDelta,id:event?.id,start:(event?.start.getTime()??0)/60000,end:(event?.end.getTime()??0)/60000,
           from:(oldEvent?.start.getTime()??0)/60000,to:(oldEvent?.end.getTime()??0)/60000}))
     }
     let down = false
-    for (const name of ['mousedown','mousemove','mouseup'] as const) {
+    for (const name of ['pointerdown','mousedown','mousemove','mouseup'] as const) {
       document.addEventListener(name,e => {
         if (name === 'mousemove' && !down) return
         down = name !== 'mouseup'
         const el = e.target as HTMLElement
-        trace.push({time:Date.now(),name,x:e.clientX,y:e.clientY,buttons:e.buttons,target:el.className,
+        trace.push({time:Date.now(),name,x:e.clientX,y:e.clientY,buttons:e.buttons,target:el.className,tag:el.tagName,handle:!!el.closest('.fc-event-resizer'),
           focus:document.hasFocus(),mounted:fc.isConnected,
           scroll:fc.querySelector('.fc-timegrid-slots')?.closest('.fc-scroller')?.scrollTop,
           slot:[...fc.querySelectorAll('.fc-timegrid-slots tr')].findIndex(row => {

@@ -177,6 +177,14 @@ footer { color:var(--muted); font-size:.9rem; border-top:1px solid var(--line); 
 }
 .calendar .chosen .fc-event-resizer-start { top:-4px }
 .calendar .chosen .fc-event-resizer-end { bottom:-4px }
+/* Reserve all but one inner pixel of a clipped segment for moving the whole event.
+   Keep the grip center one pixel inside the endpoint slot despite rounding. */
+.calendar .fc .fc-timegrid-event.chosen.fc-event-start:not(.fc-event-end) .fc-event-resizer-start {
+  height:6px; top:-5px;
+}
+.calendar .fc .fc-timegrid-event.chosen.fc-event-end:not(.fc-event-start) .fc-event-resizer-end {
+  height:6px; bottom:-5px;
+}
 .calendar .fc-timegrid-event { container:handle-box / size }
 @container handle-box (height < 18px) {
   .calendar .fc .fc-timegrid-event.chosen .fc-event-resizer { height:4px }
