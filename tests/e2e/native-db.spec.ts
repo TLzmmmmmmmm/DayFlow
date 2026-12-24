@@ -13,7 +13,10 @@ test('the Electron SQLite binding persists a value across two launches', async (
       const page = await app.firstWindow()
       await expect(page.getByRole('heading', { name: 'DayFlow' })).toBeVisible()
       expect(existsSync(file), 'The main process should open SQLite in userData').toBe(true)
-      const result = await app.evaluate(({ app }, { action, file }) => {
+      const result = await app.evaluate(async ({ app }, { action, file }) => {
+        // Inspector evaluation can interrupt a synchronous rollover transaction.
+        // Queue the probe on the next main-loop turn so it cannot block its owner.
+        await new Promise<void>(resolve=>setImmediate(resolve))
         // Resolve through the running app so the installed build must ship its own binding.
         const { createRequire }: typeof import('node:module') = process.mainModule!.require('node:module')
         const fromApp = createRequire(app.getAppPath() + '/package.json')

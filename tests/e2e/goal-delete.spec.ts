@@ -76,6 +76,7 @@ test('M4-U07 goal delete, cancel, atomic failure, cross-page persistence and res
     await app.close()
     app=await launchDayFlow(profile)
     const next=await app.firstWindow()
+    await expect(next.getByPlaceholder('Add a task…')).toBeEnabled()
     await expect(next.locator('.goals progress')).toHaveCount(0)
     expect(await goals(next)).toEqual([])
   } finally {await app.close()}
