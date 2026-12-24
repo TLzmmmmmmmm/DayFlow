@@ -1,25 +1,22 @@
-# DayFlow · v0.1.0 Windows 候选版
+# DayFlow · v0.1.1 Preview
 
-DayFlow 是本地单用户日计划工具。先在 Tasks 安排一周的待办，再在 Schedule 为当天的工作分配时间。界面使用英文，标题和备注支持中文。无需账号或开发服务器。候选包等待独立复审与作者验收，尚未发布。
+Windows 本地个人日计划工具。v0.1.0 已于 2026-12-16 [完成本机离线覆盖和重启验证](docs/acceptance/v0.1.0.md)。当前分支为隔离预览，待独立审查及作者验收，未正式发布。
 
-![隔离环境中的一天，全部为合成内容](docs/acceptance/M5/key/day.png)
+打开桌面 **DayFlow v0.1.1 Preview**。独立目录为 `%LOCALAPPDATA%\DayFlowPreview\v0.1.1\UserData`，使用合成数据。保留原 M5 Preview 与开始菜单正式入口。不要运行构建目录的安装器或直接打开 win-unpacked 中的 DayFlow.exe。
 
-## 先选择入口
+[人工验收](docs/acceptance/v0.1.1.md) · [实现报告](docs/reports/v0.1.1.md) · [后续规划与延期项](futureDev.md)
 
-- 本轮试用请打开桌面 **DayFlow M5 Preview**。隔离目录为 `%LOCALAPPDATA%\DayFlowPreview\M5\UserData`。开始菜单 **DayFlow** 仍是日常正式版。不要从 win-unpacked 直接启动，缺少隔离参数会使用正式目录。
-- [人工清单](docs/acceptance/M5/Manual-Acceptance.html) 在本机浏览器打开。请记录匿名操作体验，避免输入私人任务、用户名或路径。另见 [25 项验收矩阵](docs/acceptance/v0.1.0.md)。
-- Windows 11 x64 安装文件为 `DayFlow Setup 0.1.0.exe`。它与正式版共用安装身份，在现有账户运行可能覆盖旧版。仅在全新独立 Windows 环境或作者明确批准升级后安装。先关闭应用并验证备份，再用 PowerShell 的 `Get-FileHash -Algorithm SHA256` 比对验收记录。未签名，若系统拦截请保留错误并停止，不调整安全策略。安装后从开始菜单启动 DayFlow。
-- 安装、运行与升级的实测边界以验收记录为准。原包物理断网安装仍待验证。
+桌面快捷方式策略为首装创建、首次从 0.1.0 升级补建、后续正常升级尊重用户删除。实际安装验证状态以验收记录为准。后续外部 AI 只通过手动文本交换，不自动同步。
 
 ## 安排一天
 
 1. 在左侧月历选日期。Tasks → Week plan 按周一到周日列出计划。选择日期，在 Add a task 输入标题并按 Enter。中文选词结束再提交。可改名、勾选、拖动排序或删除。Open schedule 返回选中日期。
 2. Schedule 右侧 To do list 与 Tasks 是同一份无时间清单。单击空白时段、拖出区间或点右栏 Schedule 的加号创建事件。填写标题与起止时间，按需选分类、写 Notes，点击 Save。时间轴与右栏显示同一个事件。待办、事件与目标步骤即使同名也相互独立。
-3. 整体拖动按 15 分钟吸附，拖动上下边缘分别调整起止。其他事件不会自动顺延。双击任一视图编辑，悬停带备注的条目查看预览。短事件空间不足时用编辑器精确调时。Fit day 恢复约 07:00–24:00，滚动可看凌晨。遇时间冲突先核对最新显示再拖动。
-4. Tasks → Goals 添加目标和步骤。每一步权重相等，空目标为 0%。勾选后两页同步。Delete goal 需确认并删除其步骤。跨页 Undo 或 Ctrl+Z 在当前会话撤销，重启清空历史。在输入框内 Ctrl+Z 和 Delete 编辑文字。选中事件并离开输入框后 Delete 删除事件，Esc 关闭编辑框。
+3. 整体拖动按 15 分钟吸附，拖动上下边缘分别调整起止。其他事件不会自动顺延。双击任一视图编辑，悬停带备注的条目查看预览。短事件空间不足时用编辑器精确调时。Fit day 恢复约 08:00–22:00，滚动可看凌晨。遇时间冲突先核对最新显示再拖动。
+4. Tasks → Goals 添加目标和步骤。每一步权重相等，空目标为 0%。勾选后两页同步。Delete goal 需确认并删除其步骤。应用无业务撤销或重做。输入框内 Ctrl+Z/Y 和 Delete 编辑文字。任务、步骤、事件直接删除。选中事件并离开输入框后 Delete 删除事件，Esc 关闭编辑框。
 5. 等待 Saved，再关闭并重开核对。夏令时不存在的时间需重新输入，重复小时在编辑器选择 UTC 偏移。重复时段网格主体移动采用第一次出现的时间。无法准确表达的区间使用单独行。遇到拖动未提交请核对右栏，再用编辑器设置时间。
 
-![合成目标与进度](docs/acceptance/M5/key/goals.png)
+![v0.1.0 历史合成目标与进度](docs/acceptance/M5/key/goals.png)
 
 ## 数据保护与恢复
 
