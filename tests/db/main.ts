@@ -80,6 +80,17 @@ function run() {
   assert.equal(other.progress,0)
   console.log('M3.3 restart 75%, unchanged step order, completion timestamps and empty sibling',before)
   const service = new PlanningService(db)
+  // A failure after deleting the children must roll back the whole operation.
+  db.exec("CREATE TRIGGER reject_parent BEFORE DELETE ON goals BEGIN SELECT RAISE(ABORT,'parent blocked'); END")
+  assert.throws(() => service.write(stores => {
+    assert.equal(db.inTransaction,true)
+    stores.goals.delete(g.id,before.steps.map(step => step.id))
+  }),/parent blocked/)
+  assert.deepEqual(goals.get(g.id),before)
+  db.exec('DROP TRIGGER reject_parent')
+  assert.throws(() => service.write(stores => stores.goals.delete(g.id,before.steps.map(step => step.id).reverse())))
+  assert.deepEqual(goals.get(g.id),before)
+  console.log('11-B parent delete failure and stale step order preserved all steps')
   const another = service.write(({tasks}) => tasks.create({title:'Later',planDate:next.planDate}))
   const list = () => new Tasks(db).list(next.planDate,'2026-12-17')
   const original = list()
