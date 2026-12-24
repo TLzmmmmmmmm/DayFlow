@@ -301,6 +301,25 @@
       "created": "2026-12-16T23:39:37.953943-08:00",
       "verificationSummary": "One installer exit 0. 101 files matched. Start menu, Windows Search and reboot passed. Ten offline checkpoints. Two earlier network preflight stops retained. Both archives extracted and verified. Same disk.",
       "installerSHA256": "196d23cc9ee2d551be16a540cc8de67ecc88c0ae25420b7b8638076cf414084e"
+    },
+    {
+      "milestone": "v0.1.1",
+      "scope": "Developer Preview verification and diagnostic history",
+      "snapshotCommit": "d86944a4c0edbcad996401464ef9f4f57b69539a",
+      "testedCommitSHA": [
+        "44c4cda8389b781dceed688f8ca9261de25d889d",
+        "9e07fbc7749df3ce7eb5c00ce6e5d09a17d7c167",
+        "09176ac37229f36fc7f9adc69d5982e3f1199700"
+      ],
+      "archiveFilename": "DayFlow-v0.1.1-d86944a.zip",
+      "archiveLocation": "v0.1.1/DayFlow-v0.1.1-d86944a.zip",
+      "sha256": "2dc0f30ba7fb8c53e53ea6a0c1a4d8c67b49de15b2b490754405bac54789902a",
+      "archiveSizeBytes": 119348110,
+      "fileCount": 649,
+      "sourceBytes": 122543723,
+      "created": "2026-12-23T17:14:43.1358858-08:00",
+      "verificationSummary": "Both copies extracted and CRC/SHA checked on same disk. See v0.1.1 report for failures and manual checks outstanding. No production install.",
+      "installerSHA256": "9c5b11c0b57fee32904d6f62707fdad68e7552e71a81f96a6e71c514bb70202a"
     }
   ]
 }
