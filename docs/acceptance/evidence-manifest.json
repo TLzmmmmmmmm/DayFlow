@@ -1,4 +1,21 @@
 {
+  "approvalV012": {
+    "date": "2026-12-24",
+    "build": "22e57cf9ed44dc58a232cac2aee46ff038bc5969",
+    "review": "6c26bfadd55fd17135c8740500e7ec8bbb6a664b",
+    "installerSha256": "b35dce18b0731296cb3694983e128988a3dee1b9521f499aec3743c2c34c2dfd",
+    "development": "COMPLETED",
+    "automatedRegression": "PASSED",
+    "r1": "CONDITIONAL PASS",
+    "r2": "PASSED",
+    "authorManualAcceptance": "PASSED",
+    "ownerApproval": "APPROVED",
+    "closed": [
+      "V112-R01",
+      "V112-R02",
+      "V112-U01"
+    ]
+  },
   "approvalV011": {
     "date": "2026-12-23",
     "build": "df1d9dbec6f73f137f0874bcfda06bb08fec8d9d",

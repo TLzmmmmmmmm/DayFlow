@@ -1,8 +1,8 @@
-# DayFlow · v0.1.2-R2 Preview
+# DayFlow · v0.1.2
 
-Windows 本地日计划工具。正式版仍为 v0.1.1。请从桌面 **DayFlow v0.1.2-R2 Preview** 启动。程序和测试数据位于 `%LOCALAPPDATA%\DayFlowPreview\v0.1.2-R2\` 下的 App 和 UserData，后者使用 dayflow-v2.sqlite。不要启动构建目录内的安装器或裸程序。
+Windows 本地日计划工具。请从桌面或开始菜单启动 **DayFlow**。
 
-V2 首次为空，仅此 Preview 预置合成样例。Q59 C 取消从 V1 自动迁入业务数据，V2 起长期保留。正式部署须另行批准并先验证旧版备份可恢复。原 M6 取消，重复事件及 Quick Input 尚未开发。
+Q59 C 采用全新空库 dayflow-v2.sqlite。旧日程、待办和目标保留在 V1，首次启动不会导入旧数据或 Preview 样例。V2 起长期保留。原 M6 取消，重复事件及 Quick Input 尚未开发。
 
 [R2 修复报告](docs/reports/v0.1.2-R2.md) · [R2 样例与验收](docs/acceptance/v0.1.2.md) · [路线](futureDev.md) · [上版验收](docs/acceptance/v0.1.1.md)
 
@@ -21,7 +21,7 @@ V2 首次为空，仅此 Preview 预置合成样例。Q59 C 取消从 V1 自动�
 
 ## 数据保护与恢复
 
-当前 v0.1.1 正式版数据库为 `%APPDATA%\DayFlow\dayflow.sqlite`。所有数据本地保存，没有应用层加密、云端同步或自动跨设备备份。Preview、正式版和测试数据各自独立。不要在两个版本中同时打开同一个目录。
+旧版保留库为 `%APPDATA%\DayFlow\dayflow.sqlite`。当前正式库位于同一目录的 dayflow-v2.sqlite。所有数据本地保存，没有应用层加密、云端同步或自动跨设备备份。Preview、正式版和测试数据各自独立。不要在两个版本中同时打开同一个目录。
 
 1. 备份前关闭目标版本并确认进程退出。复制整个对应数据目录到私有的新目录，保留同名 -wal、-shm 等伴随文件。不要将数据库上传 Git 或附在公开反馈中。重要备份另存到独立介质。
 2. 只用同版本程序在独立副本验证恢复，核对实际数据目录、日期、顺序、备注和进度。重命名的 Preview 固定使用同级 App 目录旁的 UserData，不能靠修改启动参数重定向。
