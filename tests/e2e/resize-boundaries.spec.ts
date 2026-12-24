@@ -48,6 +48,9 @@ test('M3-R07 zoomed drag includes grid scrolling between press and release',asyn
     const slots = page.locator('.fc-timegrid-slot-lane')
     const hour = (await slots.nth(40).boundingBox())!.y - (await slots.nth(36).boundingBox())!.y
     const scroll = page.locator('.fc-scroller:has(.fc-timegrid-slots)').last()
+    // At 08:00 the 09:00 handle can enter FullCalendar's auto-scroll
+    // zone. Leave headroom to isolate the explicit one-hour scroll.
+    await scroll.evaluate((el,h) => el.scrollTop-=2*h,hour)
     const before = await scroll.evaluate(el => el.scrollTop)
     const box = (await top.boundingBox())!
     const x = box.x+box.width/2, y = box.y+box.height/2
@@ -59,6 +62,7 @@ test('M3-R07 zoomed drag includes grid scrolling between press and release',asyn
       await expect.poll(() => scroll.evaluate(el => el.scrollTop)).toBeCloseTo(before+hour,0)
       // Pointer goes up 30 minutes, grid scrolls down an hour. Net change +30.
       await page.mouse.move(x,y-hour/2,{steps:12})
+      expect(await scroll.evaluate(el=>el.scrollTop)).toBeCloseTo(before+hour,0)
     } finally { await page.mouse.up() }
     await expect(row.locator('time')).toHaveText('09:30 – 11:00')
     await page.reload()

@@ -60,6 +60,12 @@ for (const width of [1421, 1050]) {
       await check('14:00 – 15:30')
       await drag(page, top, 1.23)
       await check('15:15 – 15:30')
+      // A 15-minute segment can have as little as 8px after margins.
+      await expect(block).toHaveAccessibleName(/Machine Learning.*15:15.*15:30/)
+      if ((await block.boundingBox())!.height < 13) {
+        await expect(block.locator('strong')).toBeHidden()
+        for(let i=0;i<3;i++) await page.getByLabel('Zoom in').click()
+      }
       await expect(block.locator('strong')).toBeVisible()
       await page.getByLabel('Next day').click()
       await expect(page.locator('.agenda [data-id]')).toHaveCount(0)
