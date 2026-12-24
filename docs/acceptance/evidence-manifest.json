@@ -320,6 +320,24 @@
       "created": "2026-12-23T17:14:43.1358858-08:00",
       "verificationSummary": "Both copies extracted and CRC/SHA checked on same disk. See v0.1.1 report for failures and manual checks outstanding. No production install.",
       "installerSHA256": "9c5b11c0b57fee32904d6f62707fdad68e7552e71a81f96a6e71c514bb70202a"
+    },
+    {
+      "milestone": "v0.1.1",
+      "scope": "V111-U01 to U04 and R01 R2 Preview, baseline comparison and diagnostic history",
+      "snapshotCommit": "df1d9dbec6f73f137f0874bcfda06bb08fec8d9d",
+      "testedCommitSHA": [
+        "44c4cda8389b781dceed688f8ca9261de25d889d",
+        "df1d9dbec6f73f137f0874bcfda06bb08fec8d9d"
+      ],
+      "archiveFilename": "DayFlow-v0.1.1-df1d9db.zip",
+      "archiveLocation": "v0.1.1/DayFlow-v0.1.1-df1d9db.zip",
+      "sha256": "093db119f7378e3844a6b55d4baf2d8fa510bb34f715aee46f0366988c18f53a",
+      "archiveSizeBytes": 130716381,
+      "fileCount": 664,
+      "sourceBytes": 136038489.0,
+      "created": "2026-12-23T18:40:02.8570659-08:00",
+      "verificationSummary": "Both copies extracted and CRC/SHA checked on same disk. See v0.1.1 report for failures and manual checks outstanding. No production install.",
+      "installerSHA256": "e6ad86307151ffe4a991d545a2d290f0fc890ae5b18d231f3b7096f13f70c2fc"
     }
   ]
 }
