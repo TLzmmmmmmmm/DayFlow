@@ -34,7 +34,7 @@ export function fitEvent(el:HTMLDivElement|null,zoom:number) {
     const compact=h<size*2.3 || w<400
     const spare=w-ink.width-(compact?24:42)
     const time=!bar && clock>=9 && h>=clock*1.4+4 && spare>=clockWidth+10
-    const icons=time && h>=Math.max(20,size+4) && spare>=clockWidth+size+60
+    const icons=time && h>=Math.max(20,size+4) && spare>=clockWidth+size+24
     el.dataset.detail=bar?'bar':icons?'full':time?'time':'title'
     el.classList.toggle('compact',compact)
     el.style.fontSize=size+'px'

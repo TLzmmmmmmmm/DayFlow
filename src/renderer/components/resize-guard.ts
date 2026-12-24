@@ -22,18 +22,12 @@ export function gestureOrigin(container:HTMLElement, target:EventTarget, x:numbe
   if (slot >= 0 && id) return {id,grid,slot,start:handle ? handle.classList.contains('fc-event-resizer-start') : undefined}
 }
 
-// The calendar snaps in local civil time, not elapsed UTC time. Include the date
-// so crossing midnight and a change of UTC offset are handled independently.
-export function wall(ms:number) {
-  return ms - new Date(ms).getTimezoneOffset()*60000
-}
-
 type Origin = ReturnType<typeof gestureOrigin>
 
 function releaseDelta(origin:Origin, change:EventResizeDoneArg | EventDropArg, item?:ScheduleEvent) {
   const {event,oldEvent,jsEvent} = change
   if (!origin || !origin.grid.isConnected || origin.id !== event.id || !item ||
-      item.startAtMs !== oldEvent.start?.getTime() || item.endAtMs !== oldEvent.end?.getTime() ||
+      item.startMin*60000 !== oldEvent.start?.getTime() || item.endMin*60000 !== oldEvent.end?.getTime() ||
       !event.start || !event.end) return
   const point = jsEvent instanceof TouchEvent ? jsEvent.changedTouches[0] : jsEvent
   if (!point) return
@@ -54,6 +48,6 @@ export function matchesRelease(origin:Origin,change:EventResizeDoneArg,item?:Sch
   const start = event.start.getTime()
   const end = event.end.getTime()
   return origin.start
-    ? end === item.endAtMs && wall(start)-wall(item.startAtMs) === delta
-    : start === item.startAtMs && wall(end)-wall(item.endAtMs) === delta
+    ? end === item.endMin*60000 && start-item.startMin*60000 === delta
+    : start === item.startMin*60000 && end-item.endMin*60000 === delta
 }

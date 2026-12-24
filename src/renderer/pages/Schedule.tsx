@@ -33,12 +33,12 @@ export function Schedule({date, select, planning, openGoal}: Props) {
   }
   return <section className="workspace" onPointerDownCapture={e => {
     if ((e.target as Element).matches('.fc-scroller')) return
-    if (!(e.target as Element).closest('.fc-event,.fold-rows,.agenda [data-id],dialog,.zoom,.edge-chip')) {
+    if (!(e.target as Element).closest('.fc-event,.agenda-row,dialog,.zoom,.edge-chip')) {
       planning.calendar.setSelected(undefined)
     }
   }}>
     {!editor && <NotePreview key={date.toISODate()} events={planning.calendar.events}/>}
-    {editor && <EventEditor seed={editor} zone={date.zoneName} planning={planning}
+    {editor && <EventEditor seed={editor} planning={planning}
       close={() => setEditor(undefined)}/>}
     <section className="center">
       <div className="toolbar">
@@ -52,7 +52,7 @@ export function Schedule({date, select, planning, openGoal}: Props) {
       <DayCalendar locate={locate} editing={!!editor} create={create} edit={edit} key={fitVersion} date={date.toISODate()} {...planning.calendar} zoom={zoom}/>
       <footer>
         <span className="save-state" aria-live="polite">{planning.status || 'Local SQLite'}</span>
-        {selected && selected.endAtMs-selected.startAtMs <= 15*60000
+        {selected && selected.endMin-selected.startMin <= 15
           ? <span className="selected-time" title={selected.title}>{eventTime(selected)} · {selected.title}</span>
           : <span>Drag to create · Double-click to edit</span>}
       </footer>

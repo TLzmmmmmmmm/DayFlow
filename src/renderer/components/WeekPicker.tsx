@@ -5,7 +5,7 @@ import { localToday } from './DateNavigator'
 export type DateSelection = { date: DateTime<true>, select: (date: DateTime<true>) => void }
 
 export function WeekPicker({ date, select }: DateSelection) {
-  const days = weekDates(date.toISODate()).map(iso => DateTime.fromISO(iso, { locale: 'en-US' }))
+  const days = weekDates(date.toISODate()).map(iso => DateTime.fromISO(iso, { zone:'utc',locale: 'en-US' }))
   const [first, last] = [days[0], days[6]]
   const from = first.toFormat(first.year === last.year ? 'MMM d' : 'MMM d, yyyy')
   const to = last.toFormat(first.month === last.month ? 'd, yyyy' : 'MMM d, yyyy')

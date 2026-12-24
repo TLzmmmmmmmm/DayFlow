@@ -94,26 +94,33 @@ footer { color:var(--muted); font-size:.9rem; border-top:1px solid var(--line); 
 .calendar .fc-scroller { scrollbar-width:thin; scrollbar-color:#393850 transparent }
 .calendar .fc-timegrid-event { margin:3px 2px; background:transparent; border:0; box-shadow:none }
 .calendar .fc-timegrid-event .fc-event-main { height:100% }
-.study { --tone:#b484ff; --fill:#2c2053 }
-.work { --tone:#66bbff; --fill:#132e52 }
-.personal { --tone:#ffbf76; --fill:#432f2b }
-.health { --tone:#ff80c4; --fill:#47223d }
-.project { --tone:#55e5f4; --fill:#07354b }
+.tone-0 { --tone:#bd94ff }
+.tone-1 { --tone:#70c6ff }
+.tone-2 { --tone:#ffbf76 }
+.tone-3 { --tone:#ff89ca }
+.tone-4 { --tone:#65dff7 }
+.tone-5 { --tone:#ffc09f }
+.tone-6 { --tone:#ff8994 }
+.tone-7 { --tone:#a6abff }
+.tone-8 { --tone:#f4d571 }
+.tone-9 { --tone:#e9a4ff }
+.tone-10 { --tone:#91ace5 }
+.tone-11 { --tone:#f99d71 }
+.event-done { --tone:#66e5a4 }
+.agenda-row { display:flex; align-items:center; gap:3px }
+.agenda-row input { flex:none; accent-color:#66e5a4; width:15px; height:15px; cursor:pointer }
+.agenda-row button[data-id] { flex:1; min-width:0; padding-inline:6px; column-gap:6px }
+.scheduled { display:flex; justify-content:space-between; color:#beb8db; font-size:.87rem; margin:0 .35rem .4rem }
+.scheduled strong { color:#ebe6ff; font-weight:600; font-variant-numeric:tabular-nums }
 .event {
+  --fill:color-mix(in srgb,var(--tone) 17%,#100f26);
   height:100%; padding:0 .85rem; gap:.7rem; border-radius:9px;
   background:linear-gradient(100deg,color-mix(in srgb,var(--tone) 8%,var(--fill)),var(--fill));
   border:1px solid var(--tone); border-left-width:6px;
   font-size:1.04rem; container-type:inline-size;
 }
-.event span {
-  display:grid; place-items:center; flex:none; pointer-events:none;
-  color:var(--tone); font:1.4rem/1 'Segoe UI Symbol';
-}
-.category-icon svg { display:block; width:1.15rem; height:1.15rem }
 .event strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600 }
 .event time { margin-left:auto; color:#e0daf4; white-space:nowrap; font-size:.88rem }
-@container (width < 300px) { .fold-rows .event time { display:none } }
-@container (width < 180px) { .fold-rows .event span { display:none } }
 @media(max-width:1150px) {
   .date-header { gap:.3rem }
   .date-header button:last-child { margin-left:0; padding:0 .5rem }
@@ -145,7 +152,6 @@ footer { color:var(--muted); font-size:.9rem; border-top:1px solid var(--line); 
 .agenda-title { display:flex; align-items:center; min-width:0; gap:5px }
 .agenda-title span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
 .agenda time { font-size:.86rem; color:#cec2ee; justify-self:end; white-space:nowrap }
-.agenda .fold-offset { grid-column:2/-1 }
 /* Match the optical center of the text rather than the top-heavy folded corner. */
 .note-icon { align-self:center; transform:translateY(1px); color:var(--tone); opacity:.85 }
 .event .note-icon { margin-left:-.35rem; transform:none }
@@ -217,7 +223,7 @@ footer { color:var(--muted); font-size:.9rem; border-top:1px solid var(--line); 
 .calendar-grid .event time { font-size:var(--clock); flex:none }
 .calendar-grid .event.compact { padding-inline:5px; gap:6px; border-radius:4px; box-shadow:none }
 .calendar-grid .event .note-icon { width:1em; height:1em; margin-left:-.2em }
-.calendar-grid .event:not([data-detail="full"]) :is(span,.note-icon),
+.calendar-grid .event:not([data-detail="full"]) .note-icon,
 .calendar-grid .event:is([data-detail="bar"],[data-detail="title"]) time { display:none }
 .calendar-grid .event[data-detail="bar"] { background:var(--tone); padding:0 }
 .calendar-grid .event[data-detail="bar"] strong { visibility:hidden }
@@ -229,7 +235,6 @@ footer { color:var(--muted); font-size:.9rem; border-top:1px solid var(--line); 
 }
 .storage-error button { color:#ffc0d7; padding:.35rem }
 
-.other { --tone:#bda8ff; --fill:#30264d }
 .event-editor {
   width:min(34rem,95vw); max-height:94vh; overflow:auto; padding:1.35rem 1.5rem;
   background:linear-gradient(140deg,#211f40,#15152c); color:inherit;
@@ -248,10 +253,6 @@ footer { color:var(--muted); font-size:.9rem; border-top:1px solid var(--line); 
 .event-editor :is(input,textarea,select):focus { outline:2px solid #a779ff; outline-offset:1px }
 .event-times { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.8rem }
 .event-times input { font-size:.83rem; padding-inline:.45rem }
-.category-options { display:flex; flex-wrap:wrap; gap:.42rem; margin-top:1.1rem }
-.category-options button { display:flex; align-items:center; gap:.33rem; font-size:.82rem; padding:.35rem .48rem; border:1px solid #464168; border-radius:20px }
-.category-options button[aria-pressed=true] { background:var(--fill); border-color:var(--tone) }
-.category-options i { width:.52rem; height:.52rem; border-radius:50%; background:var(--tone) }
 .editor-actions { justify-content:flex-end; margin-top:1.2rem }
 .editor-actions button { padding:.58rem 1rem }
 .editor-actions .save-event { background:linear-gradient(120deg,#713dff,#5730d4); min-width:5.5rem; font-weight:600 }
@@ -259,7 +260,6 @@ footer { color:var(--muted); font-size:.9rem; border-top:1px solid var(--line); 
 .event-editor [role=alert] { color:#ffacbb; font-size:.92rem }
 @media(max-width:570px) { .event-times { grid-template-columns:1fr; gap:0 } }
 
-.fold-offset { display:block; color:#e2c9ff; font-size:.78rem }
 
 .save-state { color:#c9bbff; font-size:.87rem; white-space:nowrap }
 footer { gap:.5rem }
@@ -272,10 +272,6 @@ footer .selected-time { display:block; overflow:hidden; white-space:nowrap; text
 
 .calendar { display:flex; flex-direction:column }
 .calendar-grid { min-height:0; flex:1 }
-.fold-rows { max-height:26%; overflow:auto; color:#d3c8ef; padding:.25rem }
-.fold-rows .event { height:auto; width:100%; padding:.4rem; margin:.3rem 0; flex-wrap:wrap; cursor:pointer }
-.fold-rows .event[aria-pressed=true] { outline:2px solid #e2d6ff }
-.fold-rows .event time { display:block; white-space:normal }
 
 .calendar-grid { position:relative }
 .edge-anchor {

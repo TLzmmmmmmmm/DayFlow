@@ -1,3 +1,4 @@
+import {appearance} from '../../shared/schedule'
 import {useEffectEvent,useImperativeHandle,useLayoutEffect,useRef,useState,type Ref,type RefObject} from 'react'
 import {eventTime,type ScheduleEvent} from '../../shared/schedule'
 
@@ -51,11 +52,7 @@ export function CalendarEdges({grid,locate,events,select,editing}:Props) {
     const view = scroller.current
     const rect = view && intervals(view).get(id)
     if (view && rect) reveal(view,rect)
-    else {
-      const folds = grid.current?.parentElement?.querySelector<HTMLElement>('.fold-rows')
-      const row = folds?.querySelector<HTMLElement>(`[data-id="${CSS.escape(id)}"]`)
-      if (folds && row) reveal(folds,row.getBoundingClientRect())
-    }
+
   }
   useImperativeHandle(locate,()=>jump)
 
@@ -140,9 +137,9 @@ export function CalendarEdges({grid,locate,events,select,editing}:Props) {
   function chip(side:Side) {
     const earlier = side==='earlier'
     const ids = new Set(groups[side])
-    const items = events.filter(item=>ids.has(item.id)).sort((a,b)=>a.startAtMs-b.startAtMs)
+    const items = events.filter(item=>ids.has(item.id)).sort((a,b)=>a.startMin-b.startMin)
     if (!items.length) return null
-    const target = earlier ? items.reduce((a,b)=>a.endAtMs>b.endAtMs?a:b) : items[0]
+    const target = earlier ? items.reduce((a,b)=>a.endMin>b.endMin?a:b) : items[0]
     return <div className={'edge-anchor '+side}>
       <button type="button" className={'edge-chip '+side}
         onPointerEnter={()=>{close(); timer.current=window.setTimeout(()=>setHover(side),400)}}
@@ -153,7 +150,7 @@ export function CalendarEdges({grid,locate,events,select,editing}:Props) {
       </button>
       {hover===side && <div role="tooltip" className="note-preview edge-preview">
         <strong>{earlier?'Earlier':'Later'} events</strong>
-        {items.slice(0,5).map(item=><div key={item.id} className={item.category}>
+        {items.slice(0,5).map(item=><div key={item.id} className={appearance(item)}>
           <i/><time>{eventTime(item)}</time><span>{item.title}</span>
         </div>)}
         {items.length>5 && <small>+{items.length-5} more</small>}

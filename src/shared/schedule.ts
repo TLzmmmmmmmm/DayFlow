@@ -26,3 +26,7 @@ export function visibleEvents(events: ScheduleEvent[], date: DateTime) {
 }
 
 export type EventDraft = {title:string,notes:string,startMin:number,endMin:number}
+
+export function appearance(event:ScheduleEvent){
+  return event.completed?'event-done':'tone-'+event.colorKey
+}

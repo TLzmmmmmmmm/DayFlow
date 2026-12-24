@@ -32,5 +32,8 @@ export function DateHeader({ date, select }: Navigation) {
 }
 
 export function localToday() {
-  return DateTime.local().setLocale('en-US').startOf('day')
+  const now=DateTime.local()
+  const day=DateTime.utc(now.year,now.month,now.day).setLocale('en-US')
+  if(!day.isValid)throw Error('Invalid clock')
+  return day
 }

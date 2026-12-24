@@ -2,7 +2,7 @@ import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import type { DateTime } from 'luxon'
 import type { Goal, Task, Result } from '../../shared/types'
 import type { EventDraft, ScheduleEvent } from '../../shared/schedule'
-import { dayRange } from '../../shared/time'
+import { bounds, scheduledMinutes } from '../../shared/civil'
 import { latestOnly } from './latest'
 
 const rangeConflict = 'Event time changed. Check the latest schedule and drag again.'
@@ -24,6 +24,7 @@ const goalSaved:Commit<Goal> = (data,goal) => ({...data,goals:upsert(data.goals,
 export function usePlanning(date: DateTime<true>) {
   const api = window.dayflow
   const [data,setData] = useState<Snapshot>()
+  const [rollError,setRollError]=useState('')
   const [failedDay,setFailedDay] = useState<string>()
   const [pendingWrites,setPendingWrites] = useState(0)
   const [lastWrite,setLastWrite] = useState('')
@@ -39,10 +40,10 @@ export function usePlanning(date: DateTime<true>) {
   const refresh = useCallback(() => requests.run(async () => {
     const selectedDate = current.current
     const day = selectedDate.toISODate()
-    const {startMs,endMs} = dayRange(day,selectedDate.zoneName)
+    const {startMin,endMin} = bounds(day)
     const [tasks,events,goals] = await Promise.all([
       api['tasks:list'](day,selectedDate.plus({days:1}).toISODate()),
-      api['events:list'](startMs,endMs),
+      api['events:list'](startMin,endMin),
       api['goals:list']()
     ])
     if (!tasks.ok || !events.ok || !goals.ok) throw new Error()
@@ -91,16 +92,27 @@ export function usePlanning(date: DateTime<true>) {
 
   // Goal confirmations can exist before the first successful full read.
   const visible = data?.fullyLoaded && data.day === day ? data : undefined
+  async function rollover(){
+    const result=await api['tasks:rollover']().catch(()=>({ok:false as const}))
+    if(!result.ok){
+      setRollError('Could not carry over tasks. Reload to retry.')
+      return result
+    }
+    setRollError('')
+    if(result.data.moved)await refresh()
+    return result
+  }
   function reload() {
+    if(rollError)window.dispatchEvent(new Event('dayflow-resume'))
     setFailedDay(undefined)
     return refresh()
   }
   const readError = failedDay === day
   const eventSaved:Commit<ScheduleEvent> = (view,event) => {
-    const {startMs,endMs} = dayRange(view.day,date.zoneName)
+    const {startMin,endMin} = bounds(view.day)
     const events = upsert(view.events,event)
-      .filter(item => item.startAtMs < endMs && item.endAtMs > startMs)
-      .sort((a,b) => a.startAtMs-b.startAtMs || a.id.localeCompare(b.id))
+      .filter(item => item.startMin < endMin && item.endMin > startMin)
+      .sort((a,b) => a.startMin-b.startMin || a.id.localeCompare(b.id))
     return {...view,events}
   }
   function saveEvent(draft:EventDraft,seed?:ScheduleEvent) {
@@ -117,21 +129,20 @@ export function usePlanning(date: DateTime<true>) {
     }
     compare('title')
     compare('notes')
-    compare('category')
-    compare('startAtMs')
-    compare('endAtMs')
+    compare('startMin')
+    compare('endMin')
     return save(api['events:update'](seed.id,patch,expected),eventSaved)
   }
   function deleteEvent(id:string) {
     return save(api['events:delete'](id),view =>
       ({...view,events:view.events.filter(event => event.id !== id)}))
   }
-  function onRangeChange(original:ScheduleEvent,startAtMs:number,endAtMs:number) {
+  function onRangeChange(original:ScheduleEvent,startMin:number,endMin:number) {
     setSelected(original.id)
     setTimeError('')
     setError(previous => previous === rangeConflict ? '' : previous)
-    const expected = {startAtMs:original.startAtMs,endAtMs:original.endAtMs}
-    const request = api['events:update'](original.id,{startAtMs,endAtMs},expected).then(result => {
+    const expected = {startMin:original.startMin,endMin:original.endMin}
+    const request = api['events:update'](original.id,{startMin,endMin},expected).then(result => {
       if (result.ok || result.error.code !== 'EVENT_CONFLICT') return result
       return {ok:false as const,error:{...result.error,
         message:rangeConflict}}
@@ -148,12 +159,15 @@ export function usePlanning(date: DateTime<true>) {
     })
   }
   return {
-    refresh:reload,
+    refresh:reload,rollover,writing:pendingWrites>0,
     status:pendingWrites ? 'Saving…' : lastWrite,
-    error:error || timeError || (visible && readError ? 'Could not refresh local data. Reload to check the latest state.' : ''),
-    dismiss:() => { setError(''); setTimeError(''); if (visible) setFailedDay(undefined) },
+    error:(visible && rollError) || error || timeError || (visible && readError ? 'Could not refresh local data. Reload to check the latest state.' : ''),
+    dismiss:() => { setRollError(''); setError(''); setTimeError(''); if (visible) setFailedDay(undefined) },
     saveEvent,deleteEvent,
-    calendar: { events:visible?.events ?? [],selected:visible?.events.some(e => e.id===selected) ? selected : undefined,
+    calendar: {
+      duration:visible&&!readError?scheduledMinutes(day,visible.events):undefined,
+      complete:(event:ScheduleEvent,done:boolean)=>save(api['events:update'](event.id,{completed:done},{completed:!done}),eventSaved),
+      events:visible?.events ?? [],selected:visible?.events.some(e => e.id===selected) ? selected : undefined,
       setSelected,onRangeChange,reportTimeError:setTimeError,
       clearSaved:() => {
         feedbackEpoch.current++

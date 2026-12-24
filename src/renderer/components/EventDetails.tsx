@@ -1,5 +1,4 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react'
-import {DateTime} from 'luxon'
 import {eventTime,type ScheduleEvent} from '../../shared/schedule'
 
 export function PanelAdd({label,add}:{label:string,add:()=>void}) {
@@ -67,14 +66,9 @@ export function NotePreview({events}:{events:ScheduleEvent[]}) {
     el.style.top=Math.max(8,hover.y+height+22<=innerHeight?hover.y+14:hover.y-height-12)+'px'
   },[hover,item])
   if (!item?.notes.trim()) return null
-  const format=(ms:number)=>DateTime.fromMillis(ms).toFormat("MMM d HH:mm 'UTC'ZZ")
-  const start=DateTime.fromMillis(item.startAtMs)
-  const end=DateTime.fromMillis(item.endAtMs)
-  const range=start.hasSame(end,'day') && start.getPossibleOffsets().length===1 && end.getPossibleOffsets().length===1
-    ? eventTime(item) : format(item.startAtMs)+' – '+format(item.endAtMs)
   return <div ref={tip} role="tooltip" className="note-preview">
     <strong>{item.title}</strong>
-    <small>{range} · {item.category[0].toUpperCase()+item.category.slice(1)}</small>
+    <small>{eventTime(item)}</small>
     <p>{item.notes.slice(0,600)}{item.notes.length>600?'…':''}</p>
   </div>
 }

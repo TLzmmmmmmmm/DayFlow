@@ -1,34 +1,27 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { useComposition } from '../hooks/useShortcuts'
-import { resolveLocal } from '../../shared/time'
+import { parseMinute, localText } from '../../shared/civil'
 import { DateTime } from 'luxon'
 import type { ScheduleEvent } from '../../shared/schedule'
 import type { Planning } from '../hooks/usePlanning'
 
 export type EditorSeed = {item:ScheduleEvent} | {start:string,end?:string}
-const categories = ['study','project','work','health','personal','other'] as const
 const format = "yyyy-MM-dd'T'HH:mm"
 function later(local:string) {
   return local ? DateTime.fromISO(local,{zone:'utc'}).plus({minutes:30}).toFormat(format) : ''
 }
 
-type Props = {seed:EditorSeed,zone:string,planning:Planning,close:()=>void}
+type Props = {seed:EditorSeed,planning:Planning,close:()=>void}
 
-export function EventEditor({seed,zone,planning,close}:Props) {
+export function EventEditor({seed,planning,close}:Props) {
   const ime = useComposition()
   const item = 'item' in seed ? seed.item : undefined
-  const local = (ms:number) => DateTime.fromMillis(ms,{zone}).toFormat(format)
-  const initial = 'start' in seed ? seed.start : local(seed.item.startAtMs)
+  const initial = 'start' in seed ? seed.start : localText(seed.item.startMin)
   const [start,setStart] = useState(initial)
-  const [end,setEnd] = useState('start' in seed ? seed.end ?? later(initial) : local(seed.item.endAtMs))
+  const [end,setEnd] = useState('start' in seed ? seed.end ?? later(initial) : localText(seed.item.endMin))
   const follow = useRef('start' in seed && !seed.end)
-  const [startChoice,chooseStart] = useState(item?.startAtMs)
-  const [endChoice,chooseEnd] = useState(item?.endAtMs)
-  const starts = resolveLocal(start,zone)
-  const ends = resolveLocal(end,zone)
   const [title,setTitle] = useState(item?.title ?? '')
   const [notes,setNotes] = useState(item?.notes ?? '')
-  const [category,setCategory] = useState<ScheduleEvent['category']>(item?.category ?? 'other')
   const [attempted,setAttempted] = useState(false)
   const [storageError,setStorageError] = useState('')
   const [saving,setSaving] = useState(false)
@@ -42,19 +35,12 @@ export function EventEditor({seed,zone,planning,close}:Props) {
     return () => el.close()
   },[])
 
-  // Preserve database precision for an untouched minute, including the second fold.
-  function instant(options:number[],choice?:number) {
-    if (choice !== undefined && options.includes(Math.floor(choice/60000)*60000)) return choice
-    return options.length === 1 ? options[0] : undefined
-  }
-  const startAtMs = instant(starts,startChoice)
-  const endAtMs = instant(ends,endChoice)
-  function validate() {
+  const startMin=parseMinute(start)
+  const endMin=parseMinute(end)
+  function validate(){
     if (!title.trim()) return 'Enter an event title.'
-    if (!starts.length || !ends.length) return (
-      (!starts.length ? 'Start' : 'End')+' time is missing or does not exist in '+zone+'. Choose another time.')
-    if (startAtMs === undefined || endAtMs === undefined) return 'Choose a UTC offset for each repeated time.'
-    if (startAtMs >= endAtMs) return 'End must be later than start.'
+    if(startMin===undefined || endMin===undefined) return 'Enter valid start and end dates and times.'
+    if (startMin >= endMin) return 'End must be later than start.'
     return ''
   }
   const validation = validate()
@@ -69,7 +55,7 @@ export function EventEditor({seed,zone,planning,close}:Props) {
     setSaving(true)
     const result = remove && item
       ? await planning.deleteEvent(item.id)
-      : await planning.saveEvent({title:title.trim(),startAtMs:startAtMs!,endAtMs:endAtMs!,category,notes},item)
+      : await planning.saveEvent({title:title.trim(),startMin:startMin!,endMin:endMin!,notes},item)
     busy.current = false
     setSaving(false)
     if (result.ok) {
@@ -103,17 +89,9 @@ export function EventEditor({seed,zone,planning,close}:Props) {
     </label>
     <div className="event-times">
       <label>Start<input type="datetime-local" value={start} readOnly={saving}
-        onChange={e => { chooseStart(undefined); setStart(e.target.value); if (follow.current) setEnd(later(e.target.value)) }}/></label>
+        onChange={e => { setStart(e.target.value); if (follow.current) setEnd(later(e.target.value)) }}/></label>
       <label>End<input type="datetime-local" value={end} readOnly={saving}
-        onChange={e => { chooseEnd(undefined); follow.current = false; setEnd(e.target.value) }}/></label>
-    </div>
-    <div className="event-times">
-      {starts.length > 1 && <Offset label="Start" zone={zone} options={starts} value={startChoice} choose={chooseStart}/>}
-      {ends.length > 1 && <Offset label="End" zone={zone} options={ends} value={endChoice} choose={chooseEnd}/>}
-    </div>
-    <div className="category-options" role="group" aria-label="Category">
-      {categories.map(c => <button className={c} key={c} aria-pressed={category===c}
-        disabled={saving} onClick={() => setCategory(c)}><i/>{c[0].toUpperCase()+c.slice(1)}</button>)}
+        onChange={e => { follow.current = false; setEnd(e.target.value) }}/></label>
     </div>
     <label>Notes<textarea rows={2} value={notes} readOnly={saving} placeholder="Optional"
       onChange={e => setNotes(e.target.value)}/></label>
@@ -125,15 +103,4 @@ export function EventEditor({seed,zone,planning,close}:Props) {
       <button className="save-event" disabled={saving} onClick={() => void submit()}>{saving ? 'Saving…' : 'Save'}</button>
     </div>
   </dialog>
-}
-
-function Offset({label,zone,options,value,choose}:{
-  label:string, zone:string, options:number[], value?:number, choose:(ms:number)=>void
-}) {
-  return <label>{label} offset
-    <select value={value === undefined ? '' : Math.floor(value/60000)*60000} onChange={e => choose(Number(e.target.value))}>
-      <option value="" disabled>Choose offset</option>
-      {options.map(ms => <option key={ms} value={ms}>UTC{DateTime.fromMillis(ms,{zone}).toFormat('ZZ')}</option>)}
-    </select>
-  </label>
 }

@@ -71,6 +71,6 @@ function validate(db:Database.Database) {
   for(const statement of schema.split(';')){
     if(statement.trim() && !definitions.has(statement.trim()))throw Error('Incompatible V2 schema')
   }
-  if(db.pragma('integrity_check',{simple:true})!=='ok'||db.pragma('foreign_key_check').length)
+  if(db.pragma('integrity_check',{simple:true})!=='ok'||db.prepare('PRAGMA foreign_key_check').get())
     throw Error('Database integrity check failed')
 }
