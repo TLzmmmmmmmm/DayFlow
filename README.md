@@ -1,12 +1,12 @@
-# DayFlow · v0.1.2 Preview
+# DayFlow · v0.1.2-R2 Preview
 
-Windows 本地日计划工具。正式版仍为 v0.1.1。请从桌面 **DayFlow v0.1.2 Preview** 启动。程序和测试数据位于 `%LOCALAPPDATA%\DayFlowPreview\v0.1.2\` 下的 App 和 UserData，后者使用 dayflow-v2.sqlite。不要启动构建目录内的安装器或裸程序。
+Windows 本地日计划工具。正式版仍为 v0.1.1。请从桌面 **DayFlow v0.1.2-R2 Preview** 启动。程序和测试数据位于 `%LOCALAPPDATA%\DayFlowPreview\v0.1.2-R2\` 下的 App 和 UserData，后者使用 dayflow-v2.sqlite。不要启动构建目录内的安装器或裸程序。
 
 V2 首次为空，仅此 Preview 预置合成样例。Q59 C 取消从 V1 自动迁入业务数据，V2 起长期保留。正式部署须另行批准并先验证旧版备份可恢复。原 M6 取消，重复事件及 Quick Input 尚未开发。
 
-[实现报告](docs/reports/v0.1.2.md) · [验收和跨日重放](docs/acceptance/v0.1.2.md) · [路线](futureDev.md) · [上版验收](docs/acceptance/v0.1.1.md)
+[R2 修复报告](docs/reports/v0.1.2-R2.md) · [R2 样例与验收](docs/acceptance/v0.1.2.md) · [路线](futureDev.md) · [上版验收](docs/acceptance/v0.1.1.md)
 
-![合成日程](docs/acceptance/v0.1.2/key/preview.png)
+![跨日拖动提示](docs/acceptance/v0.1.2/key/r2-after.png)
 
 ## 安排一天
 

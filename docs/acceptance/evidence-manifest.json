@@ -387,6 +387,27 @@
       "created": "2026-12-23T23:48:04.3741980-08:00",
       "verificationSummary": "Both copies extracted and CRC/SHA checked on same disk. See v0.1.2 report for failures and manual checks outstanding. No production install.",
       "installerSHA256": "4fc70048bd5d24914eb9894cf3dee52303d60fcde1bdf8b3100ba2f381131ab4"
+    },
+    {
+      "milestone": "v0.1.2-R2",
+      "scope": "V112-R01 R02 U01 negative controls, full source and package regression, isolated Preview",
+      "snapshotCommit": "22e57cf9ed44dc58a232cac2aee46ff038bc5969",
+      "applicationCommit": "22e57cf9ed44dc58a232cac2aee46ff038bc5969",
+      "testedCommitSHA": [
+        "44e93b911c7f570c5e483735271c9ddc5368cac9",
+        "7503a9278f500a51d5e83402754386b2ec420732",
+        "a4f7e5a4e22d4a27bb0de98f580e187784734a7d",
+        "22e57cf9ed44dc58a232cac2aee46ff038bc5969"
+      ],
+      "archiveFilename": "DayFlow-v0.1.2-R2-22e57cf.zip",
+      "archiveLocation": "v0.1.2/DayFlow-v0.1.2-R2-22e57cf.zip",
+      "sha256": "bc6c63ea2c2504f79040b219fb9d02f75f03ba7101a12a8deb8ad9120dda057b",
+      "archiveSizeBytes": 128943900,
+      "fileCount": 841,
+      "sourceBytes": 132945082.0,
+      "created": "2026-12-24T09:55:19.5683518-08:00",
+      "verificationSummary": "Both copies extracted and CRC/SHA checked on same disk. See v0.1.2-R2 report for failures and manual checks outstanding. No production install.",
+      "installerSHA256": "b35dce18b0731296cb3694983e128988a3dee1b9521f499aec3743c2c34c2dfd"
     }
   ]
 }
