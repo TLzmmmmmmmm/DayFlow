@@ -54,7 +54,7 @@ export function Schedule({date, select, planning, openGoal}: Props) {
         <span className="save-state" aria-live="polite">{planning.status || 'Local SQLite'}</span>
         {selected && selected.endAtMs-selected.startAtMs <= 15*60000
           ? <span className="selected-time" title={selected.title}>{eventTime(selected)} · {selected.title}</span>
-          : <span>Drag to create · Double-click to edit · Ctrl+Z Undo</span>}
+          : <span>Drag to create · Double-click to edit</span>}
       </footer>
     </section>
     <div className="panels">

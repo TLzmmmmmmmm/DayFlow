@@ -17,19 +17,24 @@ export function shouldHandleShortcut(e:KeyboardEvent) {
       e.shiftKey || e.altKey || e.metaKey || document.querySelector('dialog[open]')) return false
   if (e.target instanceof HTMLElement &&
       (e.target.matches('input:not([type=checkbox]),textarea,select') || e.target.isContentEditable)) return false
-  return e.ctrlKey ? e.key.toLowerCase() === 'z' : e.key === 'Delete'
+  return !e.ctrlKey && e.key === 'Delete'
 }
 
 export function useShortcuts(planning:Planning,schedule:boolean) {
-  const {undo,deleteEvent,calendar:{selected,setSelected}} = planning
+  const {deleteEvent,calendar:{selected,setSelected}} = planning
   const deleting = useRef(false)
   useEffect(() => {
     function shortcut(e:KeyboardEvent) {
-      if (!shouldHandleShortcut(e)) return
-      if (e.ctrlKey) {
+      // Chromium can undo a previously blurred field even when a button has focus.
+      // Limit native editing to the focused text control, without invoking a command.
+      if (e.ctrlKey && ['z','y'].includes(e.key.toLowerCase()) && !e.isComposing &&
+          e.keyCode !== 229 && e.target instanceof HTMLElement &&
+          !e.target.matches('input:not([type=checkbox]),textarea,select') && !e.target.isContentEditable) {
         e.preventDefault()
-        undo()
-      } else if (schedule && selected && !deleting.current) {
+        return
+      }
+      if (!shouldHandleShortcut(e)) return
+      if (schedule && selected && !deleting.current) {
         e.preventDefault()
         deleting.current = true
         void deleteEvent(selected).then(result => {
@@ -39,5 +44,5 @@ export function useShortcuts(planning:Planning,schedule:boolean) {
     }
     window.addEventListener('keydown',shortcut)
     return () => window.removeEventListener('keydown',shortcut)
-  },[undo,deleteEvent,schedule,selected,setSelected])
+  },[deleteEvent,schedule,selected,setSelected])
 }

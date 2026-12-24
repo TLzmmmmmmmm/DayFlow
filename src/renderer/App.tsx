@@ -14,14 +14,7 @@ export function App() {
     setGoalEntry(goal)
     navigate('tasks')
   }
-  const {undo} = planning
   useShortcuts(planning,page === 'schedule')
-  if (planning.reloadRequired) return <main>
-    <div role="alert" className="storage-error">
-      Undo saved. Reload to see the restored data.
-      <button onClick={() => void planning.refresh()}>Reload</button>
-    </div>
-  </main>
   return <main>
     {planning.error && <div role="alert" className="storage-error">
       {planning.error}
@@ -40,7 +33,6 @@ export function App() {
         <button aria-current={page === 'tasks' ? 'page' : undefined} onClick={() => openTasks()}>
           <b aria-hidden="true">☑</b> Tasks
         </button>
-        <button aria-label="Undo" title="Undo (Ctrl+Z)" onClick={undo}><b aria-hidden="true">↶</b> Undo</button>
         <span><b>◎</b> Insights</span>
       </nav>
       <DateNavigator date={date} select={select}/>

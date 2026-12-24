@@ -65,12 +65,7 @@ test('M4 timeline click, drag selection, edit from both views, restore same ID',
     await expect(event).toContainText('深度学习')
     await agenda.dblclick()
     await expect(page.getByLabel('Notes')).toHaveValue('笔记：chapter 1')
-    await page.getByRole('button',{name:'Delete event'}).click()
-    await expect(agenda).toHaveCount(0)
-    await expect(event).toHaveCount(0)
-    await page.getByLabel('Undo').click()
-    await expect(agenda).toHaveAttribute('data-id',id)
-    await expect(event).toHaveAttribute('data-id',id)
+    await title(page).press('Escape')
   } finally { await app.close() }
   const again = await launchDayFlow(profile)
   try {
@@ -81,10 +76,13 @@ test('M4 timeline click, drag selection, edit from both views, restore same ID',
     await expect(page.getByLabel('Notes')).toHaveValue('笔记：chapter 1')
     await expect(page.getByRole('button',{name:'Study',exact:true})).toHaveAttribute('aria-pressed','true')
     await expect(page.locator(row)).toContainText('09:17 – 10:42')
+    await page.getByRole('button',{name:'Delete event'}).click()
+    await expect(page.locator(row)).toHaveCount(0)
+    await expect(page.locator(block)).toHaveCount(0)
   } finally { await again.close() }
 })
 
-test('M4 T15 schedule create, move, undo twice, task independent',async ({},info) => {
+test('M4 T15 schedule create, move, delete, task independent',async ({},info) => {
   const app = await launchDayFlow(info.outputPath('profile'))
   try {
     const page = await app.firstWindow()
@@ -102,10 +100,10 @@ test('M4 T15 schedule create, move, undo twice, task independent',async ({},info
     await expect(event.locator('time')).toHaveText('13:00 – 13:45')
     await drag(page,event,2)
     await expect(agenda).toContainText('15:00 – 15:45')
-    await page.getByLabel('Undo').click()
-    await expect(agenda).toContainText('13:00 – 13:45')
-    await expect(event.locator('time')).toHaveText('13:00 – 13:45')
-    await page.getByLabel('Undo').click()
+    await page.keyboard.press('Control+z')
+    await expect(event.locator('time')).toHaveText('15:00 – 15:45')
+    await agenda.dblclick()
+    await page.getByRole('button',{name:'Delete event'}).click()
     await expect(agenda).toHaveCount(0)
     await expect(event).toHaveCount(0)
     await expect(page.getByLabel('Task name')).toHaveValue('Lunch')
@@ -147,7 +145,7 @@ test('M4 failed write retains draft and focus, cross-midnight then move to next 
   } finally {await app.close()}
 })
 
-test('M4 T03b create, move, resize, edit and delete each have one cross-page undo',async ({},info) => {
+test('M4 T03b create, move, resize, edit and delete persist across pages',async ({},info) => {
   const profile = info.outputPath('history')
   const app = await launchDayFlow(profile)
   try {
@@ -169,21 +167,14 @@ test('M4 T03b create, move, resize, edit and delete each have one cross-page und
     await title(page).fill('Revision')
     await title(page).press('Enter')
     await expect(agenda).toContainText('Revision')
+    await expect(agenda).toHaveAttribute('data-id',id)
+    await expect(event.locator('time')).toHaveText('10:00 – 11:00')
     await agenda.dblclick()
     await page.getByRole('button',{name:'Delete event'}).click()
     await expect(agenda).toHaveCount(0)
     await page.getByRole('button',{name:'Tasks',exact:true}).click()
-    await page.getByLabel('Undo').click()
+    await page.keyboard.press('Control+z')
     await page.getByRole('button',{name:'Schedule',exact:true}).click()
-    await expect(agenda).toContainText('Revision')
-    for (const expected of ['10:00 – 11:00','10:00 – 10:30','09:00 – 09:30']) {
-      await page.getByLabel('Undo').click()
-      await expect(agenda).toContainText('History')
-      await expect(agenda).toHaveAttribute('data-id',id)
-      await expect(agenda.locator('time')).toHaveText(expected)
-      await expect(event.locator('time')).toHaveText(expected)
-    }
-    await page.getByLabel('Undo').click()
     await expect(agenda).toHaveCount(0)
     await page.reload()
     await expect(page.getByPlaceholder('Add a task…')).toBeEnabled()

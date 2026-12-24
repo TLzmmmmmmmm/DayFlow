@@ -16,7 +16,7 @@ async function add(p:Page,title:string) {
   await input(p).press('Enter')
 }
 
-// The real handler runs immediately, including SQLite and Undo. Only delivery waits.
+// The real handler runs immediately, including SQLite. Only delivery waits.
 async function holdTasks(app:ElectronApplication) {
   await app.evaluate(({ipcMain})=>{
     const handlers=Reflect.get(ipcMain,'_invokeHandlers')
@@ -101,15 +101,10 @@ for (const kind of ['resize','body','failure','rapid']) {
       await expect(p.getByRole('alert')).toHaveCount(0)
       const saved=await capture(app,p,info,'retry')
       expect(saved.calls.filter((c:{channel:string})=>c.channel==='events:update')).toHaveLength(1)
-      await p.getByLabel('Undo').click()
-      await expect(row(p)).toHaveText('09:00 – 11:00')
-      for(let remaining=held.tasks.length-1;remaining>=0;remaining--){
-        await p.getByLabel('Undo').click()
-        await expect(p.locator('.task-list .entry')).toHaveCount(remaining)
-      }
-      const restored=await capture(app,p,info,'undo')
-      expect(restored.rows).toEqual(initial.rows)
-      expect(restored.tasks).toEqual([])
+      await p.keyboard.press('Control+z')
+      const after=await capture(app,p,info,'after-key')
+      expect(after.rows).toEqual(saved.rows)
+      expect(after.tasks).toEqual(held.tasks)
     } finally {
       try {await capture(app,p,info,'final')} finally {await app.close()}
     }

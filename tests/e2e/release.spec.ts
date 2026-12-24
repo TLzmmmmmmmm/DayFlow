@@ -90,7 +90,7 @@ test('M5 T01 T10 T20 T23: offline day and goal progress across a process restart
   } finally {await app.close()}
 })
 
-test('M5 T24 T25: undo step removal and idempotent completion',async ({},info)=>{
+test('M5 T24 T25: step removal and idempotent completion',async ({},info)=>{
   const app=await launchDayFlow(info.outputPath('profile'))
   try {
     const page=await app.firstWindow()
@@ -112,7 +112,7 @@ test('M5 T24 T25: undo step removal and idempotent completion',async ({},info)=>
     await verify(40)
     await page.getByLabel('Delete step').last().click()
     await verify(50)
-    await page.getByRole('button',{name:'Undo',exact:true}).click()
+    await add(page,'Add step','E')
     await verify(40)
     await expect(page.getByLabel('Step name').last()).toHaveValue('E')
     for (let i=0;i<2;i++) await page.getByLabel('Delete step').last().click()
@@ -132,7 +132,7 @@ test('M5 T24 T25: undo step removal and idempotent completion',async ({},info)=>
   } finally {await app.close()}
 })
 
-test('M5 T19 T22: shared list undo and cross-date Lunch survive restart',async ({},info)=>{
+test('M5 T19 T22: shared list deletion and cross-date Lunch survive restart',async ({},info)=>{
   const profile=info.outputPath('transitions')
   let app=await launchDayFlow(profile)
   try {
@@ -173,7 +173,7 @@ test('M5 T19 T22: shared list undo and cross-date Lunch survive restart',async (
     await rows().first().getByLabel('Delete task').click()
     await expect(rows()).toHaveCount(1)
     await nav('Tasks')
-    await nav('Undo')
+    expected.shift()
     await expect.poll(readRows).toEqual(expected)
     await nav('Schedule')
     await page.locator('.fc-timegrid-slot-lane').nth(48).click()
@@ -192,11 +192,6 @@ test('M5 T19 T22: shared list undo and cross-date Lunch survive restart',async (
     await expect(event()).toHaveCount(0)
     await page.getByLabel('Next day').click()
     await expect(agenda()).toHaveAttribute('data-id',id)
-    await agenda().dblclick()
-    await nav('Delete event')
-    await expect(agenda()).toHaveCount(0)
-    await nav('Undo')
-    await expect(event()).toHaveAttribute('data-id',id)
     await app.close()
     app=await launchDayFlow(profile)
     page=await app.firstWindow()

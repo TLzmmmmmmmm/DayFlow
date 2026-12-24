@@ -25,23 +25,23 @@ export class Tasks extends Repository {
   create(input:Draft) {
     const {title,planDate} = taskDraft.parse(input)
     const key = randomUUID()
-    this.change('tasks',key,'INSERT INTO tasks VALUES (?,?,?,?,0)',key,title,planDate,this.position(planDate))
+    this.change('INSERT INTO tasks VALUES (?,?,?,?,0)',key,title,planDate,this.position(planDate))
     return this.get(key)
   }
   update(key:string, patch:Partial<Draft>) {
     const old = this.get(key)
     const {title,planDate} = taskDraft.parse({title:old.title,planDate:old.planDate,...patch})
     const position = old.planDate === planDate ? old.sortOrder : this.position(planDate)
-    this.change('tasks',key,'UPDATE tasks SET title=?,plan_date=?,sort_order=? WHERE id=?',title,planDate,position,key)
+    this.change('UPDATE tasks SET title=?,plan_date=?,sort_order=? WHERE id=?',title,planDate,position,key)
     return this.get(key)
   }
   setCompleted(key:string, done:boolean) {
     if (typeof done !== 'boolean') throw new TypeError()
-    this.change('tasks',key,'UPDATE tasks SET completed=? WHERE id=?',Number(done),id.parse(key))
+    this.change('UPDATE tasks SET completed=? WHERE id=?',Number(done),id.parse(key))
     return this.get(key)
   }
   delete(key:string) {
-    this.change('tasks',key,'DELETE FROM tasks WHERE id=?',id.parse(key))
+    this.change('DELETE FROM tasks WHERE id=?',id.parse(key))
   }
   reorder(date:string, keys:string[], expected:string[]) {
     this.db.transaction(() => {
@@ -55,7 +55,7 @@ export class Tasks extends Repository {
       if (expected.length !== current.length || current.some((k,i) => k !== expected[i])) {
         throw new OrderConflict()
       }
-      keys.forEach((key,i) => this.change('tasks',key,'UPDATE tasks SET sort_order=? WHERE id=?',i,key))
+      keys.forEach((key,i) => this.change('UPDATE tasks SET sort_order=? WHERE id=?',i,key))
     }).immediate()
   }
 }

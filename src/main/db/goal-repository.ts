@@ -22,7 +22,7 @@ export class Goals extends Repository {
   }
   create(name:string) {
     const key = randomUUID()
-    this.change('goals',key,'INSERT INTO goals VALUES (?,?)',key,title.parse(name))
+    this.change('INSERT INTO goals VALUES (?,?)',key,title.parse(name))
     return this.get(key)
   }
   delete(key:string,expectedSteps:string[]) {
@@ -30,33 +30,32 @@ export class Goals extends Repository {
     if (steps.length !== expectedSteps.length || steps.some((step,i) => step.id !== expectedSteps[i])) {
       throw new GoalConflict()
     }
-    // Record children first. Undo restores the parent before its children.
     for (const step of steps) {
-      this.change('goal_steps',step.id,'DELETE FROM goal_steps WHERE goal_id=? AND id=?',key,step.id)
+      this.change('DELETE FROM goal_steps WHERE goal_id=? AND id=?',key,step.id)
     }
-    this.change('goals',key,'DELETE FROM goals WHERE id=?',key)
+    this.change('DELETE FROM goals WHERE id=?',key)
   }
   rename(key:string,name:string) {
-    this.change('goals',key,'UPDATE goals SET title=? WHERE id=?',title.parse(name),id.parse(key))
+    this.change('UPDATE goals SET title=? WHERE id=?',title.parse(name),id.parse(key))
     return this.get(key)
   }
   addStep(goal:string,name:string) {
     const key = randomUUID()
-    this.change('goal_steps',key,`INSERT INTO goal_steps SELECT ?,?,?,coalesce(max(sort_order)+1,0),NULL
+    this.change(`INSERT INTO goal_steps SELECT ?,?,?,coalesce(max(sort_order)+1,0),NULL
       FROM goal_steps WHERE goal_id=?`,key,id.parse(goal),title.parse(name),goal)
     return this.get(goal)
   }
   renameStep(goal:string,key:string,name:string) {
-    this.change('goal_steps',key,'UPDATE goal_steps SET title=? WHERE goal_id=? AND id=?',title.parse(name),id.parse(goal),id.parse(key))
+    this.change('UPDATE goal_steps SET title=? WHERE goal_id=? AND id=?',title.parse(name),id.parse(goal),id.parse(key))
     return this.get(goal)
   }
   removeStep(goal:string,key:string) {
-    this.change('goal_steps',key,'DELETE FROM goal_steps WHERE goal_id=? AND id=?',id.parse(goal),id.parse(key))
+    this.change('DELETE FROM goal_steps WHERE goal_id=? AND id=?',id.parse(goal),id.parse(key))
     return this.get(goal)
   }
   setStepCompleted(goal:string,key:string,done:boolean) {
     if (typeof done !== 'boolean') throw new TypeError()
-    this.change('goal_steps',key,`UPDATE goal_steps SET completed_at_ms=CASE WHEN ? THEN coalesce(completed_at_ms,?) ELSE NULL END
+    this.change(`UPDATE goal_steps SET completed_at_ms=CASE WHEN ? THEN coalesce(completed_at_ms,?) ELSE NULL END
       WHERE goal_id=? AND id=?`,Number(done),Date.now(),id.parse(goal),id.parse(key))
     return this.get(goal)
   }

@@ -159,7 +159,7 @@ test('M4-R04 extra move cannot commit a different body drop',async ({},info)=>{
   } finally {await app.close()}
 })
 
-test('M4-U02 note preview, clear, undo and reopen',async ({},info)=>{
+test('M4-U02 note preview, clear, update and reopen',async ({},info)=>{
   const profile=info.outputPath('notes')
   let app=await launchDayFlow(profile)
   try {
@@ -193,8 +193,7 @@ test('M4-U02 note preview, clear, undo and reopen',async ({},info)=>{
     await field.fill('')
     await field.press('Enter')
     for (const target of [block,row]) await expect(target.locator('.note-icon')).toHaveCount(0)
-    await page.getByLabel('Undo').click()
-    for (const target of [block,row]) await expect(target.locator('.note-icon')).toHaveCount(1)
+    await page.keyboard.press('Control+z')
     await block.dblclick()
     await field.fill('updated')
     await field.press('Enter')
@@ -218,7 +217,8 @@ test('M4-U02 note preview, clear, undo and reopen',async ({},info)=>{
     for (const selector of [active,'.calendar .event']) {
       await expect(next.locator(selector).filter({hasText:'New note'}).locator('.note-icon')).toHaveCount(1)
     }
-    await next.getByLabel('Undo').click()
+    await next.locator(active).filter({hasText:'New note'}).dblclick()
+    await next.getByRole('button',{name:'Delete event'}).click()
     await expect(next.locator(active)).toHaveCount(6)
     await next.locator(active).nth(2).hover()
     await expect(next.getByRole('tooltip')).toContainText('updated')

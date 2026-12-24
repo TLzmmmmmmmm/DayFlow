@@ -37,7 +37,7 @@ async function record(app:ElectronApplication,page:Page,info:TestInfo) {
 }
 
 for (const kind of ['body','start','end']) {
-  test('M4-R05 stale '+kind+' after committed undo cannot overwrite time',async ({},info)=>{
+  test('M4-R05 stale '+kind+' after external move cannot overwrite time',async ({},info)=>{
     const profile=info.outputPath('stale')
     let app=await launchSample(profile)
     try {
@@ -45,7 +45,6 @@ for (const kind of ['body','start','end']) {
       await page.setViewportSize({width:1421,height:941})
       await views(page,'09:00 – 11:00')
       const old=await stored(page)
-      // This earlier write must still be undoable after the rejected gesture.
       const prior=await page.evaluate(key=>window.dayflow['events:update'](key,{notes:'marker'}),id)
       expect(prior.ok).toBe(true)
       await observe(app,page)
@@ -53,7 +52,10 @@ for (const kind of ['body','start','end']) {
       await views(page,'14:00 – 16:00')
       const moved=await stored(page)
       await holdReads(page)
-      await page.getByLabel('Undo').click()
+      await testSQL(app,'UPDATE events SET start_at_ms=start_at_ms-18000000,end_at_ms=end_at_ms-18000000')
+      const input=page.getByPlaceholder('Add a task…')
+      await input.fill('Refresh')
+      await input.press('Enter')
       await pending(page,1)
       const restored=await stored(page)
       expect(restored).toMatchObject({...old,notes:'marker',updatedAtMs:restored.updatedAtMs})
@@ -73,10 +75,7 @@ for (const kind of ['body','start','end']) {
       await release(page,1)
       await views(page,'09:00 – 11:00')
       await page.screenshot({path:info.outputPath('conflict.png')})
-      await page.getByLabel('Undo').click()
-      await pending(page,2)
-      expect((await stored(page)).notes).toBe(old.notes)
-      await release(page,1)
+      expect((await stored(page)).notes).toBe('marker')
       await drag(page,block(page),1)
       await pending(page,2)
       await views(page,'10:00 – 12:00')
@@ -84,15 +83,12 @@ for (const kind of ['body','start','end']) {
       await release(page)
       await views(page,'10:00 – 12:00')
       await expect(page.getByRole('alert')).toHaveCount(0)
-      await page.getByLabel('Undo').click()
-      await pending(page,1)
-      await release(page)
-      await views(page,'09:00 – 11:00')
+      const saved=await stored(page)
       await app.close()
       app=await launchDayFlow(profile)
       const next=await app.firstWindow()
-      await views(next,'09:00 – 11:00')
-      expect(await stored(next)).toEqual(old)
+      await views(next,'10:00 – 12:00')
+      expect(await stored(next)).toEqual(saved)
     } finally {await app.close()}
   })
 }
@@ -122,7 +118,7 @@ test('M4-R05 external time change rejects stale move even if one endpoint equals
   } finally {await app.close()}
 })
 
-test('M4-R05 unrelated external changes survive move and undo',async ({},info)=>{
+test('M4-R05 unrelated external changes survive move and shortcut',async ({},info)=>{
   const app=await launchSample(info.outputPath('metadata'))
   try {
     const page=await app.firstWindow()
@@ -135,9 +131,9 @@ test('M4-R05 unrelated external changes survive move and undo',async ({},info)=>
       startAtMs:changed.startAtMs+3600000,endAtMs:changed.endAtMs+3600000})
     await expect(row(page)).toContainText('Changed')
     await expect(block(page)).toContainText('Changed')
-    await page.getByLabel('Undo').click()
-    await views(page,'09:00 – 11:00')
-    expect(await stored(page)).toEqual(changed)
+    await page.keyboard.press('Control+z')
+    await views(page,'10:00 – 12:00')
+    expect((await stored(page)).notes).toBe(changed.notes)
   } finally {await app.close()}
 })
 
@@ -174,11 +170,8 @@ test('M4-R05 rapid moves and resize while first acknowledgement is held',async (
       expect(call.args[2]).toEqual({startAtMs:old.startAtMs+i*3600000,endAtMs:old.endAtMs+i*3600000})
     }
     expect(await stored(page)).toMatchObject({startAtMs:old.startAtMs+7200000,endAtMs:old.endAtMs+9000000})
-    for (const time of ['11:00 – 13:00','10:00 – 12:00','09:00 – 11:00']) {
-      await page.getByLabel('Undo').click()
-      await views(page,time)
-    }
-    expect(await stored(page)).toEqual(old)
+    await page.keyboard.press('Control+z')
+    await views(page,'11:00 – 13:30')
   } finally {await app.close()}
 })
 
@@ -201,9 +194,8 @@ test('M4-R05 end-only conflict refreshes both views and a direct retry clears th
     await expect(page.locator('.save-state')).toHaveText('Saved')
     const calls=await record(app,page,info)
     expect(calls.map((call:{ok:boolean})=>call.ok)).toEqual([false,true])
-    await page.getByLabel('Undo').click()
-    await views(page,'09:00 – 12:00')
-    expect(await stored(page)).toEqual(changed)
+    await page.keyboard.press('Control+z')
+    await views(page,'09:30 – 12:00')
   } finally {
     try { if (info.errors.length) await record(app,page,info) }
     finally { await app.close() }

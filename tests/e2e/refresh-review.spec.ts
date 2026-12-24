@@ -83,16 +83,15 @@ for (const field of ['task','completion','goal','step','step completion']) {
       await release(page)
       if (completing) await expect(box).toBeChecked()
       else await expect(name).toHaveValue('Confirmed')
-      await page.getByRole('button',{name:'Undo',exact:true}).click()
-      await pending(page,1)
-      await release(page)
-      await expect(name).toHaveValue('Original')
-      await expect(box).not.toBeChecked()
+      await page.getByRole('heading',{name:'DayFlow'}).click()
+      await page.keyboard.press('Control+z')
+      if (completing) await expect(box).toBeChecked()
+      else await expect(name).toHaveValue('Confirmed')
     } finally {await app.close()}
   })
 }
 
-test('M3-R01 simultaneous IPC reorders reject an obsolete base, retry and undo one change at a time',async ({},info) => {
+test('M3-R01 simultaneous IPC reorders reject an obsolete base, then retry',async ({},info) => {
   const app = await launchDayFlow(info.outputPath('order'))
   try {
     const page = await app.firstWindow()
@@ -116,18 +115,13 @@ test('M3-R01 simultaneous IPC reorders reject an obsolete base, retry and undo o
       const saved = await list()
       const retry = await api['tasks:reorder'](day,target,saved)
       const retried = await list()
-      await api['planning:undo']()
-      const undoOne = await list()
-      await api['planning:undo']()
-      return {initial,first,target,one,two,saved,retry,retried,undoOne,undoTwo:await list()}
+      return {initial,first,target,one,two,saved,retry,retried}
     })
     expect(state.one.ok).toBe(true)
     expect(state.two).toMatchObject({ok:false,error:{code:'ORDER_CONFLICT'}})
     expect(state.saved).toEqual(state.first)
     expect(state.retry.ok).toBe(true)
     expect(state.retried).toEqual(state.target)
-    expect(state.undoOne).toEqual(state.first)
-    expect(state.undoTwo).toEqual(state.initial)
     console.log('R01 IPC: ABCD -> BACD -> conflict -> ABDC -> BACD -> ABCD')
   } finally {await app.close()}
 })
@@ -167,8 +161,8 @@ test('M3-R02 goal, step and completion survive superseded reads and a failed fin
   } finally {await app.close()}
 })
 
-test('M3-R02 failed read after committed undo requires reload, not a second undo',async ({},info) => {
-  const app = await launchDayFlow(info.outputPath('undo-refresh'))
+test('11-B failed refresh after committed delete retains remaining tasks',async ({},info) => {
+  const app = await launchDayFlow(info.outputPath('delete-refresh'))
   try {
     const page = await app.firstWindow()
     await add(page,'Add a task','Keep')
@@ -176,10 +170,10 @@ test('M3-R02 failed read after committed undo requires reload, not a second undo
     const rows = page.getByLabel('Task name')
     await expect(rows).toHaveCount(2)
     await holdReads(page)
-    await page.getByRole('button',{name:'Undo',exact:true}).click()
+    await page.getByLabel('Delete task').last().click()
     await pending(page,1)
     await release(page,0,true)
-    await expect(page.getByRole('alert')).toContainText('Undo saved')
+    await expect(page.getByRole('alert')).toBeVisible()
     await page.keyboard.press('Control+z')
     await page.getByRole('button',{name:'Reload'}).click()
     await pending(page,1)

@@ -142,7 +142,7 @@ test('U01 overlap, tooltip limits, clipping, refresh and date cancellation',asyn
   } finally {await app.close()}
 })
 
-test('U01 create, edit, delete, navigation without IPC or undo history',async({},info)=>{
+test('U01 create, edit, delete, navigation without IPC writes',async({},info)=>{
   const app=await launchDayFlow(info.outputPath('isolated'))
   try {
     const p=await app.firstWindow()
@@ -173,9 +173,9 @@ test('U01 create, edit, delete, navigation without IPC or undo history',async({}
     await agenda.click()
     await expect(block(p,'Dawn')).toBeInViewport({ratio:.99})
     expect(await app.evaluate(({ipcMain})=>Reflect.get(ipcMain,'navCalls'))).toEqual([])
-    await p.getByLabel('Undo').click()
+    await agenda.dblclick()
+    await p.getByRole('button',{name:'Delete event'}).click()
     await expect(agenda).toHaveCount(0)
-    // Recreate so an editor change and its undo can be checked independently.
     await fit(p)
     await p.getByLabel('New event').click()
     await p.getByRole('dialog').getByLabel('Title').fill('Dawn')
@@ -192,10 +192,8 @@ test('U01 create, edit, delete, navigation without IPC or undo history',async({}
     await expect(agenda).toHaveCount(0)
     await fit(p)
     await expect(top(p)).toHaveCount(0)
-    await p.getByLabel('Undo').click()
-    await expect(top(p)).toHaveText('1 earlier event')
-    await p.getByLabel('Undo').click()
-    await expect(agenda).toContainText('09:00')
+    await p.keyboard.press('Control+z')
+    await expect(agenda).toHaveCount(0)
     await expect(top(p)).toHaveCount(0)
   } finally {await app.close()}
 })

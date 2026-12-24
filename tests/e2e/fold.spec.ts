@@ -20,7 +20,7 @@ async function list(page:Page) {
     return r.data
   })
 }
-test('M4-R03 backward wall interval stays selectable with exact offsets across restart and undo',async ({},info)=>{
+test('M4-R03 backward wall interval stays selectable with exact offsets across restart and deletion',async ({},info)=>{
   const profile=info.outputPath('fold')
   let app=await launchDayFlow(profile)
   try {
@@ -70,9 +70,8 @@ test('M4-R03 backward wall interval stays selectable with exact offsets across r
     await next.keyboard.press('Delete')
     await expect(event).toHaveCount(0)
     expect(await list(next)).toEqual([])
-    await next.getByLabel('Undo').click()
-    await expect(event).toBeVisible()
-    expect(await list(next)).toMatchObject([saved])
+    await next.keyboard.press('Control+z')
+    expect(await list(next)).toEqual([])
   } finally {await app.close()}
 })
 

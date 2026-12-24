@@ -18,7 +18,7 @@ async function add(page:Page,label:string,title:string) {
   await input.press('Enter')
 }
 
-test('M4-U07 goal delete, cancel, atomic failure, one cross-page undo and restart',async ({},info)=>{
+test('M4-U07 goal delete, cancel, atomic failure, cross-page persistence and restart',async ({},info)=>{
   const profile=info.outputPath('goals')
   let app=await launchDayFlow(profile)
   try {
@@ -67,18 +67,17 @@ test('M4-U07 goal delete, cancel, atomic failure, one cross-page undo and restar
     await page.getByRole('button',{name:'Schedule',exact:true}).click()
     await expect(page.locator('.goals .goal-items button')).toHaveCount(1)
     await expect(page.getByRole('checkbox',{name:'Launch'})).toBeVisible()
-    await page.getByLabel('Undo').click()
-    await expect(page.locator('.goals progress').first()).toHaveAttribute('value','50')
-    expect(await goals(page)).toEqual(original)
+    await page.keyboard.press('Control+z')
+    expect(await goals(page)).toEqual([original[1]])
     await page.getByText('Other',{exact:true}).click()
     await remove.click()
     await dialog.getByText('Delete',{exact:true}).click()
-    await expect(page.locator('.goal-items button')).toHaveCount(1)
+    await expect(page.locator('.goal-items button')).toHaveCount(0)
     await app.close()
     app=await launchDayFlow(profile)
     const next=await app.firstWindow()
-    await expect(next.locator('.goals progress')).toHaveAttribute('value','50')
-    expect(await goals(next)).toEqual([original[0]])
+    await expect(next.locator('.goals progress')).toHaveCount(0)
+    expect(await goals(next)).toEqual([])
   } finally {await app.close()}
 })
 

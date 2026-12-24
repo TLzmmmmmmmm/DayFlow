@@ -13,7 +13,7 @@ async function compose(input:Locator,text:string) {
   await expect(input).toHaveValue(text)
 }
 
-test('M4 simulated IME, repeated Enter, text shortcuts, selected Delete and cross-page undo',async ({},info) => {
+test('M4 simulated IME, repeated Enter, text shortcuts, selected Delete and no app history',async ({},info) => {
   const app = await launchDayFlow(info.outputPath('keys'))
   try {
     const page = await app.firstWindow()
@@ -37,7 +37,6 @@ test('M4 simulated IME, repeated Enter, text shortcuts, selected Delete and cros
       for (let i=0;i<2;i++) el.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}))
     })
     await expect(rows).toHaveCount(1)
-    const key = (await rows.getAttribute('data-id'))!
     await expect(page.locator('footer')).toContainText('Saved')
     await rows.click()
     await tasks.focus()
@@ -64,8 +63,9 @@ test('M4 simulated IME, repeated Enter, text shortcuts, selected Delete and cros
     await page.getByRole('button',{name:'Tasks',exact:true}).click()
     await page.keyboard.press('Control+z')
     await page.getByRole('button',{name:'Schedule',exact:true}).click()
-    await expect(rows).toHaveAttribute('data-id',key)
-    await expect(rows).toContainText('中文日程')
+    await page.keyboard.press('Control+y')
+    await expect(rows).toHaveCount(0)
+    await expect(page.getByRole('button',{name:/^(Undo|Redo)$/})).toHaveCount(0)
     await page.getByLabel('New goal').click()
     const goal = page.getByPlaceholder('Add a goal…')
     await compose(goal,'阅读')

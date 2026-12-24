@@ -23,7 +23,7 @@ export class Events extends Repository {
     const e = eventDraft.parse(input)
     const key = randomUUID()
     const now = Date.now()
-    this.change('events',key,'INSERT INTO events VALUES (?,?,?,?,?,?,?,?)',
+    this.change('INSERT INTO events VALUES (?,?,?,?,?,?,?,?)',
       key,e.title,e.startAtMs,e.endAtMs,e.category,e.notes,now,now)
     return this.get(key)
   }
@@ -45,11 +45,11 @@ export class Events extends Repository {
     const e = eventDraft.parse({title,startAtMs,endAtMs,category,notes,...patch})
     if (e.title === title && e.startAtMs === startAtMs && e.endAtMs === endAtMs &&
         e.category === category && e.notes === notes) return current
-    this.change('events',key,`UPDATE events SET title=?,start_at_ms=?,end_at_ms=?,category=?,notes=?,updated_at_ms=? WHERE id=?`,
+    this.change(`UPDATE events SET title=?,start_at_ms=?,end_at_ms=?,category=?,notes=?,updated_at_ms=? WHERE id=?`,
       e.title,e.startAtMs,e.endAtMs,e.category,e.notes,Date.now(),key)
     return this.get(key)
   }
   delete(key:string) {
-    this.change('events',key,'DELETE FROM events WHERE id=?',id.parse(key))
+    this.change('DELETE FROM events WHERE id=?',id.parse(key))
   }
 }

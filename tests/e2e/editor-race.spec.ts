@@ -64,35 +64,30 @@ for (const field of ['title','notes','category']) {
       console.log({old,latest,actual,patches})
       expect(actual).toMatchObject({id,startAtMs:latest.startAtMs,endAtMs:latest.endAtMs,[field]:value})
       expect(patches.slice(1)).toEqual([{[field]:value}])
-      await page.getByLabel('Undo').click()
-      await expect.poll(()=>stored(page)).toMatchObject({[field]:old[field as keyof typeof old],startAtMs:latest.startAtMs,endAtMs:latest.endAtMs})
-      await page.getByLabel('Undo').click()
-      await expect(row(page)).toContainText('09:00 – 11:00')
-      await expect(block(page)).toContainText('09:00 – 11:00')
+      await page.keyboard.press('Control+z')
+      expect(await stored(page)).toEqual(actual)
     } finally {await app.close()}
   })
 }
 
-test('M4-R01 undo committed before delayed snapshot, then title edit',async ({},info) => {
-  const app = await launchSample(info.outputPath('undo'))
+test('M4-R01 external move committed before delayed snapshot, then title edit',async ({},info) => {
+  const app = await launchSample(info.outputPath('external'))
   try {
     const page = await app.firstWindow()
     await expect(row(page)).toContainText('09:00 – 11:00')
     await drag(page,block(page),5)
     await expect(row(page)).toContainText('14:00 – 16:00')
+    await testSQL(app,'UPDATE events SET start_at_ms=start_at_ms-18000000,end_at_ms=end_at_ms-18000000')
     await holdReads(page)
-    await page.getByLabel('Undo').click()
-    await pending(page,1)
     const restored = await stored(page)
     await row(page).dblclick()
     await expect(page.getByLabel('Start',{exact:true})).toHaveValue(/T14:00$/)
-    await title(page).fill('After undo')
-    await release(page)
-    await expect(title(page)).toHaveValue('After undo')
+    await title(page).fill('After move')
+    await expect(title(page)).toHaveValue('After move')
     await title(page).press('Enter')
     await pending(page,1)
     await release(page)
-    expect(await stored(page)).toMatchObject({title:'After undo',startAtMs:restored.startAtMs,endAtMs:restored.endAtMs})
+    expect(await stored(page)).toMatchObject({title:'After move',startAtMs:restored.startAtMs,endAtMs:restored.endAtMs})
     await expect(row(page)).toContainText('09:00 – 11:00')
   } finally {await app.close()}
 })
@@ -142,7 +137,7 @@ test('M4-R01 external time, failed save, retry, rapid edits, restart',async ({},
   } finally {await app.close()}
 })
 
-test('M4-R01 competing title change rejects stale edit without consuming undo',async ({},info)=>{
+test('M4-R01 competing title change rejects stale edit and preserves committed title',async ({},info)=>{
   const app=await launchSample(info.outputPath('conflict'))
   try {
     const page=await app.firstWindow()
@@ -156,8 +151,8 @@ test('M4-R01 competing title change rejects stale edit without consuming undo',a
     await expect(title(page)).toBeFocused()
     expect((await stored(page)).title).toBe('Committed')
     await title(page).press('Escape')
-    await page.getByLabel('Undo').click()
-    await expect.poll(async()=>(await stored(page)).title).toBe('Machine Learning')
+    await page.keyboard.press('Control+z')
+    expect((await stored(page)).title).toBe('Committed')
   } finally {await app.close()}
 })
 

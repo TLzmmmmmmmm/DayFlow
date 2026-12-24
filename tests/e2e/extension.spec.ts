@@ -25,8 +25,8 @@ for (const [edge,delta,time] of [
   await record(app,page,info)
   expect(await app.evaluate(({ipcMain})=>Reflect.get(ipcMain,'resizeCalls').filter((v:{channel:string})=>v.channel==='events:update').length)).toBe(1)
   await page.keyboard.press('Control+z')
-  await expect(row.locator('time')).toHaveText('09:00 – 11:00')
-  await expect(block.locator('time')).toHaveText('09:00 – 11:00')
+  await expect(row.locator('time')).toHaveText(time)
+  await expect(block.locator('time')).toHaveText(time)
   expect(await other.allTextContents()).toEqual(before)
  } catch(error) {
   await capture(app,page,info,'extension-failure').catch(reason=>console.error('Capture failed',reason))

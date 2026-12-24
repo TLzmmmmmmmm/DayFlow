@@ -32,8 +32,6 @@ export function usePlanning(date: DateTime<true>) {
   const [error,setError] = useState('')
   const [selected,setSelected] = useState<string>()
   const current = useRef(date)
-  const undoNeedsSnapshot = useRef(false)
-  const [reloadRequired,setReloadRequired] = useState(false)
   const [requests] = useState(() => latestOnly<Snapshot>())
   const acknowledgements = useRef(Promise.resolve())
   const day = date.toISODate()
@@ -50,13 +48,10 @@ export function usePlanning(date: DateTime<true>) {
     if (!tasks.ok || !events.ok || !goals.ok) throw new Error()
     return {fullyLoaded:true,day,tasks:tasks.data,events:events.data,goals:goals.data}
   }, snapshot => {
-    undoNeedsSnapshot.current = false
-    setReloadRequired(false)
     setFailedDay(undefined)
     setData(snapshot)
   }, () => {
-    if (undoNeedsSnapshot.current) setReloadRequired(true)
-    else setFailedDay(current.current.toISODate())
+    setFailedDay(current.current.toISODate())
   }), [api,requests])
 
   useLayoutEffect(() => {
@@ -69,7 +64,7 @@ export function usePlanning(date: DateTime<true>) {
 
   // Dispatch immediately, consume acknowledgements in submission order. An unrelated
   // refresh can be superseded without losing the entity confirmed by SQLite.
-  const save = useCallback(<T,>(request:Promise<Result<T>>, commit?:Commit<T>) => {
+  const save = useCallback(<T,>(request:Promise<Result<T>>, commit:Commit<T>) => {
     requests.cancel()
     const epoch = feedbackEpoch.current
     setPendingWrites(n => n+1)
@@ -83,13 +78,10 @@ export function usePlanning(date: DateTime<true>) {
       else if (epoch === feedbackEpoch.current) setLastWrite('Saved')
       requests.cancel()
       if (!result.ok) setError(result.error.message)
-      else if (commit) {
+      else {
         const activeDay = current.current.toISODate()
         setData(previous => commit(previous ?? {fullyLoaded:false,day:activeDay,tasks:[],events:[],goals:[]},result.data))
       }
-      // Undo returns no entity. Keep this flag across cancelled reads until a
-      // successful snapshot arrives, so a read failure cannot invite a second undo.
-      else undoNeedsSnapshot.current = true
       void refresh()
       return result
     })
@@ -97,12 +89,6 @@ export function usePlanning(date: DateTime<true>) {
     return acknowledged
   },[requests,refresh])
 
-  const undo = useCallback(() => {
-    if (reloadRequired) return
-    setError('')
-    setTimeError('')
-    void save(api['planning:undo']())
-  },[api,save,reloadRequired])
   // Goal confirmations can exist before the first successful full read.
   const visible = data?.fullyLoaded && data.day === day ? data : undefined
   function reload() {
@@ -162,7 +148,7 @@ export function usePlanning(date: DateTime<true>) {
     })
   }
   return {
-    undo,reloadRequired,refresh:reload,
+    refresh:reload,
     status:pendingWrites ? 'Saving…' : lastWrite,
     error:error || timeError || (visible && readError ? 'Could not refresh local data. Reload to check the latest state.' : ''),
     dismiss:() => { setError(''); setTimeError(''); if (visible) setFailedDay(undefined) },

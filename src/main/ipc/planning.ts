@@ -38,7 +38,6 @@ function handlers(db: Database.Database) {
     'goals:renameStep': validated(z.tuple([id,id,title]),(g,k,name) => service.write(s => s.goals.renameStep(g,k,name))),
     'goals:removeStep': validated(z.tuple([id,id]),(g,k) => service.write(s => s.goals.removeStep(g,k))),
     'goals:setStepCompleted': validated(z.tuple([id,id,z.boolean()]),(g,k,v) => service.write(s => s.goals.setStepCompleted(g,k,v))),
-    'planning:undo': validated(z.tuple([]),() => service.undo()),
     'settings:get': validated(z.tuple([key]),k => {
       const value = db.prepare('SELECT value_json FROM settings WHERE key=?').pluck().get(k)
       return value ? format.parse(JSON.parse(String(value))) : null
@@ -70,11 +69,10 @@ export function registerPlanning(win:BrowserWindow, trusted:string, db:Database.
         if (error instanceof OrderConflict) {
           return {ok:false,error:{code:'ORDER_CONFLICT',message:'The list changed. Check its order and try again.'}}
         }
-        const undo = channel === 'planning:undo'
         const invalid = error instanceof z.ZodError
         return {ok:false,error:{
-          code: invalid ? 'INVALID' : undo ? 'UNDO' : 'STORAGE',
-          message: invalid ? 'Invalid planning data.' : undo ? 'Unable to undo. Check history or retry.' : 'Could not access local data. Please retry.'
+          code: invalid ? 'INVALID' : 'STORAGE',
+          message: invalid ? 'Invalid planning data.' : 'Could not access local data. Please retry.'
         }}
       }
     })

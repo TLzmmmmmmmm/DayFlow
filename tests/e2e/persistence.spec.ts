@@ -7,7 +7,7 @@ test('fresh profile is empty and exposes only validated planning operations', as
   const app = await launchDayFlow(info.outputPath('empty'))
   try {
     const page = await app.firstWindow()
-    await expect(page.getByRole('button',{name:'Undo', exact:true})).toBeVisible()
+    await expect(page.getByRole('button',{name:'Undo', exact:true})).toHaveCount(0)
     await expect(page.locator('.agenda p')).toHaveText('No events')
     const result = await page.evaluate(async () => {
       const api = window.dayflow
@@ -25,14 +25,13 @@ test('fresh profile is empty and exposes only validated planning operations', as
         api['settings:set']('../file' as 'timeFormat','24h')
       ])
       return { keys:Object.keys(api).sort(), rejected:invalid.every(x => !x.ok),
-        events:await api['events:list'](0,100), undo:await api['planning:undo']() }
+        events:await api['events:list'](0,100) }
     })
     expect(result.rejected).toBe(true)
     expect(result.keys).toEqual(['tasks:list','tasks:create','tasks:update','tasks:delete','tasks:setCompleted','tasks:reorder',
       'events:list','events:create','events:update','events:delete','goals:list','goals:create','goals:delete','goals:rename',
-      'goals:addStep','goals:renameStep','goals:removeStep','goals:setStepCompleted','settings:get','settings:set','planning:undo'].sort())
+      'goals:addStep','goals:renameStep','goals:removeStep','goals:setStepCompleted','settings:get','settings:set'].sort())
     expect(result.events).toEqual({ok:true,data:[]})
-    expect(result.undo.ok).toBe(false)
   } finally {await app.close()}
 })
 
@@ -84,18 +83,17 @@ test('committed tasks, overnight event, steps and progress survive a full proces
     await expect(page.locator('.agenda [data-id]')).toHaveAttribute('data-id',eventId!)
     await expect(page.getByLabel('Task name')).toHaveCount(0)
     await expect(page.locator('.event')).toHaveCount(1)
-    expect(await page.evaluate(async () => (await window.dayflow['planning:undo']()).ok)).toBe(false)
+    expect(await page.evaluate(()=>Object.hasOwn(window.dayflow,'planning:undo'))).toBe(false)
   } finally {await app.close()}
 })
 
-test('UI write failure and failed undo preserve state, retry restores identity across pages',async ({},info) => {
+test('UI write failure and retry preserve state, retry restores identity across pages',async ({},info) => {
   const app = await launchDayFlow(info.outputPath('failure'))
   try {
     const page = await app.firstWindow()
     const add = page.getByPlaceholder('Add a task…')
     const input = page.getByLabel('Task name')
     const rows = page.locator('[data-task-id]')
-    const undo = page.getByRole('button',{name:'Undo',exact:true})
     await add.fill('Original')
     await add.press('Enter')
     await expect(input).toHaveValue('Original')
@@ -112,11 +110,9 @@ test('UI write failure and failed undo preserve state, retry restores identity a
     await page.getByLabel('Dismiss').click()
     await page.getByRole('button',{name:'Tasks',exact:true}).click()
     await expect(input).toHaveValue('Committed')
-    await undo.click()
-    await expect(page.getByRole('alert')).toContainText('Unable to undo')
-    await expect(input).toHaveValue('Committed')
     await testSQL(app,'DROP TRIGGER blocked')
-    await undo.click()
+    await input.fill('Original')
+    await input.press('Enter')
     await expect(input).toHaveValue('Original')
     await rows.getByRole('checkbox').check()
     await add.fill('Second')
@@ -126,13 +122,11 @@ test('UI write failure and failed undo preserve state, retry restores identity a
     await expect(rows).toHaveCount(1)
     await page.getByText('Open schedule').click()
     await page.keyboard.press('Control+z')
-    await expect(rows).toHaveCount(2)
-    await expect(rows.first()).toHaveAttribute('data-task-id',id!)
-    await expect(input.first()).toHaveValue('Original')
-    await expect(rows.first().getByRole('checkbox')).toBeChecked()
+    await expect(rows).toHaveCount(1)
+    await expect(rows.first()).not.toHaveAttribute('data-task-id',id!)
+    await expect(rows.first().getByRole('checkbox')).not.toBeChecked()
     await expect(input.last()).toHaveValue('Second')
-    await page.screenshot({path:info.outputPath('undo.png')})
-    console.log('rejected rename rolled back; failed undo retried; original ID, order and completion restored',id)
+    await page.screenshot({path:info.outputPath('deleted.png')})
   } finally {await app.close()}
 })
 
@@ -163,12 +157,11 @@ test('rapid edits preserve independent fields and never mix selected dates',asyn
   } finally {await app.close()}
 })
 
-test('failed event drag and step completion roll back both views and do not replace undo',async ({},info) => {
+test('failed event drag and step completion roll back both views then retry',async ({},info) => {
   const app = await launchSample(info.outputPath('rollback'))
   try {
     const page = await app.firstWindow()
     const schedule = page.getByRole('button',{name:'Schedule',exact:true})
-    const undo = page.getByRole('button',{name:'Undo',exact:true})
     const alert = page.getByRole('alert')
     const block = page.locator('.event').filter({hasText:'Machine Learning'})
     const row = page.locator('.agenda button').filter({hasText:'Machine Learning'})
@@ -193,26 +186,24 @@ test('failed event drag and step completion roll back both views and do not repl
     await expect(row.locator('time')).toHaveText('09:00 – 11:00')
     await expect(block.locator('time')).toHaveText('09:00 – 11:00')
     await testSQL(app,'DROP TRIGGER fail_step; DROP TRIGGER fail_event')
-    await undo.click()
+    await page.getByLabel('Dismiss').click()
     await page.getByText('Study',{exact:true}).click()
-    await expect(page.locator('.progress-summary')).toContainText('0 of 0')
+    await expect(page.locator('.progress-summary')).toContainText('0 of 1')
     await schedule.click()
     await drag(page,block,2)
     await expect(row.locator('time')).toHaveText('11:00 – 13:00')
     await page.getByRole('button',{name:'Tasks',exact:true}).click()
-    await undo.click()
+    await page.keyboard.press('Control+z')
     await schedule.click()
-    await expect(block.locator('time')).toHaveText('09:00 – 11:00')
-    await expect(row.locator('time')).toHaveText('09:00 – 11:00')
-    console.log('failed drag and step writes rolled back; one undo per successful drag')
+    await expect(block.locator('time')).toHaveText('11:00 – 13:00')
+    await expect(row.locator('time')).toHaveText('11:00 – 13:00')
   } finally {await app.close()}
 })
 
-test('goal and step titles refresh on undo, failed rename and rapid toggles', async ({}, info) => {
+test('goal and step titles refresh on edit, failed rename and rapid toggles', async ({}, info) => {
   const app = await launchDayFlow(info.outputPath('titles'))
   try {
     const page = await app.firstWindow()
-    const undo = page.getByRole('button',{name:'Undo',exact:true})
     await page.getByLabel('New goal').click()
     for (const [field,title] of [['Add a goal…','Plan'],['Add step…','First']]) {
       const input = page.getByPlaceholder(field)
@@ -224,7 +215,8 @@ test('goal and step titles refresh on undo, failed rename and rapid toggles', as
       await input.fill('New')
       await input.press('Enter')
       await expect(input).toHaveValue('New')
-      await undo.click()
+      await input.fill(original)
+      await input.press('Enter')
       await expect(input).toHaveValue(original)
     }
     await testSQL(app,"CREATE TRIGGER blocked BEFORE UPDATE ON goals BEGIN SELECT RAISE(ABORT,'rename'); END")
@@ -239,7 +231,7 @@ test('goal and step titles refresh on undo, failed rename and rapid toggles', as
     await expect(page.locator('.goal-detail progress')).toHaveAttribute('value','100')
     await expect(box).toBeChecked()
     await page.screenshot({path:info.outputPath('steps.png')})
-    await undo.click()
+    await box.uncheck()
     await expect(box).not.toBeChecked()
   } finally { await app.close() }
 })
@@ -266,12 +258,12 @@ test('a rapid rename back to the original title survives delayed refresh',async 
     })
     expect(result.ok && result.data[0].title).toBe('Initial')
     await expect(title).toHaveValue('Initial')
-    await page.getByRole('button',{name:'Undo',exact:true}).click()
-    await expect(title).toHaveValue('Intermediate')
+    await page.keyboard.press('Control+z')
+    await expect(title).toHaveValue('Initial')
   } finally {await app.close()}
 })
 
-test('event CRUD crosses dates without leaking an old row and undo restores its ID', async ({},info) => {
+test('event CRUD crosses dates without leaking an old row and preserves ID until deletion', async ({},info) => {
   const app = await launchDayFlow(info.outputPath('dates'))
   try {
     const page = await app.firstWindow()
@@ -295,19 +287,17 @@ test('event CRUD crosses dates without leaking an old row and undo restores its 
     await expect(block).toHaveAttribute('data-id',times.id)
     await expect(row).toHaveAttribute('data-start-ms',String(times.moved))
     await expect(row).toContainText('Day two')
-    const undo = page.getByRole('button',{name:'Undo',exact:true})
-    await undo.click()
-    await expect(row).toHaveCount(0)
     await page.getByLabel('Previous day').click()
-    await expect(block).toHaveAttribute('data-id',times.id)
-    await expect(row).toHaveAttribute('data-start-ms',String(times.start))
-    await expect(row).toContainText('Day one')
-    expect(await page.evaluate(async id => (await window.dayflow['events:delete'](id)).ok,times.id)).toBe(true)
+    await expect(row).toHaveCount(0)
     await next.click()
-    await page.getByLabel('Previous day').click()
-    await expect(row).toHaveCount(0)
-    await undo.click()
-    await expect(row).toHaveAttribute('data-id',times.id)
     await expect(block).toHaveAttribute('data-id',times.id)
+    await expect(row).toHaveAttribute('data-start-ms',String(times.moved))
+    await expect(row).toContainText('Day two')
+    expect(await page.evaluate(async id => (await window.dayflow['events:delete'](id)).ok,times.id)).toBe(true)
+    await page.getByLabel('Previous day').click()
+    await next.click()
+    await expect(row).toHaveCount(0)
+    await page.keyboard.press('Control+z')
+    await expect(block).toHaveCount(0)
   } finally {await app.close()}
 })
