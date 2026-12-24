@@ -1,10 +1,19 @@
 import { app, BrowserWindow, dialog } from 'electron'
-import { join } from 'node:path'
+import { basename, join } from 'node:path'
 import { devRendererUrl } from './renderer-url'
 import { openDatabase } from './db/connection'
 
 import { registerPlanning } from './ipc/planning'
 import { pathToFileURL } from 'node:url'
+
+// The isolated Preview copy is renamed at delivery. Direct launch must also
+// use its sibling profile, even if the shortcut arguments are lost.
+if (app.isPackaged && basename(process.execPath).toLowerCase() === 'dayflow preview.exe') {
+  const profile = join(process.resourcesPath, '..', '..', 'UserData')
+  app.setPath('userData',profile)
+  app.setPath('sessionData',profile)
+  app.setAppUserModelId('com.tlzmmmmmmmm.dayflow.preview')
+}
 
 function createWindow(db:ReturnType<typeof openDatabase>): BrowserWindow {
   const win = new BrowserWindow({

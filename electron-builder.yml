@@ -19,6 +19,7 @@ win:
 nsis:
   oneClick: true
   perMachine: false
-  createDesktopShortcut: false
+  include: build/installer.nsh
+  createDesktopShortcut: true
   createStartMenuShortcut: true
   runAfterFinish: false
