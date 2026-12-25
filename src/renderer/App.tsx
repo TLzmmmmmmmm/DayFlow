@@ -1,4 +1,6 @@
 import './tools.css'
+import {CopyMenu,CopyContext} from './components/CopyContext'
+import type {Purpose} from '../shared/context'
 import {QuickInput} from './components/QuickInput'
 import {useRollover} from './hooks/useRollover'
 import logo from '../../build/dayflow-logo-final.svg?no-inline'
@@ -19,7 +21,7 @@ export function App() {
     navigate('tasks')
   }
   useRollover({date,select},planning)
-  const [tool,open]=useState<'input'|'copy'>()
+  const [tool,open]=useState<'input'|Purpose|HTMLElement>()
   const [receipt,notify]=useState('')
   useEffect(()=>{
     if(!receipt)return
@@ -30,6 +32,8 @@ export function App() {
   const actions=<>
     <button className="tool-action" disabled={page!=='schedule'} onClick={()=>open('input')} title="Ctrl+K">
       <b aria-hidden="true">＋</b> Quick Input</button>
+    <button className="tool-action" aria-haspopup="dialog" onClick={e=>open(e.currentTarget)}>
+      <b aria-hidden="true">⧉</b> Copy Context <small aria-hidden="true">▾</small></button>
   </>
   return <main>
     {planning.error && <div role="alert" className="storage-error">
@@ -51,9 +55,12 @@ export function App() {
       <DateNavigator date={date} select={select}/>
       <span className="settings"><b>⚙</b> Settings</span>
     </aside>
-    <div className="compact-tools">{actions}</div>
+
     {tool==='input'&&<QuickInput date={date.toISODate()} close={()=>open(undefined)}
       done={s=>{open(undefined);notify(s);void planning.refresh()}}/>}
+    {tool instanceof HTMLElement&&<CopyMenu trigger={tool} select={open} close={()=>open(undefined)}/>}
+    {typeof tool==='string'&&tool!=='input'&&<CopyContext purpose={tool} date={date.toISODate()}
+      close={()=>open(undefined)} done={s=>{open(undefined);notify(s)}}/>}
     {receipt&&<div className="tool-receipt" role="status">{receipt}</div>}
     {page === 'schedule'
       ? <Schedule openGoal={id => openTasks({id})} date={date} select={select} planning={planning}/>

@@ -1,10 +1,10 @@
 nav .tool-action { width:100%; gap:.6rem; padding-inline:.65rem; white-space:nowrap; font-size:1rem }
 .tool-action:disabled,.tools button:disabled { opacity:.45; cursor:default }
-.compact-tools { display:none }
 @media(max-width:680px){
- main:has(.compact-tools) { grid-template-rows:auto minmax(0,1fr) }
- .compact-tools { display:flex; gap:1rem; padding:.55rem 1rem 0; color:#d9ccff }
+ main aside nav { display:flex; justify-content:space-evenly }
+ main nav button, main nav .tool-action { width:auto; font-size:.95rem; padding:.65rem .32rem; gap:.35rem }
 }
+@media(max-width:540px){main nav button b {display:none}}
 .tools.event-editor { width:min(45rem,96vw); padding:1.3rem 1.5rem }
 .tools p,.conflicts { color:#c0bcdc; font-size:.92rem }
 .tools h2 { font-size:1.35rem }
@@ -22,3 +22,17 @@ nav .tool-action { width:100%; gap:.6rem; padding-inline:.65rem; white-space:now
 .choices button { padding:.45rem .75rem; border:1px solid #514b78; font-size:.92rem }
 .choices button[aria-pressed=true] { background:#50369a; border-color:var(--accent) }
 .tool-receipt { position:fixed; bottom:1.6rem; left:50%; transform:translateX(-50%); background:#312957; border:1px solid #7360aa; border-radius:10px; padding:.7rem 1rem; z-index:120; pointer-events:none }
+.copy-menu { position:fixed; margin:0; padding:.38rem; width:14rem; background:#242141; border:1px solid #514b78; border-radius:12px; color:inherit; box-shadow:0 10px 30px #0006 }
+.copy-menu::backdrop { background:#08081735 }
+.copy-menu button { display:block; padding:.75rem; width:100%; text-align:left }
+.tools.context { width:min(33rem,95vw) }
+.tools fieldset { border:0; margin:0; padding:0; min-width:0 }
+.tools .include { display:flex; align-items:center; font-size:1rem; gap:.6rem }
+.tools .include input { width:1rem; height:1rem; accent-color:#8451ff }
+.tools summary,.read-prompt button { cursor:pointer; color:#c9afff; font-weight:500 }
+.tools details,.read-prompt section { margin-top:1rem; padding:1rem; background:#191832; border-radius:10px }
+.tools details textarea { margin:.8rem 0 }
+.read-prompt { margin-bottom:.8rem }
+.tools .counts { display:flex; flex-wrap:wrap; gap:.5rem }
+.counts div { background:#332c57; color:#d6ccef; border-radius:8px; padding:.55rem .65rem; font-size:.9rem }
+.counts b { color:white; padding-left:.5rem }

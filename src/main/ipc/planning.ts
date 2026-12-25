@@ -31,10 +31,10 @@ function handlers(db: Database.Database) {
       const {counts,token}=contexts.build(q)
       return {counts,token}
     }),
-    'context:copy':validated(z.tuple([query,z.string()]),(q,token)=>{
+    'context:copy':validated(z.tuple([query,z.string()]),async(q,token)=>{
       const result=contexts.build(q)
       if(result.token!==token)return false
-      clipboard.writeText(result.text)
+      await clipboard.writeText(result.text)
       return true
     }),
     'prompt:copy':validated(z.tuple([range]),r=>clipboard.writeText(calendarPrompt(r))),
@@ -87,13 +87,13 @@ export type Handlers = ReturnType<typeof handlers>
 
 export function registerPlanning(win:BrowserWindow, trusted:string, db:Database.Database) {
   for (const [channel,run] of Object.entries(handlers(db))) {
-    ipcMain.handle(channel,(event,...args:unknown[]) => {
+    ipcMain.handle(channel,async(event,...args:unknown[]) => {
       if (win.isDestroyed() || event.sender !== win.webContents ||
           event.senderFrame !== win.webContents.mainFrame || event.senderFrame.url !== trusted) {
         return {ok:false,error:{code:'DENIED',message:'Untrusted sender.'}}
       }
       try {
-        return {ok:true,data:Reflect.apply(run,undefined,args)}
+        return {ok:true,data:await Reflect.apply(run,undefined,args)}
       } catch (error) {
         if (error instanceof GoalConflict) {
           return {ok:false,error:{code:'GOAL_CONFLICT',message:'Goal steps changed. Review the updated list before deleting.'}}

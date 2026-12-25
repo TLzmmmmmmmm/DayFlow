@@ -1,3 +1,4 @@
+import {ReadPrompt} from './CopyContext'
 import {useEffect,useRef,useState} from 'react'
 import {compare,parseBatch,type Slot,type Decisions} from '../../shared/quick-input'
 import {localText} from '../../shared/civil'
@@ -93,6 +94,7 @@ export function QuickInput({date,close,done}:Props){
      <div>{plan.accepted.length} to create · {plan.duplicates} duplicates · {plan.skipped} skipped</div>
    </div>:<>
      <p>YYYY-MM-DD &nbsp; / &nbsp; HH:MM-HH:MM[+N] Title</p>
+     <ReadPrompt date={date}/>
      <div className="draft">
        <pre ref={gutter} aria-hidden="true">{raw.split('\n').map((_,i)=>i+1).join('\n')}</pre>
        <textarea ref={input} aria-label="Event text" readOnly={busy} wrap="off" spellCheck={false}
