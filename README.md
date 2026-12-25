@@ -1,4 +1,30 @@
-# DayFlow · v0.1.3
+# DayFlow · v0.1.4 Preview
+
+**独立预览，等待代码审查与作者验收。** 正式版仍为 [v0.1.3](docs/reports/v0.1.3-approval.md)。从桌面 DayFlow v0.1.4 Preview 打开。不要运行安装器，不要把预览程序指向正式目录。
+
+[操作与验收样例](docs/acceptance/v0.1.4.md) · [实现报告](docs/reports/v0.1.4.md) · [证据索引](docs/acceptance/evidence-manifest.json)
+
+## Quick Input
+
+在 Schedule 按 Ctrl+K，直接粘贴覆盖预填日期。每个日期下写至少一条事件，按 Ctrl+Enter 或 Import。以下两条分别持续 2 和 55 小时。
+
+```text
+2027-01-05
+23:00-01:00+1 Night train
+
+2027-01-06
+09:00-16:00+2 Field study
+```
+
+每批最多 100 条。只新增普通事件。无冲突时直接写入。遇到冲突，按输入顺序逐条选择 Skip 或 Create anyway，改选前项后重新检查后项。已存在或已接受的同名同起止条目会自动去重。前项跳过时，下一条相同输入仍参与比较。导入保持查看日期。Back 可返回原文。
+
+## Copy Context
+
+Schedule 和 Tasks 均可用。先选 AI Planning、Google Calendar 或 AI Analysis，再核对日期、数量和 Notes，最后点击 Copy。Planning 可单独保存或清空多行偏好，只有保存内容随规划文本复制。Google Calendar 仅含日程，勾选 Notes 后备注可能被外部服务写入描述。Analysis 使用当前目标快照。
+
+Quick Input 内的 Copy AI Prompt 仅复制读取外部日历的英文指令和选择日期。DayFlow 不读取剪贴板，不联网调用外部服务。粘贴给其他工具前请核对内容及授权。外部日历读取和写入结果需自行核实。
+
+## v0.1.3 历史记录
 
 Windows 本地日计划工具。正式入口为 DayFlow。原地升级保留个人数据，在 dayflow-v2.sqlite 内增量升级至 Schema 3。
 
@@ -8,7 +34,7 @@ Windows 本地日计划工具。正式入口为 DayFlow。原地升级保留个�
 
 ![三组独立滚动列表](docs/acceptance/v0.1.3/key/lists-1050.png)
 
-## R2 复验
+## v0.1.3 R2 历史复验
 
 在 2027 年 1 月 6 日查看 Lab 与 Night train。跨日时间以查看日为基准，悬停显示完整日期。Reading 已设置未来停止范围，可从更早的实例再次停止。详见[样例和复验步骤](docs/acceptance/v0.1.3.md)。首轮 Preview 与其数据独立保留。
 
@@ -62,4 +88,4 @@ git diff --check
 
 在仓库外的独立干净克隆执行交付验证，按[证据规范](docs/evidence-management.md)归档输出。Electron 测试使用临时配置。独立仓储测试会启动 Electron 子进程。测试需要可交互桌面，避免同时使用鼠标。打包采用 electron-builder NSIS，使用 better-sqlite3 自带的 x64 模块。构建输出位于 release。
 
-已知限制包括未签名、外部指针输入导致拖动漏提交、开发工具链安全警告和物理断网安装待验。Insights、Settings、AI、导入冲突提示及专注统计不属于本次交付。参见[历史 M5 实现报告](docs/reports/M5.md)、[规格](DayFlow_Development_Spec.md)和[计划](docs/superpowers/plans/2026-12-13-dayflow.md)。
+已知限制包括未签名、外部指针输入导致拖动漏提交、开发工具链安全警告和物理断网安装待验。M5 时未交付的导入与文本复制现见本页顶部。当前仍不提供联网 AI、外部日历连接、Insights 或专注统计。参见[历史 M5 实现报告](docs/reports/M5.md)、[规格](DayFlow_Development_Spec.md)和[计划](docs/superpowers/plans/2026-12-13-dayflow.md)。
