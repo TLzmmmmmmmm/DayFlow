@@ -1,12 +1,17 @@
-# DayFlow · v0.1.2
+# DayFlow · v0.1.3 Preview
 
-Windows 本地日计划工具。请从桌面或开始菜单启动 **DayFlow**。
+Windows 本地日计划工具。正式版仍为 v0.1.2。请从桌面 **DayFlow v0.1.3 Preview** 打开隔离预览，勿启动安装包或未重命名的打包程序。
 
-Q59 C 采用全新空库 dayflow-v2.sqlite。旧日程、待办和目标保留在 V1，首次启动不会导入旧数据或 Preview 样例。V2 起长期保留。原 M6 取消，重复事件及 Quick Input 尚未开发。
+应用与样例位于 `%LOCALAPPDATA%\DayFlowPreview\v0.1.3\` 下的 App 和 UserData。Schema 3 继续使用 dayflow-v2.sqlite。请勿复制或指向个人数据库。Q59 空库方案仅用于上一次升级。
 
-[R2 修复报告](docs/reports/v0.1.2-R2.md) · [R2 样例与验收](docs/acceptance/v0.1.2.md) · [路线](futureDev.md) · [上版验收](docs/acceptance/v0.1.1.md)
+[实现与升级报告](docs/reports/v0.1.3.md) · [验收与样例](docs/acceptance/v0.1.3.md) · [路线](futureDev.md) · [v0.1.2 历史](docs/acceptance/v0.1.2.md)
 
-![跨日拖动提示](docs/acceptance/v0.1.2/key/r2-after.png)
+![三组独立滚动列表](docs/acceptance/v0.1.3/key/lists-1050.png)
+
+## 每周重复
+
+在时间和 Notes 之间选择 Mo–Su，可以多选。Only once 清空星期。修改普通事件时，如果当天不在所选星期内，原事件会保留。修改重复实例只会将本次转为独立事件，勾选完成不会脱离系列。Stop repeating 需要确认，历史、已完成项和独立修改均保留。
+
 
 ## 安排一天
 
@@ -14,7 +19,7 @@ Q59 C 采用全新空库 dayflow-v2.sqlite。旧日程、待办和目标保留�
 2. Schedule 右侧 To do list 与 Tasks 是同一份无时间清单。单击空白时段、拖出区间或点右栏 Schedule 的加号创建事件。填写标题与起止时间，按需写 Notes，点击 Save。时间轴与右栏显示同一个事件。待办、事件与目标步骤即使同名也相互独立。
 3. 整体拖动按 15 分钟吸附，拖动上下边缘分别调整起止。其他事件不会自动顺延。双击任一视图编辑，悬停带备注的条目查看预览。短事件空间不足时用编辑器精确调时。Fit day 恢复约 08:00–22:00，滚动可看凌晨。遇时间冲突先核对最新显示再拖动。
 4. Tasks → Goals 添加目标和步骤。每一步权重相等，空目标为 0%。勾选后两页同步。Delete goal 需确认并删除其步骤。应用无业务撤销或重做。输入框内 Ctrl+Z/Y 和 Delete 编辑文字。任务、步骤、事件直接删除。选中事件并离开输入框后 Delete 删除事件，Esc 关闭编辑框。
-5. 每天固定 24 小时，换区不改变输入。事件可超过一天。右栏勾选变绿，取消恢复原色。Scheduled Time 合并当日重叠时段，包含完成项。
+5. 每天固定 24 小时，换区不改变输入。事件可超过一天。右栏勾选变绿，取消恢复原色。右栏三块独立滚动。点时间轴事件，可定位对应日程行。
 6. 过去未完成的待办自动追加到当地今天。悬停或聚焦浅紫箭头查看原计划日。今天跨日跟随，浏览其他日期保留选择。等待 Saved 再关闭。
 
 ![v0.1.0 历史合成目标与进度](docs/acceptance/M5/key/goals.png)
