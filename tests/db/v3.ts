@@ -8,7 +8,7 @@ import {readFileSync} from 'node:fs'
 export function verifyV3(dir:string){
  const path=join(dir,'upgrade.sqlite')
  let db=new Database(path)
- db.exec(readFileSync('tests/db/v2-schema.sql','utf8'))
+ db.exec(readFileSync('tests/db/v2-schema.sql','utf8').replaceAll('\r\n','\n'))
  db.exec(`INSERT INTO goals VALUES('g','Study');
  INSERT INTO goal_steps VALUES('s','g','SQL',3,99);
  INSERT INTO settings VALUES('timeFormat','"24h"');

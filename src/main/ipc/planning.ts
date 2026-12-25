@@ -1,3 +1,4 @@
+import {Imports} from '../services/imports'
 import {today,bounds} from '../../shared/civil'
 import { ipcMain, type BrowserWindow } from 'electron'
 import type Database from 'better-sqlite3'
@@ -14,9 +15,13 @@ function validated<A extends unknown[], T>(schema: z.ZodType<A>, run: (...args:A
 
 function handlers(db: Database.Database) {
   const service = new PlanningService(db)
+  const imports=new Imports(db)
   const key = z.literal('timeFormat')
   const format = z.enum(['12h','24h'])
   return {
+    'import:inspect': validated(z.tuple([z.string()]),raw=>imports.inspect(raw)),
+    'import:commit': validated(z.tuple([z.string(),z.string(),z.record(z.string().regex(/^[1-9]\d*$/),z.enum(['skip','create']))]),
+      (raw,token,choices)=>imports.commit(raw,token,choices)),
     'tasks:rollover': validated(z.tuple([]),()=>service.write(s=>{
       const date=today()
       return {date,moved:s.tasks.rollover(date)}
