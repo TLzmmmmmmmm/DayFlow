@@ -12,9 +12,10 @@ export async function observe(app:ElectronApplication,page:Page) {
     for (const channel of ['events:update','events:list']) {
       const handler = handlers.get(channel)
       if (!handler) throw Error('Missing '+channel)
-      handlers.set(channel,(sender:unknown,...args:unknown[]) => {
-        const result = handler(sender,...args)
-        calls.push({time:Date.now(),channel,args,ok:result.ok})
+      handlers.set(channel,async(sender:unknown,...args:unknown[]) => {
+        const time=Date.now()
+        const result = await handler(sender,...args)
+        calls.push({time,channel,args,ok:result.ok})
         return result
       })
     }

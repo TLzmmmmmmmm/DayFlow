@@ -22,7 +22,13 @@ test('fresh profile is empty and exposes only validated planning operations', as
         api['events:update'](crypto.randomUUID(),{title:'missing'}),
         api['goals:delete']('invalid',[]),
         api['goals:delete'](crypto.randomUUID(),['invalid']),
-        api['settings:set']('../file' as 'timeFormat','24h')
+        api['settings:set']('../file' as 'timeFormat','24h'),
+        api['import:inspect']('NO_EVENTS'),
+        api['import:commit']('2027-01-05\n09:00-10:00 X','bad',{2:'overwrite' as 'skip'}),
+        api['preferences:save'](false as unknown as string),
+        api['context:summary']({from:'2027-01-05',to:'2027-01-01',notes:false,purpose:'planning'}),
+        api['context:copy']({from:'2027-01-05',to:'2027-01-06',notes:false,purpose:'unknown' as 'analysis'},'bad'),
+        api['prompt:copy']({from:'invalid',to:'2027-01-05'})
       ])
       return { keys:Object.keys(api).sort(), rejected:invalid.every(x => !x.ok),
         events:await api['events:list'](0,100) }
@@ -30,7 +36,8 @@ test('fresh profile is empty and exposes only validated planning operations', as
     expect(result.rejected).toBe(true)
     expect(result.keys).toEqual(['tasks:list','tasks:create','tasks:update','tasks:delete','tasks:setCompleted','tasks:reorder',
       'tasks:rollover','events:today','events:series','events:list','events:create','events:update','events:delete','goals:list','goals:create','goals:delete','goals:rename',
-      'goals:addStep','goals:renameStep','goals:removeStep','goals:setStepCompleted','settings:get','settings:set'].sort())
+      'goals:addStep','goals:renameStep','goals:removeStep','goals:setStepCompleted','settings:get','settings:set',
+      'import:inspect','import:commit','context:copy','context:summary','preferences:get','preferences:save','prompt:copy'].sort())
     expect(result.events).toEqual({ok:true,data:[]})
   } finally {await app.close()}
 })
