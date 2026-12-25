@@ -1,12 +1,16 @@
-# DayFlow · v0.1.3 Preview
+# DayFlow · v0.1.3-R2 Preview
 
-Windows 本地日计划工具。正式版仍为 v0.1.2。请从桌面 **DayFlow v0.1.3 Preview** 打开隔离预览，勿启动安装包或未重命名的打包程序。
+Windows 本地日计划工具。正式版仍为 v0.1.2。请从桌面 **DayFlow v0.1.3-R2 Preview** 打开隔离预览，勿启动安装包或未重命名的打包程序。
 
-应用与样例位于 `%LOCALAPPDATA%\DayFlowPreview\v0.1.3\` 下的 App 和 UserData。Schema 3 继续使用 dayflow-v2.sqlite。请勿复制或指向个人数据库。Q59 空库方案仅用于上一次升级。
+应用与样例位于 `%LOCALAPPDATA%\DayFlowPreview\v0.1.3-R2\` 下的 App 和 UserData。Schema 3 继续使用 dayflow-v2.sqlite。请勿复制或指向个人数据库。Q59 空库方案仅用于上一次升级。
 
-[实现与升级报告](docs/reports/v0.1.3.md) · [验收与样例](docs/acceptance/v0.1.3.md) · [路线](futureDev.md) · [v0.1.2 历史](docs/acceptance/v0.1.2.md)
+[实现与升级报告](docs/reports/v0.1.3-R2.md) · [验收与样例](docs/acceptance/v0.1.3.md) · [路线](futureDev.md) · [v0.1.2 历史](docs/acceptance/v0.1.2.md)
 
 ![三组独立滚动列表](docs/acceptance/v0.1.3/key/lists-1050.png)
+
+## R2 复验
+
+在 2027 年 1 月 6 日查看 Lab 与 Night train。跨日时间以查看日为基准，悬停显示完整日期。Reading 已设置未来停止范围，可从更早的实例再次停止。详见[样例和复验步骤](docs/acceptance/v0.1.3.md)。首轮 Preview 与其数据独立保留。
 
 ## 每周重复
 
