@@ -1,3 +1,4 @@
+import {verifyContext} from './contexts'
 import {verifyImports} from './imports'
 import {verifyEarlierStop} from './earlier-stop'
 import {verifyV3} from './v3'
@@ -18,6 +19,7 @@ import { Goals } from '../../src/main/db/goal-repository'
 import { PlanningService } from '../../src/main/services/planning-service'
 
 function run() {
+  verifyContext(app.getPath('userData'))
   verifyImports(app.getPath('userData'))
   verifyEarlierStop(app.getPath('userData'))
   verifyV3(app.getPath('userData'))

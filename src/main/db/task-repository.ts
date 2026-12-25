@@ -12,6 +12,12 @@ function task(row: unknown): Task {
 }
 
 export class Tasks extends Repository {
+  inclusive(from:string,to:string) {
+    day.parse(from)
+    day.parse(to)
+    if(from>to)throw Error('Invalid range')
+    return this.db.prepare(columns+' WHERE plan_date>=? AND plan_date<=? ORDER BY plan_date,sort_order,id').all(from,to).map(task)
+  }
   list(start:string,end:string) {
     dateRange.parse([start,end])
     return this.db.prepare(columns + ' WHERE plan_date>=? AND plan_date<? ORDER BY plan_date,sort_order,id').all(start,end).map(task)

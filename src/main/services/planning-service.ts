@@ -9,7 +9,7 @@ function repositories(db: Database.Database) {
 
 export class PlanningService {
   readonly lists: {
-    tasks: Pick<Tasks,'list'>
+    tasks: Pick<Tasks,'list'|'inclusive'>
     events: Pick<Events,'list'>
     goals: Pick<Goals,'list'>
   }

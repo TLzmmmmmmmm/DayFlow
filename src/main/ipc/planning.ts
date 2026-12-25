@@ -1,3 +1,6 @@
+import {clipboard} from 'electron'
+import {Contexts} from '../services/contexts'
+import {calendarPrompt} from '../../shared/context'
 import {Imports} from '../services/imports'
 import {today,bounds} from '../../shared/civil'
 import { ipcMain, type BrowserWindow } from 'electron'
@@ -15,10 +18,26 @@ function validated<A extends unknown[], T>(schema: z.ZodType<A>, run: (...args:A
 
 function handlers(db: Database.Database) {
   const service = new PlanningService(db)
+  const contexts=new Contexts(db)
+  const range=z.strictObject({from:day,to:day})
+  const query=range.extend({notes:z.boolean(),purpose:z.enum(['planning','analysis','calendar'])})
   const imports=new Imports(db)
   const key = z.literal('timeFormat')
   const format = z.enum(['12h','24h'])
   return {
+    'preferences:get':validated(z.tuple([]),()=>contexts.get()),
+    'preferences:save':validated(z.tuple([z.string()]),s=>contexts.save(s)),
+    'context:summary':validated(z.tuple([query]),q=>{
+      const {counts,token}=contexts.build(q)
+      return {counts,token}
+    }),
+    'context:copy':validated(z.tuple([query,z.string()]),(q,token)=>{
+      const result=contexts.build(q)
+      if(result.token!==token)return false
+      clipboard.writeText(result.text)
+      return true
+    }),
+    'prompt:copy':validated(z.tuple([range]),r=>clipboard.writeText(calendarPrompt(r))),
     'import:inspect': validated(z.tuple([z.string()]),raw=>imports.inspect(raw)),
     'import:commit': validated(z.tuple([z.string(),z.string(),z.record(z.string().regex(/^[1-9]\d*$/),z.enum(['skip','create']))]),
       (raw,token,choices)=>imports.commit(raw,token,choices)),
