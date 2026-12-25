@@ -12,7 +12,7 @@ import { matchesDrop, matchesRelease, gestureOrigin } from './resize-guard'
 import FullCalendar from '@fullcalendar/react'
 import timeGridPlugin from '@fullcalendar/timegrid'
 import interactionPlugin from '@fullcalendar/interaction'
-import { eventTime, type ScheduleEvent } from '../../shared/schedule'
+import { crossesDay,eventTime, type ScheduleEvent } from '../../shared/schedule'
 
 const plugins = [timeGridPlugin, interactionPlugin]
 type Props = {
@@ -145,11 +145,11 @@ export function DayCalendar({ locate, editing, date, events, zoom, selected, set
         const original:ScheduleEvent = event.extendedProps.item
         const item = { ...original, startMin: event.start ? minute(event.start.getTime()/60000) : original.startMin,
           endMin: event.end ? minute(event.end.getTime()/60000) : original.endMin }
-        const label = event.title + ' ' + eventTime(item)
+        const label = event.title + ' ' + eventTime(item,date)
         // The visible edge can stay clipped to midnight even though both
         // endpoints are moving. Show the whole proposed range outside the
         // clipped segment, without changing the committed agenda or snapshot.
-        const spanning = Math.floor(original.startMin/1440)!==Math.floor(original.endMin/1440)
+        const spanning = crossesDay(original)
         const preview = isMirror && isDragging && spanning && container.current
           ? createPortal(
             <span className="move-preview" data-side={localText(original.startMin).startsWith(date)?'top':'bottom'}>
@@ -160,12 +160,12 @@ export function DayCalendar({ locate, editing, date, events, zoom, selected, set
           aria-label={label + (item.repeat?' · '+ruleText(item.repeat.days):'') + (item.notes.trim() ? ' · '+item.notes : '')}
           onKeyDown={e => {
             if (e.key === 'Enter' && !e.repeat) { e.preventDefault(); edit(event.id) }
-          }} title={item.repeat||item.notes.trim()?undefined:label}>
-          <strong><b><i/>{event.title}</b></strong><RepeatIcon item={item}/><NoteIcon notes={item.notes}/><time>{eventTime(item)}</time>{preview}
+          }} title={crossesDay(item)||item.repeat||item.notes.trim()?undefined:label}>
+          <strong><b><i/>{event.title}</b></strong><RepeatIcon item={item}/><NoteIcon notes={item.notes}/><time>{eventTime(item,date)}</time>{preview}
         </div>
       }}
     />}
-    {height > 0 && <CalendarEdges key={'edges:'+date+':'+hour} grid={container} locate={locate}
+    {height > 0 && <CalendarEdges date={date} key={'edges:'+date+':'+hour} grid={container} locate={locate}
       events={displayed} select={setSelected} editing={editing}/>}
     </div>
   </div>

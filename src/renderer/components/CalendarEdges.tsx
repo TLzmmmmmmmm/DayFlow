@@ -6,6 +6,7 @@ export type Locator = (id:string) => void
 type Side = 'earlier'|'later'
 type Groups = Record<Side,string[]>
 type Props = {
+  date: string
   grid: RefObject<HTMLDivElement|null>
   locate: Ref<Locator>
   events: ScheduleEvent[]
@@ -37,7 +38,7 @@ function reveal(view:HTMLElement,rect:DOMRect) {
   view.scrollTo({top:view.scrollTop+shift,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
 }
 
-export function CalendarEdges({grid,locate,events,select,editing}:Props) {
+export function CalendarEdges({date,grid,locate,events,select,editing}:Props) {
   const [groups,setGroups] = useState<Groups>({earlier:[],later:[]})
   const [hover,setHover] = useState<Side>()
   const [busy,setBusy] = useState(false)
@@ -151,7 +152,7 @@ export function CalendarEdges({grid,locate,events,select,editing}:Props) {
       {hover===side && <div role="tooltip" className="note-preview edge-preview">
         <strong>{earlier?'Earlier':'Later'} events</strong>
         {items.slice(0,5).map(item=><div key={item.id} className={appearance(item)}>
-          <i/><time>{eventTime(item)}</time><span>{item.title}</span>
+          <i/><time>{eventTime(item,date)}</time><span>{item.title}</span>
         </div>)}
         {items.length>5 && <small>+{items.length-5} more</small>}
       </div>}

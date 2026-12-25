@@ -116,9 +116,12 @@ for(const [name,a,b,day,delta,zoom,kind,grab] of cases)test('U01 '+name+' existi
     p=await open(app)
     expect(await rows(app)).toEqual(saved)
     await scan()
-    const days=Math.floor(end/1440)-Math.floor(start/1440)
-    const label=localText(start).slice(11)+' – '+localText(end).slice(11)+(days?' +'+days+'d':'')
     for(const v of views){
+      const mark=(n:number)=>{
+        const delta=Math.floor((n-base)/1440)-v.day
+        return localText(n).slice(11)+(delta===0?'':(delta<0?' −':' +')+Math.abs(delta)+'d')
+      }
+      const label=mark(start)+' – '+mark(end)
       expect(v.grid).toEqual(v.time==='0h 00m'?[]:[[item.id,'Night '+label+' · Keep']])
       expect(v.agenda).toEqual(v.time==='0h 00m'?[]:[[item.id,label]])
     }
@@ -195,11 +198,11 @@ for(const scenario of ['J rapid','external conflict','refresh','write failure'])
         end-=30
       }
       await capture(app,p,info,'race')
-      const label=localText(base+start).slice(11)+' – '+localText(base+end).slice(11)+' +1d'
       const expected=[{...original,start_min:base+start,end_min:base+end}]
       for(let pass=0;pass<2;pass++){
         expect(await rows(app)).toEqual(expected)
         for(const i of [0,1]){
+          const label=localText(base+start).slice(11)+(i?' −1d':'')+' – '+localText(base+end).slice(11)+(i?'':' +1d')
           if(i && !pass && scenario==='refresh'){
             await p.getByLabel('Next day').click()
             await pending(p,1)

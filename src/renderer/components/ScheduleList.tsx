@@ -2,9 +2,10 @@ import {useLayoutEffect,useRef} from 'react'
 import { RepeatIcon, NoteIcon, PanelAdd } from './EventDetails'
 import {appearance} from '../../shared/schedule'
 import {Completion} from './TitleFields'
-import { eventTime, type ScheduleEvent } from '../../shared/schedule'
+import { crossesDay,eventTime, type ScheduleEvent } from '../../shared/schedule'
 
 type Props = {
+  date:string
   selection:number
   complete:(item:ScheduleEvent,done:boolean)=>Promise<import('../../shared/types').Result<unknown>>
   create: () => void
@@ -14,7 +15,7 @@ type Props = {
   setSelected: (id: string) => void
 }
 
-export function ScheduleList({selection,events,complete,selected, setSelected,create,edit}: Props) {
+export function ScheduleList({date,selection,events,complete,selected, setSelected,create,edit}: Props) {
   const list=useRef<HTMLDivElement>(null)
   useLayoutEffect(()=>{
     const box=list.current
@@ -29,13 +30,13 @@ export function ScheduleList({selection,events,complete,selected, setSelected,cr
     <div ref={list} className="agenda-items">
     {events.map(item =>
       <div key={item.id} className={'agenda-row '+appearance(item)}>
-        <Completion name={'Complete '+item.title} done={item.completed} save={done=>complete(item,done)}/>
-        <button data-id={item.id}
+        <Completion name={'Complete '+item.title+(crossesDay(item)?' '+eventTime(item,date):'')} done={item.completed} save={done=>complete(item,done)}/>
+        <button data-id={item.id} data-cross-day={crossesDay(item)||undefined}
         data-start-min={item.startMin} data-end-min={item.endMin}
-        title={item.repeat||item.notes.trim()?undefined:item.title+' '+eventTime(item)} onDoubleClick={() => edit(item.id)}
+        title={crossesDay(item)||item.repeat||item.notes.trim()?undefined:item.title+' '+eventTime(item,date)} onDoubleClick={() => edit(item.id)}
         aria-pressed={selected === item.id} onClick={() => setSelected(item.id)}>
         <i/><div className="agenda-title"><span>{item.title}</span><RepeatIcon item={item}/><NoteIcon notes={item.notes}/></div>
-        <time>{eventTime(item)}</time>
+        <time>{eventTime(item,date)}</time>
       </button></div>
     )}
     {!events.length && <p>No events</p>}

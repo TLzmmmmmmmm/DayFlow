@@ -346,3 +346,11 @@ footer .selected-time { display:block; overflow:hidden; white-space:nowrap; text
 .repeat-icon { flex:none; align-self:center; color:var(--tone); pointer-events:none }
 .event .repeat-icon { height:1em; width:1em }
 .event:not(.show-repeat) .repeat-icon { display:none }
+
+/* Cross-day ranges share a line with the title only when both fit. */
+.agenda-row { container-type:inline-size }
+@container (max-width:330px) {
+  .agenda-row button[data-cross-day] { grid-template-columns:6px minmax(0,1fr); row-gap:2px }
+  .agenda-row button[data-cross-day] i { grid-row:1/3 }
+  .agenda-row button[data-cross-day] time { grid-column:2; justify-self:start }
+}

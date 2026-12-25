@@ -1,6 +1,6 @@
 import {ruleText} from '../../shared/recurrence'
 import {useEffect,useLayoutEffect,useRef,useState} from 'react'
-import {eventTime,type ScheduleEvent} from '../../shared/schedule'
+import {crossesDay,hoverTime,type ScheduleEvent} from '../../shared/schedule'
 
 export function PanelAdd({label,add}:{label:string,add:()=>void}) {
   return <button className="panel-add" aria-label={label} onClick={add}>
@@ -26,7 +26,7 @@ export function NoteIcon({notes}:{notes:string}) {
 }
 
 type Hover = {id:string,x:number,y:number}
-export function NotePreview({events}:{events:ScheduleEvent[]}) {
+export function NotePreview({events,date}:{date:string,events:ScheduleEvent[]}) {
   const [hover,setHover]=useState<Hover>()
   const tip=useRef<HTMLDivElement>(null)
   const item=events.find(e=>e.id===hover?.id)
@@ -74,11 +74,11 @@ export function NotePreview({events}:{events:ScheduleEvent[]}) {
     el.style.left=Math.max(8,Math.min(hover.x+14,innerWidth-width-8))+'px'
     el.style.top=Math.max(8,hover.y+height+22<=innerHeight?hover.y+14:hover.y-height-12)+'px'
   },[hover,item])
-  if (!item?.repeat&&!item?.notes.trim()) return null
+  if (!item||(!crossesDay(item)&&!item.repeat&&!item.notes.trim())) return null
   return <div ref={tip} role="tooltip" className="note-preview">
     <strong>{item.title}</strong>
-    <small>{eventTime(item)}</small>
+    <small>{hoverTime(item,date)}</small>
     {item.repeat&&<small>{ruleText(item.repeat.days)}</small>}
-    <p>{item.notes.slice(0,600)}{item.notes.length>600?'…':''}</p>
+    {item.notes.trim()&&<p>{item.notes.slice(0,600)}{item.notes.length>600?'…':''}</p>}
   </div>
 }

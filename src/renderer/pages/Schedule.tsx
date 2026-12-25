@@ -38,7 +38,7 @@ export function Schedule({date, select, planning, openGoal}: Props) {
       planning.calendar.setSelected(undefined)
     }
   }}>
-    {!editor && <NotePreview key={date.toISODate()} events={planning.calendar.events}/>}
+    {!editor && <NotePreview date={planning.checklist.date} key={date.toISODate()} events={planning.calendar.events}/>}
     {editor && <EventEditor seed={editor} planning={planning}
       close={() => setEditor(undefined)}/>}
     <section className="center">
@@ -55,7 +55,7 @@ export function Schedule({date, select, planning, openGoal}: Props) {
       <footer>
         <span className="save-state" aria-live="polite">{planning.status || 'Local SQLite'}</span>
         {selected && selected.endMin-selected.startMin <= 15
-          ? <span className="selected-time" title={selected.title}>{eventTime(selected)} · {selected.title}</span>
+          ? <span className="selected-time" title={selected.title}>{eventTime(selected,planning.checklist.date)} · {selected.title}</span>
           : <span>Drag to create · Double-click to edit</span>}
       </footer>
     </section>
@@ -64,7 +64,7 @@ export function Schedule({date, select, planning, openGoal}: Props) {
         <h3><span>☑</span>To do list</h3>
         <TaskList key={planning.checklist.date} {...planning.checklist}/>
       </section>
-      <ScheduleList selection={selection} key={planning.checklist.date} create={() => create()} edit={edit} {...planning.calendar}
+      <ScheduleList date={planning.checklist.date} selection={selection} key={planning.checklist.date} create={() => create()} edit={edit} {...planning.calendar}
         setSelected={id => { planning.calendar.setSelected(id); locate.current?.(id) }}/>
       <GoalPanel goals={planning.goals} open={openGoal}/>
     </div>

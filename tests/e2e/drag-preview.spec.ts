@@ -134,7 +134,7 @@ test('23:00 to 01:00 remains one event on both dates', async ({}, info) => {
     const time = page.locator('.agenda [data-id=a0000000-0000-4000-8000-000000000001] time')
     await expect(time).toHaveText('23:00 – 01:00 +1d')
     await page.getByLabel('Next day').click()
-    await expect(time).toHaveText('23:00 – 01:00 +1d')
+    await expect(time).toHaveText('23:00 −1d – 01:00')
     await expect(study).toHaveCount(1)
     await expect(page.locator('.agenda [data-id]')).toHaveCount(1)
   } finally { await app.close() }
