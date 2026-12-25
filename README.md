@@ -1,10 +1,10 @@
-# DayFlow · v0.1.3-R2 Preview
+# DayFlow · v0.1.3
 
-Windows 本地日计划工具。正式版仍为 v0.1.2。请从桌面 **DayFlow v0.1.3-R2 Preview** 打开隔离预览，勿启动安装包或未重命名的打包程序。
+Windows 本地日计划工具。正式入口为 DayFlow。原地升级保留个人数据，在 dayflow-v2.sqlite 内增量升级至 Schema 3。
 
-应用与样例位于 `%LOCALAPPDATA%\DayFlowPreview\v0.1.3-R2\` 下的 App 和 UserData。Schema 3 继续使用 dayflow-v2.sqlite。请勿复制或指向个人数据库。Q59 空库方案仅用于上一次升级。
+[正式批准记录](docs/reports/v0.1.3-approval.md) · [构建与回归](docs/reports/v0.1.3-R2.md) · [验收](docs/acceptance/v0.1.3.md) · [路线](futureDev.md)
 
-[实现与升级报告](docs/reports/v0.1.3-R2.md) · [验收与样例](docs/acceptance/v0.1.3.md) · [路线](futureDev.md) · [v0.1.2 历史](docs/acceptance/v0.1.2.md)
+隔离 Preview 使用单独的 UserData，请勿复制或指向个人数据库。
 
 ![三组独立滚动列表](docs/acceptance/v0.1.3/key/lists-1050.png)
 
