@@ -3,7 +3,7 @@ import type { PlanningAPI } from '../shared/types'
 
 const channels = [
   'tasks:rollover','tasks:list','tasks:create','tasks:update','tasks:delete','tasks:reorder','tasks:setCompleted',
-  'events:list','events:create','events:update','events:delete',
+  'events:today','events:series','events:list','events:create','events:update','events:delete',
   'goals:list','goals:create','goals:delete','goals:rename','goals:addStep','goals:renameStep','goals:removeStep','goals:setStepCompleted',
   'settings:get','settings:set'
 ] as const satisfies readonly (keyof PlanningAPI)[]

@@ -1,3 +1,4 @@
+import type {SeriesCommand} from '../../shared/schemas'
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import type { DateTime } from 'luxon'
 import type { Goal, Task, Result } from '../../shared/types'
@@ -121,7 +122,14 @@ export function usePlanning(date: DateTime<true>) {
       .sort((a,b) => a.startMin-b.startMin || a.id.localeCompare(b.id))
     return {...view,events}
   }
-  function saveEvent(draft:EventDraft,seed?:ScheduleEvent) {
+  function series(command:SeriesCommand) {
+    return save(api['events:series'](command,day),(view,result)=>
+      view.day===day?{...view,events:result.events}:view
+    ).then(result=>result.ok?{ok:true as const,data:result.data.item}:result)
+  }
+  function saveEvent(draft:EventDraft,seed?:ScheduleEvent,days:number[]=[]) {
+    if(days.length)return series({action:'repeat',draft,days,seed})
+    if(seed?.repeat)return series({action:'edit',draft,seed})
     if (!seed) return save(api['events:create'](draft),eventSaved)
     // Compare against what opened the dialog, never the latest React snapshot.
     // The repository merges with the current row inside the write transaction.
@@ -139,7 +147,8 @@ export function usePlanning(date: DateTime<true>) {
     compare('endMin')
     return save(api['events:update'](seed.id,patch,expected),eventSaved)
   }
-  function deleteEvent(id:string) {
+  function deleteEvent(id:string,seed=visible?.events.find(item=>item.id===id)) {
+    if(seed?.repeat)return series({action:'delete',seed})
     return save(api['events:delete'](id),view =>
       ({...view,events:view.events.filter(event => event.id !== id)}))
   }
@@ -169,9 +178,9 @@ export function usePlanning(date: DateTime<true>) {
     status:pendingWrites ? 'Saving…' : lastWrite,
     error:(visible && rollError) || error || timeError || (visible && readError ? 'Could not refresh local data. Reload to check the latest state.' : ''),
     dismiss:() => { setRollError(''); setError(''); setTimeError(''); if (visible) setFailedDay(undefined) },
-    saveEvent,deleteEvent,
+    series,saveEvent,deleteEvent,
     calendar: {
-      complete:(event:ScheduleEvent,done:boolean)=>save(api['events:update'](event.id,{completed:done},{completed:!done}),eventSaved),
+      complete:(event:ScheduleEvent,done:boolean)=>event.repeat?series({action:'complete',seed:event,done}):save(api['events:update'](event.id,{completed:done},{completed:!done}),eventSaved),
       events:visible?.events ?? [],selected:visible?.events.some(e => e.id===selected) ? selected : undefined,
       setSelected,onRangeChange,reportTimeError:setTimeError,
       clearSaved:() => {

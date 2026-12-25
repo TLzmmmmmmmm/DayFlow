@@ -29,7 +29,7 @@ test('fresh profile is empty and exposes only validated planning operations', as
     })
     expect(result.rejected).toBe(true)
     expect(result.keys).toEqual(['tasks:list','tasks:create','tasks:update','tasks:delete','tasks:setCompleted','tasks:reorder',
-      'tasks:rollover','events:list','events:create','events:update','events:delete','goals:list','goals:create','goals:delete','goals:rename',
+      'tasks:rollover','events:today','events:series','events:list','events:create','events:update','events:delete','goals:list','goals:create','goals:delete','goals:rename',
       'goals:addStep','goals:renameStep','goals:removeStep','goals:setStepCompleted','settings:get','settings:set'].sort())
     expect(result.events).toEqual({ok:true,data:[]})
   } finally {await app.close()}

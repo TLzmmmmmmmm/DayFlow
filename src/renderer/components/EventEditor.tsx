@@ -1,3 +1,4 @@
+import {labels,ruleText,weekday} from '../../shared/recurrence'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { useComposition } from '../hooks/useShortcuts'
 import { parseMinute, localText } from '../../shared/civil'
@@ -37,6 +38,31 @@ export function EventEditor({seed,planning,close}:Props) {
 
   const startMin=parseMinute(start)
   const endMin=parseMinute(end)
+  const [days,setDays]=useState<number[]>([])
+  const [confirmDate,setConfirmDate]=useState('')
+  async function stop(){
+    if(!item||busy.current)return
+    if(title!==item.title||notes!==item.notes||start!==initial||end!==localText(item.endMin)){
+      setStorageError('Save or discard your edits before stopping the series.')
+      return
+    }
+    busy.current=true
+    setSaving(true)
+    setStorageError('')
+    try{
+      const clock=await window.dayflow['events:today']()
+      if(!clock.ok){setStorageError(clock.error.message);return}
+      if(clock.data!==confirmDate){setConfirmDate(clock.data);return}
+      const result=await planning.series({action:'stop',date:confirmDate,seed:item})
+      if(result.ok)close()
+      else {planning.dismiss();setStorageError(result.error.message)}
+    }finally{busy.current=false;setSaving(false)}
+  }
+  function cancel(){
+    if(busy.current)return
+    if(confirmDate){setConfirmDate('');setStorageError('')}
+    else close()
+  }
   function validate(){
     if (!title.trim()) return 'Enter an event title.'
     if(startMin===undefined || endMin===undefined) return 'Enter valid start and end dates and times.'
@@ -54,8 +80,8 @@ export function EventEditor({seed,planning,close}:Props) {
     busy.current = true
     setSaving(true)
     const result = remove && item
-      ? await planning.deleteEvent(item.id)
-      : await planning.saveEvent({title:title.trim(),startMin:startMin!,endMin:endMin!,notes},item)
+      ? await planning.deleteEvent(item.id,item)
+      : await planning.saveEvent({title:title.trim(),startMin:startMin!,endMin:endMin!,notes},item,days)
     busy.current = false
     setSaving(false)
     if (result.ok) {
@@ -69,8 +95,9 @@ export function EventEditor({seed,planning,close}:Props) {
   }
 
   return <dialog {...ime.handlers} className="event-editor" ref={dialog} aria-labelledby="editor-heading"
-    onCancel={e => { e.preventDefault(); if (!busy.current) close() }}
+    onCancel={e => { e.preventDefault(); cancel() }}
     onKeyDown={e => {
+      if(confirmDate)return
       if (ime.composing(e.nativeEvent)) {
         if (e.key === 'Escape') e.preventDefault()
         return
@@ -80,6 +107,17 @@ export function EventEditor({seed,planning,close}:Props) {
         if (!e.repeat) void submit()
       }
     }}>
+    {confirmDate?<div className="stop-confirm">
+      <h2 id="editor-heading">Stop repeating?</h2>
+      <p>{initial.slice(0,10)<confirmDate
+        ?'Remove unfinished occurrences starting today? Past, completed and individually edited events will stay.'
+        :'Keep this occurrence and earlier ones. Remove later unfinished occurrences? Completed and individually edited events will stay.'}</p>
+      {storageError&&<p role="alert">{storageError}</p>}
+      <div className="editor-actions">
+        <button disabled={saving} onClick={cancel} autoFocus>Cancel</button>
+        <button disabled={saving} className="save-event" onClick={stop}>Stop repeating</button>
+      </div>
+    </div>:<>
     <header><h2 id="editor-heading">{item ? 'Edit event' : 'New event'}</h2>
       <button aria-label="Close editor" disabled={saving} onClick={close}>×</button>
     </header>
@@ -93,6 +131,20 @@ export function EventEditor({seed,planning,close}:Props) {
       <label>End<input type="datetime-local" value={end} readOnly={saving}
         onChange={e => { follow.current = false; setEnd(e.target.value) }}/></label>
     </div>
+    {item?.repeat?<div className="repeat-summary">
+      <span>{ruleText(item.repeat.days)}</span>
+      {item.repeat.stopped?<small>Stopped</small>:
+        <button disabled={saving} onClick={stop}>Stop repeating</button>}
+    </div>:<>
+      <div className="weekdays" role="group" aria-label="Repeat">
+        <button disabled={saving} aria-pressed={!days.length} onClick={()=>setDays([])}>Only once</button>
+        {labels.map((name,i)=><button key={name} disabled={saving} aria-pressed={days.includes(i+1)}
+          onClick={()=>setDays(old=>old.includes(i+1)?old.filter(n=>n!==i+1):[...old,i+1])}>
+          {name.slice(0,2)}</button>)}
+      </div>
+      {item&&days.length>0&&startMin!==undefined&&!days.includes(weekday(startMin))&&
+        <small>Keep this event and repeat on selected days.</small>}
+    </>}
     <label>Notes<textarea rows={2} value={notes} readOnly={saving} placeholder="Optional"
       onChange={e => setNotes(e.target.value)}/></label>
     {attempted && validation && <p role="alert">{validation}</p>}
@@ -102,5 +154,6 @@ export function EventEditor({seed,planning,close}:Props) {
       <button disabled={saving} onClick={close}>Cancel</button>
       <button className="save-event" disabled={saving} onClick={() => void submit()}>{saving ? 'Saving…' : 'Save'}</button>
     </div>
+    </>}
   </dialog>
 }

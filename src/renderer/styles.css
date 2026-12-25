@@ -332,3 +332,13 @@ footer .selected-time { display:block; overflow:hidden; white-space:nowrap; text
 }
 .panels :is(h3,.add-title) { flex:none }
 @media(max-width:770px) { .workspace .panels { height:max(85vh,32rem) } }
+
+.weekdays,.repeat-summary { display:flex; gap:.3rem; align-items:center; flex-wrap:wrap; margin:1rem 0 .35rem }
+.weekdays button,.repeat-summary button {
+  padding:.5rem; border:1px solid #504176; background:#201b3a; color:#cdc8e9; font-size:.88rem
+}
+.weekdays button { flex:auto }
+.weekdays button[aria-pressed=true] { background:#513492; color:white; border-color:#ad8fff }
+.repeat-summary { justify-content:space-between; color:#d5c8f6; font-size:.93rem }
+.repeat-summary button { color:#ffb3bd }
+.stop-confirm p { line-height:1.55; color:#cdc8e9 }

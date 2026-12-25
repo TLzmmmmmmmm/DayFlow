@@ -1,8 +1,8 @@
-import {today} from '../../shared/civil'
+import {today,bounds} from '../../shared/civil'
 import { ipcMain, type BrowserWindow } from 'electron'
 import type Database from 'better-sqlite3'
 import { z } from 'zod'
-import { dateRange, eventRange, taskDraft, eventDraft, patchFields, title, day, id } from '../../shared/schemas'
+import { seriesCommand,dateRange, eventRange, taskDraft, eventDraft, patchFields, title, day, id } from '../../shared/schemas'
 import { GoalConflict } from '../db/goal-repository'
 import { EventConflict } from '../db/event-repository'
 import { OrderConflict } from '../db/task-repository'
@@ -28,6 +28,12 @@ function handlers(db: Database.Database) {
     'tasks:setCompleted': validated(z.tuple([id,z.boolean()]),(k,v) => service.write(s => s.tasks.setCompleted(k,v))),
     'tasks:reorder': validated(z.tuple([day,z.array(id),z.array(id)]),
       (d,ids,expected) => service.write(s => s.tasks.reorder(d,ids,expected))),
+    'events:today': validated(z.tuple([]),()=>today()),
+    'events:series': validated(z.tuple([seriesCommand,day]),(command,date)=>service.write(s=>{
+      const item=s.events.series(command)
+      const {startMin,endMin}=bounds(date)
+      return {item,events:s.events.list(startMin,endMin)}
+    })),
     'events:list': validated(eventRange,(a,b) => service.lists.events.list(a,b)),
     'events:create': validated(z.tuple([eventDraft]),d => service.write(s => s.events.create(d))),
     'events:update': validated(z.union([
