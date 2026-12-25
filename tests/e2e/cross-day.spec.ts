@@ -89,7 +89,7 @@ for(const [name,a,b,day,delta,zoom,kind,grab] of cases)test('U01 '+name+' existi
     const result=await capture(app,p,info,'gesture')
     const start=base+a+(kind==='end'?0:delta),end=base+b+(kind==='start'?0:delta)
     const saved=await rows(app)
-    const views:{day:number,time:string,total:string|null|undefined,grid:(string|null)[][],agenda:(string|null|undefined)[][]}[]=[]
+    const views:{day:number,time:string,grid:(string|null)[][],agenda:(string|null|undefined)[][]}[]=[]
     async function scan(){
       for(let i=0;i<=Math.floor(b/1440);i++){
         await select(p,i)
@@ -99,7 +99,6 @@ for(const [name,a,b,day,delta,zoom,kind,grab] of cases)test('U01 '+name+' existi
         const read=await p.evaluate(()=>({
           grid:[...document.querySelectorAll('.fc-event .event')].map(el=>[el.getAttribute('data-id'),el.getAttribute('aria-label')]),
           agenda:[...document.querySelectorAll('.agenda [data-id]')].map(el=>[el.getAttribute('data-id'),el.querySelector('time')?.textContent]),
-          total:document.querySelector('.scheduled strong')?.textContent
         }))
         views.push({day:i,...read,time})
       }
@@ -120,7 +119,6 @@ for(const [name,a,b,day,delta,zoom,kind,grab] of cases)test('U01 '+name+' existi
     const days=Math.floor(end/1440)-Math.floor(start/1440)
     const label=localText(start).slice(11)+' – '+localText(end).slice(11)+(days?' +'+days+'d':'')
     for(const v of views){
-      expect(v.total).toBe(v.time)
       expect(v.grid).toEqual(v.time==='0h 00m'?[]:[[item.id,'Night '+label+' · Keep']])
       expect(v.agenda).toEqual(v.time==='0h 00m'?[]:[[item.id,label]])
     }
@@ -201,7 +199,7 @@ for(const scenario of ['J rapid','external conflict','refresh','write failure'])
       const expected=[{...original,start_min:base+start,end_min:base+end}]
       for(let pass=0;pass<2;pass++){
         expect(await rows(app)).toEqual(expected)
-        for(const [i,n] of [1440-start,end-1440].entries()){
+        for(const i of [0,1]){
           if(i && !pass && scenario==='refresh'){
             await p.getByLabel('Next day').click()
             await pending(p,1)
@@ -209,7 +207,6 @@ for(const scenario of ['J rapid','external conflict','refresh','write failure'])
           }else if(i)await select(p,i)
           await expect(p.locator('.agenda time')).toHaveText(label)
           await expect(p.locator('.fc-event .event')).toHaveAttribute('aria-label','Train '+label+' · Stay')
-          await expect(p.locator('.scheduled strong')).toHaveText(Math.floor(n/60)+'h '+String(n%60).padStart(2,'0')+'m')
         }
         if(!pass){
           await app.close()

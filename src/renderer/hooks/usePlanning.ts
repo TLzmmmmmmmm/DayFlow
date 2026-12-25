@@ -2,7 +2,7 @@ import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import type { DateTime } from 'luxon'
 import type { Goal, Task, Result } from '../../shared/types'
 import type { EventDraft, ScheduleEvent } from '../../shared/schedule'
-import { bounds, scheduledMinutes, today } from '../../shared/civil'
+import { bounds, today } from '../../shared/civil'
 import { latestOnly } from './latest'
 
 const rangeConflict = 'Event time changed. Check the latest schedule and drag again.'
@@ -171,7 +171,6 @@ export function usePlanning(date: DateTime<true>) {
     dismiss:() => { setRollError(''); setError(''); setTimeError(''); if (visible) setFailedDay(undefined) },
     saveEvent,deleteEvent,
     calendar: {
-      duration:visible&&!readError?scheduledMinutes(day,visible.events):undefined,
       complete:(event:ScheduleEvent,done:boolean)=>save(api['events:update'](event.id,{completed:done},{completed:!done}),eventSaved),
       events:visible?.events ?? [],selected:visible?.events.some(e => e.id===selected) ? selected : undefined,
       setSelected,onRangeChange,reportTimeError:setTimeError,

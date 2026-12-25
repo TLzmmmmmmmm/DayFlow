@@ -62,7 +62,7 @@ export function Schedule({date, select, planning, openGoal}: Props) {
         <h3><span>☑</span>To do list</h3>
         <TaskList key={planning.checklist.date} {...planning.checklist}/>
       </section>
-      <ScheduleList create={() => create()} edit={edit} {...planning.calendar}
+      <ScheduleList key={planning.checklist.date} create={() => create()} edit={edit} {...planning.calendar}
         setSelected={id => { planning.calendar.setSelected(id); locate.current?.(id) }}/>
       <GoalPanel goals={planning.goals} open={openGoal}/>
     </div>

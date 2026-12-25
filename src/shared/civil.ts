@@ -26,13 +26,3 @@ export function localClock(now=new Date(Date.now())){
 export function today(){
   return localClock().toISOString().slice(0,10)
 }
-export function scheduledMinutes(day:string,items:readonly {startMin:number,endMin:number}[]){
-  const {startMin,endMin}=bounds(day)
-  let tail:number=startMin,total=0
-  for(const row of [...items].sort((a,b)=>a.startMin-b.startMin)){
-    const end=Math.min(endMin,row.endMin)
-    total+=Math.max(0,end-Math.max(tail,row.startMin))
-    tail=Math.max(tail,end)
-  }
-  return total
-}

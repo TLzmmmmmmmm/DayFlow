@@ -110,8 +110,6 @@ footer { color:var(--muted); font-size:.9rem; border-top:1px solid var(--line); 
 .agenda-row { margin-top:4px; display:flex; align-items:center; gap:3px }
 .agenda-row input { flex:none; accent-color:#66e5a4; width:15px; height:15px; cursor:pointer }
 .agenda-row button[data-id] { flex:1; min-width:0; padding-inline:6px; column-gap:6px }
-.scheduled { display:flex; justify-content:space-between; color:#beb8db; font-size:.87rem; margin:0 .35rem .4rem }
-.scheduled strong { color:#ebe6ff; font-weight:600; font-variant-numeric:tabular-nums }
 .event {
   --fill:color-mix(in srgb,var(--tone) 17%,#100f26);
   height:100%; padding:0 .85rem; gap:.7rem; border-radius:9px;
@@ -323,3 +321,14 @@ footer .selected-time { display:block; overflow:hidden; white-space:nowrap; text
 .edge-exit .edge-chip, .edge-exit .edge-preview { pointer-events:none }
 .edge-exit .edge-preview { display:none }
 @keyframes edge-out { to { opacity:0 } }
+
+/* Cap each panel at intrinsic height so shorter lists yield space. */
+.panels .panel { display:flex; flex-direction:column; min-height:8rem; max-height:max-content; flex:25 0 4rem }
+.panels .todos { flex:30 0 7rem; min-height:11rem }
+.panels .agenda { flex:45 0 4rem }
+.panels .task-list { display:flex; flex-direction:column; min-height:0 }
+.panels :is(.task-rows,.agenda-items,.goal-items) {
+  min-height:0; max-height:none; overflow:auto; scrollbar-width:thin; overscroll-behavior:contain
+}
+.panels :is(h3,.add-title) { flex:none }
+@media(max-width:770px) { .workspace .panels { height:max(85vh,32rem) } }

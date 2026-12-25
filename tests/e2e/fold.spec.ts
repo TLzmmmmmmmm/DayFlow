@@ -32,7 +32,6 @@ test('12-B one wall hour through restart, resize and deletion across zones',asyn
       await expect(p.locator('.fc-timegrid-slot-lane[data-time="01:30:00"]')).toHaveCount(1)
       const row=p.locator('.agenda [data-id="'+id+'"]')
       await expect(row.locator('time')).toHaveText('01:00 – 04:00')
-      await expect(p.locator('.scheduled strong')).toHaveText('3h 00m')
       await row.click()
       if(i===2){
         await p.locator('.fc-timegrid-slots').evaluate(el=>{el.closest('.fc-scroller')!.scrollTop=0})

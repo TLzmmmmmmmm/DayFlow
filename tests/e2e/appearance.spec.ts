@@ -8,7 +8,6 @@ test('12-C D whole 26h event, completion, failure, concurrent edit and original 
   try{
     let p=await app.firstWindow()
     await expect(p.getByPlaceholder('Add a task…')).toBeEnabled()
-    await expect(p.locator('.scheduled strong')).toHaveText('0h 00m')
     const day=await p.locator('.month [aria-pressed=true]').getAttribute('data-date')
     const start=Date.parse(day+'T09:00Z')/60000
     const item=await p.evaluate(async startMin=>{
@@ -21,7 +20,6 @@ test('12-C D whole 26h event, completion, failure, concurrent edit and original 
     const block=()=>p.locator('.fc-event:has(.event)')
     const row=()=>p.locator('.agenda-row')
     await expect(row()).toContainText('09:00 – 11:00 +1d')
-    await expect(p.locator('.scheduled strong')).toHaveText('15h 00m')
     await expect(block().locator('.fc-event-resizer-end')).toHaveCount(0)
     await expect(row()).toHaveClass('agenda-row tone-'+item.colorKey)
     await box().focus()
@@ -33,7 +31,6 @@ test('12-C D whole 26h event, completion, failure, concurrent edit and original 
     await expect(p.locator('dialog')).toHaveCount(0)
     await expect(box()).toBeChecked()
     await p.getByLabel('Next day').click()
-    await expect(p.locator('.scheduled strong')).toHaveText('11h 00m')
     await expect(box()).toBeChecked()
     await expect(block().locator('.fc-event-resizer-start')).toHaveCount(0)
     await p.locator('.agenda [data-id]').dblclick()
@@ -58,10 +55,8 @@ test('12-C D whole 26h event, completion, failure, concurrent edit and original 
     await expect(block()).toHaveClass(new RegExp('tone-'+item.colorKey+'\\b'))
     const saved=await p.evaluate(([a,b])=>window.dayflow['events:list'](a,b),[start,start+1560])
     expect(saved).toMatchObject({ok:true,data:[{...item,updatedAtMs:expect.any(Number),notes:'Updated'}]})
-    await expect(p.locator('.scheduled strong')).toHaveText('15h 00m')
     await p.locator('.agenda [data-id]').dblclick()
     await p.getByRole('button',{name:'Delete event'}).click()
-    await expect(p.locator('.scheduled strong')).toHaveText('0h 00m')
     await p.getByLabel('Next day').click()
     await expect(p.locator('.agenda-row')).toHaveCount(0)
   }finally{await app.close()}
@@ -82,17 +77,14 @@ test('12-B D long middle day has no synthetic handles, adjacent midnight exclude
       }
     },start)
     await p.reload()
-    await expect(p.locator('.scheduled strong')).toHaveText('24h 00m')
     await expect(p.locator('.agenda-row')).toHaveCount(1)
     await p.locator('.agenda [data-id]').click()
     await expect(p.locator('.chosen .fc-event-resizer')).toHaveCount(0)
     await p.getByLabel('Next day').click()
-    await expect(p.locator('.scheduled strong')).toHaveText('24h 00m')
     await p.locator('.agenda [data-id]').click()
     await expect(p.locator('.chosen .fc-event-resizer')).toHaveCount(1)
     await expect(p.locator('.chosen .fc-event-resizer-end')).toHaveCount(1)
     await p.getByLabel('Next day').click()
-    await expect(p.locator('.scheduled strong')).toHaveText('0h 00m')
     await expect(p.locator('.agenda-row')).toHaveCount(0)
   }finally{await app.close()}
 })
@@ -140,7 +132,6 @@ test('12-C palette contrast and completion while a write acknowledgement is dela
     await app.evaluate(({ipcMain})=>Reflect.get(ipcMain,'finishCompletion')())
     await expect(p.locator('.save-state')).toHaveText('Saved')
     await expect(box).not.toBeChecked()
-    await expect(p.locator('.scheduled strong')).toHaveText('12h 00m')
     await p.reload()
     await expect(p.locator('.agenda-row input:checked')).toHaveCount(0)
     await expect(rows).toHaveCount(12)

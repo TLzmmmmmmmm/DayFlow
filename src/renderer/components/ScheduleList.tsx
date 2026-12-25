@@ -1,10 +1,10 @@
+import {useLayoutEffect,useRef} from 'react'
 import { NoteIcon, PanelAdd } from './EventDetails'
 import {appearance} from '../../shared/schedule'
 import {Completion} from './TitleFields'
 import { eventTime, type ScheduleEvent } from '../../shared/schedule'
 
 type Props = {
-  duration?:number
   complete:(item:ScheduleEvent,done:boolean)=>Promise<import('../../shared/types').Result<unknown>>
   create: () => void
   edit: (id:string) => void
@@ -13,10 +13,19 @@ type Props = {
   setSelected: (id: string) => void
 }
 
-export function ScheduleList({events, duration,complete,selected, setSelected,create,edit}: Props) {
+export function ScheduleList({events,complete,selected, setSelected,create,edit}: Props) {
+  const list=useRef<HTMLDivElement>(null)
+  useLayoutEffect(()=>{
+    const box=list.current
+    const row=box?.querySelector('.agenda-row:has([aria-pressed=true])')
+    if(!box||!row)return
+    const area=box.getBoundingClientRect(), rect=row.getBoundingClientRect()
+    if(rect.top<area.top)box.scrollTop+=Math.floor(rect.top-area.top)
+    else if(rect.bottom>area.bottom)box.scrollTop+=Math.ceil(rect.bottom-area.bottom)
+  },[selected])
   return <section className="agenda panel">
     <h3><span>▣</span>Schedule<PanelAdd label="New event" add={create}/></h3>
-    <div className="scheduled">Scheduled Time <strong>{duration===undefined?'—':Math.floor(duration/60)+'h '+String(duration%60).padStart(2,'0')+'m'}</strong></div>
+    <div ref={list} className="agenda-items">
     {events.map(item =>
       <div key={item.id} className={'agenda-row '+appearance(item)}>
         <Completion name={'Complete '+item.title} done={item.completed} save={done=>complete(item,done)}/>
@@ -29,5 +38,6 @@ export function ScheduleList({events, duration,complete,selected, setSelected,cr
       </button></div>
     )}
     {!events.length && <p>No events</p>}
+    </div>
   </section>
 }
