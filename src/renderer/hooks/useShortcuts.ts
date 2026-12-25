@@ -20,7 +20,7 @@ export function shouldHandleShortcut(e:KeyboardEvent) {
   return !e.ctrlKey && e.key === 'Delete'
 }
 
-export function useShortcuts(planning:Planning,schedule:boolean) {
+export function useShortcuts(planning:Planning,schedule:boolean,openInput:()=>void) {
   const {deleteEvent,calendar:{selected,setSelected}} = planning
   const deleting = useRef(false)
   useEffect(() => {
@@ -31,6 +31,13 @@ export function useShortcuts(planning:Planning,schedule:boolean) {
           e.keyCode !== 229 && e.target instanceof HTMLElement &&
           !e.target.matches('input:not([type=checkbox]),textarea,select') && !e.target.isContentEditable) {
         e.preventDefault()
+        return
+      }
+      if(schedule&&e.ctrlKey&&e.key.toLowerCase()==='k'&&!e.defaultPrevented&&!e.isComposing&&
+          e.keyCode!==229&&!e.repeat&&!e.shiftKey&&!e.altKey&&!e.metaKey&&!document.querySelector('dialog[open]')&&
+          !(e.target instanceof HTMLElement&&(e.target.matches('input,textarea,select')||e.target.isContentEditable))){
+        e.preventDefault()
+        openInput()
         return
       }
       if (!shouldHandleShortcut(e)) return
@@ -44,5 +51,5 @@ export function useShortcuts(planning:Planning,schedule:boolean) {
     }
     window.addEventListener('keydown',shortcut)
     return () => window.removeEventListener('keydown',shortcut)
-  },[deleteEvent,schedule,selected,setSelected])
+  },[deleteEvent,schedule,selected,setSelected,openInput])
 }

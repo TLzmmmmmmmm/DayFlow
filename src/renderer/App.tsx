@@ -1,10 +1,12 @@
+import './tools.css'
+import {QuickInput} from './components/QuickInput'
 import {useRollover} from './hooks/useRollover'
 import logo from '../../build/dayflow-logo-final.svg?no-inline'
 import { Tasks } from './pages/Tasks'
 import { usePlanning } from './hooks/usePlanning'
 import { Schedule } from './pages/Schedule'
 import { useShortcuts } from './hooks/useShortcuts'
-import { useState } from 'react'
+import { useEffect,useState } from 'react'
 import { DateNavigator, localToday } from './components/DateNavigator'
 
 export function App() {
@@ -17,7 +19,18 @@ export function App() {
     navigate('tasks')
   }
   useRollover({date,select},planning)
-  useShortcuts(planning,page === 'schedule')
+  const [tool,open]=useState<'input'|'copy'>()
+  const [receipt,notify]=useState('')
+  useEffect(()=>{
+    if(!receipt)return
+    const timer=setTimeout(()=>notify(''),4000)
+    return ()=>clearTimeout(timer)
+  },[receipt])
+  useShortcuts(planning,page === 'schedule',()=>open('input'))
+  const actions=<>
+    <button className="tool-action" disabled={page!=='schedule'} onClick={()=>open('input')} title="Ctrl+K">
+      <b aria-hidden="true">＋</b> Quick Input</button>
+  </>
   return <main>
     {planning.error && <div role="alert" className="storage-error">
       {planning.error}
@@ -33,11 +46,15 @@ export function App() {
         <button aria-current={page === 'tasks' ? 'page' : undefined} onClick={() => openTasks()}>
           <b aria-hidden="true">☑</b> Tasks
         </button>
-        <span><b>◎</b> Insights</span>
+        {actions}
       </nav>
       <DateNavigator date={date} select={select}/>
       <span className="settings"><b>⚙</b> Settings</span>
     </aside>
+    <div className="compact-tools">{actions}</div>
+    {tool==='input'&&<QuickInput date={date.toISODate()} close={()=>open(undefined)}
+      done={s=>{open(undefined);notify(s);void planning.refresh()}}/>}
+    {receipt&&<div className="tool-receipt" role="status">{receipt}</div>}
     {page === 'schedule'
       ? <Schedule openGoal={id => openTasks({id})} date={date} select={select} planning={planning}/>
       : <Tasks goalEntry={goalEntry} planning={planning} date={date} select={select} openSchedule={() => navigate('schedule')}/>}
