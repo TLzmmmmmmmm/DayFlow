@@ -1,0 +1,27 @@
+import {afterLastMinute,localText,minute} from './civil'
+
+export const labels=['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
+export const ruleText=(days:number[])=>'Every '+days.map(i=>labels[i-1]).join(', ')
+export const weekday=(n:number)=>(Math.floor(n/1440)%7+10)%7+1
+
+export function firstMatch(start:number,days:number[]){
+  for(let i=0;i<7;i++){
+    const n=start+i*1440
+    if(days.includes(weekday(n)))return minute(n)
+  }
+  throw RangeError('Invalid weekdays')
+}
+export interface Rule {id:string,first:number,duration:number,days:number[]}
+export function occurrence(id:string,start:number,duration:number){
+  return {id:id+'@'+localText(start).slice(0,10),startMin:minute(start),endMin:minute(start+duration)}
+}
+export function expand(rule:Rule,a:number,b:number){
+  const {first,duration,days,id}=rule
+  const result=[]
+  // First start strictly after a-duration, on the series clock.
+  const offset=Math.max(0,Math.floor((a-duration-first)/1440)+1)
+  for(let n=first+offset*1440;n<b&&n+duration<afterLastMinute;n+=1440){
+    if(days.includes(weekday(n)))result.push(occurrence(id,n,duration))
+  }
+  return result
+}
