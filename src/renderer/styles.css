@@ -342,3 +342,7 @@ footer .selected-time { display:block; overflow:hidden; white-space:nowrap; text
 .repeat-summary { justify-content:space-between; color:#d5c8f6; font-size:.93rem }
 .repeat-summary button { color:#ffb3bd }
 .stop-confirm p { line-height:1.55; color:#cdc8e9 }
+
+.repeat-icon { flex:none; align-self:center; color:var(--tone); pointer-events:none }
+.event .repeat-icon { height:1em; width:1em }
+.event:not(.show-repeat) .repeat-icon { display:none }

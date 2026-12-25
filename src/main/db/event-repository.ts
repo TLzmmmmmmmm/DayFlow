@@ -3,6 +3,9 @@ import type { ScheduleEvent } from '../../shared/schedule'
 import { eventDraft, eventRange, id } from '../../shared/schemas'
 import { Repository } from './rows'
 
+import {EventConflict,SeriesStore} from './series'
+import type {SeriesCommand} from '../../shared/schemas'
+
 const columns = `SELECT id,title,color_key AS colorKey,completed,notes,start_min AS startMin,end_min AS endMin,
   created_at_ms AS createdAtMs,updated_at_ms AS updatedAtMs FROM events`
 type Draft = {title:string,startMin:number,endMin:number,notes:string}
@@ -12,8 +15,6 @@ function decode(value:unknown):ScheduleEvent {
   return {...row,completed:Boolean(row.completed)}
 }
 
-import {EventConflict,SeriesStore} from './series'
-import type {SeriesCommand} from '../../shared/schemas'
 export {EventConflict}
 
 export class Events extends Repository {

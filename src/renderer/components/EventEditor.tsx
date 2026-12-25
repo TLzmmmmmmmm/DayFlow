@@ -56,7 +56,7 @@ export function EventEditor({seed,planning,close}:Props) {
       const result=await planning.series({action:'stop',date:confirmDate,seed:item})
       if(result.ok)close()
       else {planning.dismiss();setStorageError(result.error.message)}
-    }finally{busy.current=false;setSaving(false)}
+    }catch{setStorageError('Cannot check the current day. Retry.')}finally{busy.current=false;setSaving(false)}
   }
   function cancel(){
     if(busy.current)return

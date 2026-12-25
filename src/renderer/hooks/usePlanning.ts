@@ -156,6 +156,15 @@ export function usePlanning(date: DateTime<true>) {
     setSelected(original.id)
     setTimeError('')
     setError(previous => previous === rangeConflict ? '' : previous)
+    if(original.repeat){
+      const draft={title:original.title,notes:original.notes,startMin,endMin}
+      return series({action:'edit',seed:original,draft}).then(result=>{
+        if(result.ok && current.current.toISODate()===day){
+          setSelected(id=>id===original.id?result.data?.id:id)
+        }
+        return result
+      })
+    }
     const expected = {startMin:original.startMin,endMin:original.endMin}
     const request = api['events:update'](original.id,{startMin,endMin},expected).then(result => {
       if (result.ok || result.error.code !== 'EVENT_CONFLICT') return result

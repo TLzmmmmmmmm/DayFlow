@@ -1,3 +1,4 @@
+import {ruleText} from '../../shared/recurrence'
 import {useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {eventTime,type ScheduleEvent} from '../../shared/schedule'
 
@@ -6,6 +7,14 @@ export function PanelAdd({label,add}:{label:string,add:()=>void}) {
     <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none"
       stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M3 8h10M8 3v10"/></svg>
   </button>
+}
+
+export function RepeatIcon({item}:{item:ScheduleEvent}){
+  if(!item.repeat)return null
+  return <svg className="repeat-icon" aria-hidden="true" width="16" height="16"
+    viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M3 9V8a3 3 0 0 1 3-3h10m-3-3 3 3-3 3M17 11v1a3 3 0 0 1-3 3H4m3 3-3-3 3-3"/>
+  </svg>
 }
 
 export function NoteIcon({notes}:{notes:string}) {
@@ -65,10 +74,11 @@ export function NotePreview({events}:{events:ScheduleEvent[]}) {
     el.style.left=Math.max(8,Math.min(hover.x+14,innerWidth-width-8))+'px'
     el.style.top=Math.max(8,hover.y+height+22<=innerHeight?hover.y+14:hover.y-height-12)+'px'
   },[hover,item])
-  if (!item?.notes.trim()) return null
+  if (!item?.repeat&&!item?.notes.trim()) return null
   return <div ref={tip} role="tooltip" className="note-preview">
     <strong>{item.title}</strong>
     <small>{eventTime(item)}</small>
+    {item.repeat&&<small>{ruleText(item.repeat.days)}</small>}
     <p>{item.notes.slice(0,600)}{item.notes.length>600?'…':''}</p>
   </div>
 }

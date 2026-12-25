@@ -1,3 +1,4 @@
+import {today,bounds} from '../../src/shared/civil'
 import {join} from 'node:path'
 import assert from 'node:assert/strict'
 import Database from 'better-sqlite3'
@@ -63,5 +64,54 @@ export function verifyV3(dir:string){
  for(let i=0;i<100;i++)assert.equal(service.lists.events.list(1440*(20000+i),1440*(20001+i)).length,121)
  console.log('13 D2 41 series, 100 day reads, 121 rows/day ms',performance.now()-start)
  assert.equal(db.prepare('SELECT count(*) FROM occurrence_state').pluck().get(),2)
+ const date=today(),base=bounds(date).startMin
+ for(const offset of [-2,0,2]){
+   const title='Stop '+offset
+   const create={...draft,title,startMin:base-3*1440+1380,endMin:base-2*1440+60}
+   service.write(s=>s.events.series({action:'repeat',days,draft:create}))
+   const get=(i:number)=>service.lists.events.list(base+i*1440+1380,base+i*1440+1381).find(e=>e.title===title)
+   const initial=get(offset)!
+   const stop=()=>service.write(s=>s.events.series({action:'stop',seed:initial,date}))
+   const done=service.write(s=>s.events.series({action:'complete',seed:get(5)!,done:true}))!
+   service.write(s=>s.events.series({action:'delete',seed:get(1)!}))
+   const single=get(6)!
+   service.write(s=>s.events.series({action:'edit',seed:single,draft:{...create,startMin:single.startMin,endMin:single.endMin,notes:'Changed'}}))
+   const undone=service.write(s=>s.events.series({action:'complete',seed:get(4)!,done:true}))!
+   service.write(s=>s.events.series({action:'complete',seed:undone,done:false}))
+   assert.throws(()=>service.write(s=>s.events.series({action:'stop',seed:initial,date:'2000-01-01'})))
+   db.exec("CREATE TRIGGER reject BEFORE UPDATE ON series BEGIN SELECT RAISE(ABORT,'stop'); END")
+   assert.throws(stop)
+   assert.ok(get(4))
+   db.exec('DROP TRIGGER reject')
+   stop()
+   assert.throws(stop)
+   assert.ok(get(-1))
+   assert.equal(Boolean(get(0)),offset>=0)
+   assert.equal(get(1),undefined)
+   assert.equal(Boolean(get(2)),offset===2)
+   assert.equal(get(4),undefined)
+   assert.equal(get(5)?.completed,true)
+   assert.equal(get(6)?.notes,'Changed')
+   assert.throws(()=>service.write(s=>s.events.series({action:'complete',seed:done,done:false})))
+   service.write(s=>s.events.series({action:'complete',seed:get(5)!,done:false}))
+   assert.equal(get(5)?.completed,false)
+ }
+ for(const completed of [true,false])for(const match of [true,false]){
+   const original=service.write(s=>s.events.create({...draft,title:'Source'}))
+   const seed=completed?service.write(s=>s.events.update(original.id,{completed},{completed:false})):original
+   const command={action:'repeat' as const,seed,days:[match?4:5],draft:{...draft,title:'Edited'}}
+   const converted=service.write(s=>s.events.series(command))!
+   assert.equal(converted.completed,match&&completed)
+   assert.equal(converted.colorKey,seed.colorKey)
+   assert.equal(converted.startMin,match?540:1980)
+   assert.equal(service.lists.events.list(0,1440).find(e=>e.id===seed.id)?.completed,match?undefined:completed)
+   assert.throws(()=>service.write(s=>s.events.series(command)))
+ }
+ db.close()
+ db=openDatabase(path)
+ assert.equal(db.pragma('integrity_check',{simple:true}),'ok')
+ assert.deepEqual(db.pragma('foreign_key_check'),[])
+ const reopened=new PlanningService(db)
+ assert.equal(reopened.lists.events.list(base+5*1440+1380,base+5*1440+1381).filter(e=>e.title.startsWith('Stop')&&!e.completed).length,3)
  db.close()
 }

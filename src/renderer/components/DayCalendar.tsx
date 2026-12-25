@@ -1,8 +1,9 @@
+import {ruleText} from '../../shared/recurrence'
 import {createPortal} from 'react-dom'
 import { fitEvent } from './event-fit'
 import { CalendarEdges, type Locator } from './CalendarEdges'
 import type { Ref } from 'react'
-import { NoteIcon } from './EventDetails'
+import { RepeatIcon, NoteIcon } from './EventDetails'
 import { minute, localClock, localText, firstMinute, afterLastMinute } from '../../shared/civil'
 import { appearance } from '../../shared/schedule'
 import { useLayoutEffect, useRef, useState } from 'react'
@@ -156,11 +157,11 @@ export function DayCalendar({ locate, editing, date, events, zoom, selected, set
             </span>,container.current)
           : null
         return <div className="event" ref={el=>fitEvent(el,zoom)} data-id={event.id} role="button" tabIndex={0}
-          aria-label={label + (item.notes.trim() ? ' · '+item.notes : '')}
+          aria-label={label + (item.repeat?' · '+ruleText(item.repeat.days):'') + (item.notes.trim() ? ' · '+item.notes : '')}
           onKeyDown={e => {
             if (e.key === 'Enter' && !e.repeat) { e.preventDefault(); edit(event.id) }
-          }} title={item.notes.trim()?undefined:label}>
-          <strong><b><i/>{event.title}</b></strong><NoteIcon notes={item.notes}/><time>{eventTime(item)}</time>{preview}
+          }} title={item.repeat||item.notes.trim()?undefined:label}>
+          <strong><b><i/>{event.title}</b></strong><RepeatIcon item={item}/><NoteIcon notes={item.notes}/><time>{eventTime(item)}</time>{preview}
         </div>
       }}
     />}

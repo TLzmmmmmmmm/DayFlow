@@ -15,6 +15,7 @@ type Props = DateSelection & { planning: Planning, openGoal: (id?: string) => vo
 
 export function Schedule({date, select, planning, openGoal}: Props) {
   const locate = useRef<Locator>(null)
+  const [selection,setSelection]=useState(0)
   const [zoom, setZoom] = useState(0)
   const [fitVersion, resetView] = useState(0)
   const [editor,setEditor] = useState<EditorSeed>()
@@ -49,7 +50,8 @@ export function Schedule({date, select, planning, openGoal}: Props) {
           <button aria-label="Zoom in" disabled={zoom >= 7} onClick={() => setZoom(zoom + 1)}>+</button>
         </div>
       </div>
-      <DayCalendar locate={locate} editing={!!editor} create={create} edit={edit} key={fitVersion} date={date.toISODate()} {...planning.calendar} zoom={zoom}/>
+      <DayCalendar locate={locate} editing={!!editor} create={create} edit={edit} key={fitVersion} date={date.toISODate()} {...planning.calendar} zoom={zoom}
+        setSelected={id=>{planning.calendar.setSelected(id);setSelection(n=>n+1)}}/>
       <footer>
         <span className="save-state" aria-live="polite">{planning.status || 'Local SQLite'}</span>
         {selected && selected.endMin-selected.startMin <= 15
@@ -62,7 +64,7 @@ export function Schedule({date, select, planning, openGoal}: Props) {
         <h3><span>☑</span>To do list</h3>
         <TaskList key={planning.checklist.date} {...planning.checklist}/>
       </section>
-      <ScheduleList key={planning.checklist.date} create={() => create()} edit={edit} {...planning.calendar}
+      <ScheduleList selection={selection} key={planning.checklist.date} create={() => create()} edit={edit} {...planning.calendar}
         setSelected={id => { planning.calendar.setSelected(id); locate.current?.(id) }}/>
       <GoalPanel goals={planning.goals} open={openGoal}/>
     </div>

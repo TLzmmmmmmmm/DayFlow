@@ -32,7 +32,10 @@ export function fitEvent(el:HTMLDivElement|null,zoom:number) {
     canvas.font='400 '+clock+'px '+family
     const clockWidth=canvas.measureText(el.querySelector('time')!.textContent!).width
     const compact=h<size*2.3 || w<400
-    const spare=w-ink.width-(compact?24:42)
+    const available=w-ink.width-(compact?24:42)
+    const repeat=el.querySelector('.repeat-icon')&&!bar&&h>=size+3&&available>=size+8
+    el.classList.toggle('show-repeat',Boolean(repeat))
+    const spare=available-(repeat?size+8:0)
     const time=!bar && clock>=9 && h>=clock*1.4+4 && spare>=clockWidth+10
     const icons=time && h>=Math.max(20,size+4) && spare>=clockWidth+size+24
     el.dataset.detail=bar?'bar':icons?'full':time?'time':'title'
