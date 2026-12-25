@@ -1,11 +1,13 @@
 import {randomUUID} from 'node:crypto'
 import {isDeepStrictEqual} from 'node:util'
 import {bounds,today,minute} from '../../shared/civil'
-import {earlierStop,expand,firstMatch,occurrence,type Rule} from '../../shared/recurrence'
+import {earlierStop,occurrences,firstMatch,occurrence,type Rule} from '../../shared/recurrence'
 import type {ScheduleEvent} from '../../shared/schedule'
 import {seriesCommand,id,type SeriesCommand} from '../../shared/schemas'
 import {Repository} from './rows'
 
+export class RangeCapacity extends Error {}
+export const toolCapacity=20000
 export class EventConflict extends Error {}
 type Series=Rule & Pick<ScheduleEvent,'title'|'notes'|'colorKey'|'createdAtMs'> & {stop:number|null,revision:number}
 interface State {start:number,status:'excluded'|'open'|'done',stamp:number}
@@ -21,16 +23,17 @@ function instance(s:Series,n:number,state?:State):ScheduleEvent|undefined {
 }
 
 export class SeriesStore extends Repository {
-  list(a:number,b:number){
+  list(a:number,b:number,limit=Infinity){
     const result:ScheduleEvent[]=[]
     const states=this.db.prepare('SELECT * FROM occurrence_state WHERE series_id=? AND start>? AND start<?')
     for(const row of this.db.prepare('SELECT * FROM series WHERE first<?').all(b)){
       const s=decode(row)
       const saved=states.all(s.id,a-s.duration,b) as State[]
       const byStart=new Map(saved.map(x=>[x.start,x]))
-      for(const item of expand(s,a,b)){
+      for(const item of occurrences(s,a,b)){
         const event=instance(s,item.startMin,byStart.get(item.startMin))
         if(event)result.push(event)
+        if(result.length>limit)throw new RangeCapacity('Too many events')
       }
     }
     return result

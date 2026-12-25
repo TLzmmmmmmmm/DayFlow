@@ -17,6 +17,9 @@ export function verifyContext(dir:string){
  const planning={from,to,notes:false,purpose:'planning' as const}
  assert.equal(c.get(),'')
  c.save('偏好\n{{data}}')
+ const wide={...planning,to:'2099-01-01'}
+ assert.throws(()=>c.build(wide,day),/Too many/)
+ assert.throws(()=>new Imports(db).inspect(from+'\n9:00-11:00+25000 Long'),/Too many/)
  const data=c.build(planning,day)
  assert.equal(data.counts.events,2)
  assert.equal(data.counts.candidates,2)

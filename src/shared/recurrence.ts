@@ -16,14 +16,16 @@ export function occurrence(id:string,start:number,duration:number){
   return {id:id+'@'+localText(start).slice(0,10),startMin:minute(start),endMin:minute(start+duration)}
 }
 export function expand(rule:Rule,a:number,b:number){
+  return [...occurrences(rule,a,b)]
+}
+export function* occurrences(rule:Rule,a:number,b:number){
   const {first,duration,days,id}=rule
-  const result=[]
+
   // First start strictly after a-duration, on the series clock.
   const offset=Math.max(0,Math.floor((a-duration-first)/1440)+1)
   for(let n=first+offset*1440;n<b&&n+duration<afterLastMinute;n+=1440){
-    if(days.includes(weekday(n)))result.push(occurrence(id,n,duration))
+    if(days.includes(weekday(n)))yield occurrence(id,n,duration)
   }
-  return result
 }
 
 // Exclusive day boundary, always based on the original occurrence start.

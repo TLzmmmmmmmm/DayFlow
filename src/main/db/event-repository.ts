@@ -3,7 +3,7 @@ import type { ScheduleEvent } from '../../shared/schedule'
 import { eventDraft, eventRange, id } from '../../shared/schemas'
 import { Repository } from './rows'
 
-import {EventConflict,SeriesStore} from './series'
+import {EventConflict,SeriesStore,RangeCapacity} from './series'
 import type {SeriesCommand} from '../../shared/schemas'
 
 const columns = `SELECT id,title,color_key AS colorKey,completed,notes,start_min AS startMin,end_min AS endMin,
@@ -21,10 +21,12 @@ export class Events extends Repository {
   series(command:SeriesCommand){
     return new SeriesStore(this.db).write(command,(a,b)=>this.assignColor(a,b))
   }
-  list(start:number,end:number) {
+  list(start:number,end:number,limit=Infinity) {
     eventRange.parse([start,end])
-    return this.db.prepare(columns+' WHERE start_min<? AND end_min>? ORDER BY start_min,id').all(end,start).map(decode)
-      .concat(new SeriesStore(this.db).list(start,end))
+    const rows=this.db.prepare(columns+' WHERE start_min<? AND end_min>? ORDER BY start_min,id LIMIT ?')
+      .all(end,start,Number.isFinite(limit)?limit+1:-1).map(decode)
+    if(rows.length>limit)throw new RangeCapacity('Too many events')
+    return rows.concat(new SeriesStore(this.db).list(start,end,limit-rows.length))
       .sort((a,b)=>a.startMin-b.startMin||a.id.localeCompare(b.id))
   }
   private get(key:string) {

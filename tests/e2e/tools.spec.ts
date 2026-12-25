@@ -50,3 +50,53 @@ test('Quick Input guards, atomic import and Q110',async({},info)=>{
  await expect(p.getByRole('button',{name:'Quick Input'})).toBeDisabled()
  }finally{await app.close()}
 })
+test('paste replacement, IME, conflict cancellation and replay over a month boundary',async({},info)=>{
+ const app=await launchDayFlow(info.outputPath('paste'))
+ try{
+ const p=await app.firstWindow()
+ const b=(name:string)=>p.getByRole('button',{name,exact:true})
+ await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].setSize(480,610))
+ await expect(p.locator('aside nav')).toBeVisible()
+ expect(await p.locator('aside nav').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true)
+ await b('Quick Input').click()
+ const input=p.getByLabel('Event text')
+ const raw='2028-02-29\n9：00–11:00+1 实验\n2028-03-01\n12:00-19:00+2 Field'
+ await p.keyboard.insertText(raw)
+ await expect(input).toHaveValue(raw)
+ await input.dispatchEvent('keydown',{key:'Enter',ctrlKey:true,isComposing:true})
+ await expect(input).toBeVisible()
+ await p.screenshot({path:info.outputPath('narrow.png')})
+ await input.press('Control+Enter')
+ await expect(p.getByText(/Created 2 · Duplicates 0/)).toBeVisible()
+ await b('Quick Input').click()
+ await input.fill(raw)
+ await input.press('Control+Enter')
+ await expect(p.getByText(/Created 0 · Duplicates 2/)).toBeVisible()
+ await b('Quick Input').click()
+ await input.fill('2028-03-01\n09:30-10:30 Conflict')
+ await input.press('Control+Enter')
+ await expect(p.getByText(/60 min overlap/)).toBeVisible()
+ await b('Cancel').click()
+ await b('Discard').click()
+ const count=await p.evaluate(async()=>{
+   const r=await window.dayflow['events:list'](Date.parse('2028-02-29T00:00Z')/60000,Date.parse('2028-03-02T00:00Z')/60000)
+   return r.ok?r.data.length:-1
+ })
+ expect(count).toBe(2)
+ }finally{await app.close()}
+})
+
+test('undo history survives cancelled discard',async({},info)=>{
+ const app=await launchDayFlow(info.outputPath('undo'))
+ try{
+ const p=await app.firstWindow()
+ await p.getByRole('button',{name:'Quick Input'}).click()
+ const input=p.getByLabel('Event text')
+ const initial=await input.inputValue()
+ await p.keyboard.insertText('draft')
+ await input.press('Escape')
+ await p.getByText('Keep editing').click()
+ await input.press('Control+z')
+ await expect(input).toHaveValue(initial,{timeout:1200})
+ }finally{await app.close()}
+})

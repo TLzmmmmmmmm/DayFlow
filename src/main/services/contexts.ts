@@ -1,4 +1,5 @@
 import type Database from 'better-sqlite3'
+import {toolCapacity} from '../db/series'
 import {createHash} from 'node:crypto'
 import {PlanningService} from './planning-service'
 import {bounds,localText,today} from '../../shared/civil'
@@ -26,7 +27,7 @@ export class Contexts {
    return this.db.transaction(()=>{
      const start=bounds(q.from).startMin,end=bounds(q.to).endMin
      const calendar=q.purpose==='calendar',analysis=q.purpose==='analysis'
-     const events=this.lists.events.list(start,end).map(e=>({
+     const events=this.lists.events.list(start,end,toolCapacity).map(e=>({
        title:e.title,start:localText(e.startMin).replace('T',' '),end:localText(e.endMin).replace('T',' '),
        ...(!calendar?{completed:e.completed}:{}),...(q.notes&&e.notes?{notes:e.notes}:{})
      }))

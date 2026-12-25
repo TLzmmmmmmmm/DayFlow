@@ -1,4 +1,5 @@
 import type Database from 'better-sqlite3'
+import {toolCapacity,RangeCapacity} from '../db/series'
 import {createHash} from 'node:crypto'
 import {compare,parseBatch,windows,type Decisions} from '../../shared/quick-input'
 import {PlanningService} from './planning-service'
@@ -13,7 +14,8 @@ export class Imports {
    if(errors.length)throw Error('Invalid import')
    const events=new Map<string,ScheduleEvent>()
    for(const {a,b} of windows(rows)){
-     for(const item of this.service.lists.events.list(a,b))events.set(item.id,item)
+     for(const item of this.service.lists.events.list(a,b,toolCapacity))events.set(item.id,item)
+     if(events.size>toolCapacity)throw new RangeCapacity('Too many events')
    }
    const values=[...events.values()]
    // Includes occurrence identity, completion, revision and the exact original draft.

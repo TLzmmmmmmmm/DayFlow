@@ -91,7 +91,7 @@ export function CopyContext({purpose,date,close,done}:Props){
    if(from&&to)void api['context:summary']({purpose,from,to,notes}).then(r=>{
      if(!active)return
      if(r.ok)show(r.data)
-     else report('Could not load data. Check the range and retry.')
+     else report(r.error.message)
    }).catch(()=>{if(active)report('Could not load data.')})
    return ()=>{active=false}
  },[purpose,notes,from,to,revision])

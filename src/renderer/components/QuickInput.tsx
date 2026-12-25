@@ -29,7 +29,7 @@ export function QuickInput({date,close,done}:Props){
  },[])
  function cancel(){
    if(locked.current)return
-   if(discard){confirm(false);return}
+   if(discard){confirm(false);requestAnimationFrame(()=>input.current?.focus());return}
    if(raw.trim()&&raw.trim()!==date)confirm(true)
    else close()
  }
@@ -70,15 +70,16 @@ export function QuickInput({date,close,done}:Props){
    onCancel={e=>{e.preventDefault();if(!ime.composing(e.nativeEvent as KeyboardEvent))cancel()}}
    onKeyDown={e=>{
      if(ime.composing(e.nativeEvent)){if(e.key==='Escape')e.preventDefault();return}
-     if(e.ctrlKey&&e.key==='Enter'&&!e.repeat){e.preventDefault();void submit()}
+     if(!(e.target as HTMLElement).closest('.read-prompt')&&e.ctrlKey&&e.key==='Enter'&&!e.repeat){e.preventDefault();void submit()}
    }}>
    <header><h2>{discard?'Discard draft?':plan?'Review conflicts':'Quick Input'}</h2>
      <button aria-label="Close" disabled={busy} onClick={cancel}>×</button></header>
-   {discard?<div className="editor-actions">
+   {discard&&<div className="editor-actions">
      <button onClick={close} className="discard">Discard</button>
-     <button className="save-event" onClick={()=>confirm(false)}>Keep editing</button>
-   </div>:<>
-   {plan?<div className="conflicts">
+     <button className="save-event" onClick={cancel}>Keep editing</button>
+   </div>}
+   <div hidden={discard}>
+   {plan&&<div className="conflicts">
      <p>Decide in input order. Changing an earlier choice resets later choices.</p>
      {plan.conflicts.map(({row,pairs})=><section key={row.line}>
        <strong>Line {row.line} · {row.title}</strong>
@@ -92,7 +93,8 @@ export function QuickInput({date,close,done}:Props){
            onClick={()=>decide(row.line,v)}>{v==='skip'?'Skip':'Create anyway'}</button>)}</div>
      </section>)}
      <div>{plan.accepted.length} to create · {plan.duplicates} duplicates · {plan.skipped} skipped</div>
-   </div>:<>
+   </div>}
+   <div hidden={!!plan}>
      <p>YYYY-MM-DD &nbsp; / &nbsp; HH:MM-HH:MM[+N] Title</p>
      <ReadPrompt date={date}/>
      <div className="draft">
@@ -108,13 +110,13 @@ export function QuickInput({date,close,done}:Props){
          input.current?.focus()
          input.current?.setSelectionRange(offset,offset+lines[line-1].length)
        }}>Line {line} · {reason}</button></div>)}
-   </>}
+   </div>
    {message&&<p role="alert">{message}</p>}
    <div className="editor-actions">
      {plan&&<button disabled={busy} onClick={()=>{setSnapshot(undefined);vote({});report('')}}>Back</button>}
      <button disabled={busy} onClick={cancel}>Cancel</button>
      <button title="Ctrl+Enter" className="save-event" disabled={busy||!!parsed.errors.length||!!plan?.pending}
        onClick={()=>void submit()}>Import</button>
-   </div></>}
+   </div></div>
  </dialog>
 }
