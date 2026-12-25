@@ -1,5 +1,5 @@
-import {labels,ruleText,weekday} from '../../shared/recurrence'
-import { useLayoutEffect, useRef, useState } from 'react'
+import {earlierStop,labels,ruleText,weekday} from '../../shared/recurrence'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useComposition } from '../hooks/useShortcuts'
 import { parseMinute, localText } from '../../shared/civil'
 import { DateTime } from 'luxon'
@@ -40,6 +40,19 @@ export function EventEditor({seed,planning,close}:Props) {
   const endMin=parseMinute(end)
   const [days,setDays]=useState<number[]>([])
   const [confirmDate,setConfirmDate]=useState('')
+  const [checkedDate,setCheckedDate]=useState<string>()
+  const boundary=item?.repeat?.stop
+  useEffect(()=>{
+    if(boundary==null)return
+    let active=true
+    const failed=()=>{if(active)setStorageError('Cannot check the current day. Reopen this event.')}
+    void window.dayflow['events:today']().then(r=>{
+      if(!r.ok){failed();return}
+      if(active)setCheckedDate(r.data)
+    },failed)
+    return ()=>{active=false}
+  },[boundary])
+  const canShorten=(day:string)=>item?.repeat&&earlierStop(item.startMin,day,item.repeat.stop)!==null
   async function stop(){
     if(!item||busy.current)return
     if(title!==item.title||notes!==item.notes||start!==initial||end!==localText(item.endMin)){
@@ -52,6 +65,8 @@ export function EventEditor({seed,planning,close}:Props) {
     try{
       const clock=await window.dayflow['events:today']()
       if(!clock.ok){setStorageError(clock.error.message);return}
+      setCheckedDate(clock.data)
+      if(!canShorten(clock.data)){setConfirmDate('');return}
       if(clock.data!==confirmDate){setConfirmDate(clock.data);return}
       const result=await planning.series({action:'stop',date:confirmDate,seed:item})
       if(result.ok)close()
@@ -133,8 +148,8 @@ export function EventEditor({seed,planning,close}:Props) {
     </div>
     {item?.repeat?<div className="repeat-summary">
       <span>{ruleText(item.repeat.days)}</span>
-      {item.repeat.stopped?<small>Stopped</small>:
-        <button disabled={saving} onClick={stop}>Stop repeating</button>}
+      {checkedDate&&!canShorten(checkedDate)?<small>Stopped</small>:
+        <button disabled={saving||(boundary!=null&&!checkedDate)} onClick={stop}>Stop repeating</button>}
     </div>:<>
       <div className="weekdays" role="group" aria-label="Repeat">
         <button disabled={saving} aria-pressed={!days.length} onClick={()=>setDays([])}>Only once</button>

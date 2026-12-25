@@ -1,4 +1,4 @@
-import {afterLastMinute,localText,minute} from './civil'
+import {afterLastMinute,bounds,localText,minute} from './civil'
 
 export const labels=['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
 export const ruleText=(days:number[])=>'Every '+days.map(i=>labels[i-1]).join(', ')
@@ -24,4 +24,10 @@ export function expand(rule:Rule,a:number,b:number){
     if(days.includes(weekday(n)))result.push(occurrence(id,n,duration))
   }
   return result
+}
+
+// Exclusive day boundary, always based on the original occurrence start.
+export function earlierStop(start:number,date:string,previous:number|null){
+  const cutoff=Math.max(bounds(date).startMin,(Math.floor(start/1440)+1)*1440)
+  return previous===null||cutoff<previous?cutoff:null
 }

@@ -1,3 +1,4 @@
+import {verifyEarlierStop} from './earlier-stop'
 import {verifyV3} from './v3'
 import {verifyV2} from './v2'
 import { GoalConflict } from '../../src/main/db/goal-repository'
@@ -16,6 +17,7 @@ import { Goals } from '../../src/main/db/goal-repository'
 import { PlanningService } from '../../src/main/services/planning-service'
 
 function run() {
+  verifyEarlierStop(app.getPath('userData'))
   verifyV3(app.getPath('userData'))
   verifyV2(app.getPath('userData'))
   const path = join(app.getPath('userData'), 'test.sqlite')

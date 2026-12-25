@@ -1,7 +1,7 @@
 import {randomUUID} from 'node:crypto'
 import {isDeepStrictEqual} from 'node:util'
 import {bounds,today,minute} from '../../shared/civil'
-import {expand,firstMatch,occurrence,type Rule} from '../../shared/recurrence'
+import {earlierStop,expand,firstMatch,occurrence,type Rule} from '../../shared/recurrence'
 import type {ScheduleEvent} from '../../shared/schedule'
 import {seriesCommand,id,type SeriesCommand} from '../../shared/schemas'
 import {Repository} from './rows'
@@ -17,7 +17,7 @@ function instance(s:Series,n:number,state?:State):ScheduleEvent|undefined {
   if(state?.status==='excluded'||(s.stop!==null&&n>=s.stop&&!state))return
   return {...occurrence(s.id,n,s.duration),title:s.title,notes:s.notes,colorKey:s.colorKey,
     completed:state?.status==='done',createdAtMs:s.createdAtMs,updatedAtMs:state?.stamp??s.createdAtMs,
-    repeat:{days:s.days,revision:s.revision,stopped:s.stop!==null}}
+    repeat:{days:s.days,revision:s.revision,stop:s.stop}}
 }
 
 export class SeriesStore extends Repository {
@@ -81,11 +81,18 @@ export class SeriesStore extends Repository {
           completed:current.completed,createdAtMs:stamp,updatedAtMs:stamp}
       }
       case 'stop': {
-        if(command.date!==today()||current.repeat?.stopped)throw new EventConflict()
-        const cutoff=Math.max(bounds(command.date).startMin,Math.floor(start/1440)*1440+1440)
-        // A completed exception beyond the cutoff survives even when later unchecked.
-        this.db.prepare("DELETE FROM occurrence_state WHERE series_id=? AND start>=? AND status='open'").run(key,cutoff)
-        this.change('UPDATE series SET stop=?,revision=revision+1 WHERE id=? AND stop IS NULL',cutoff,key)
+        const date=today()
+        if(command.date!==date||!current.repeat)throw new EventConflict()
+        const {stop,revision}=current.repeat
+        const cutoff=earlierStop(start,date,stop)
+        if(cutoff===null)throw new EventConflict()
+        // Only the newly removed interval contains ordinary unchecked rows.
+        // Beyond the old boundary, open means a protected completion later unchecked.
+        this.db.prepare(`DELETE FROM occurrence_state
+          WHERE series_id=? AND status='open' AND start>=? AND (? IS NULL OR start<?)`)
+          .run(key,cutoff,stop,stop)
+        this.change(`UPDATE series SET stop=?,revision=revision+1
+          WHERE id=? AND revision=? AND (stop IS NULL OR stop>?)`,cutoff,key,revision,cutoff)
         return this.get(current.id)
       }
     }
