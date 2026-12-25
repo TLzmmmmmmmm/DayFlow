@@ -75,7 +75,7 @@ function run(name:string, profile:string) {
       assert.throws(() => openDatabase(path).close())
       assert.deepEqual(snapshot(),structure)
       assert.deepEqual(list(),records)
-      assert.equal(db.pragma('user_version',{simple:true}),2)
+      assert.equal(db.pragma('user_version',{simple:true}),3)
     } else if (name === 'R05') {
       const draft = {title:'Review',startMin:1,endMin:2,notes:''}
       const event = a.write(s => s.events.create(draft))

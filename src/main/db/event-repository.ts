@@ -12,12 +12,19 @@ function decode(value:unknown):ScheduleEvent {
   return {...row,completed:Boolean(row.completed)}
 }
 
-export class EventConflict extends Error {}
+import {EventConflict,SeriesStore} from './series'
+import type {SeriesCommand} from '../../shared/schemas'
+export {EventConflict}
 
 export class Events extends Repository {
+  series(command:SeriesCommand){
+    return new SeriesStore(this.db).write(command,(a,b)=>this.assignColor(a,b))
+  }
   list(start:number,end:number) {
     eventRange.parse([start,end])
     return this.db.prepare(columns+' WHERE start_min<? AND end_min>? ORDER BY start_min,id').all(end,start).map(decode)
+      .concat(new SeriesStore(this.db).list(start,end))
+      .sort((a,b)=>a.startMin-b.startMin||a.id.localeCompare(b.id))
   }
   private get(key:string) {
     const row = this.db.prepare(columns+' WHERE id=?').get(id.parse(key))
@@ -33,6 +40,9 @@ export class Events extends Repository {
     const rows=this.db.prepare(
       'SELECT start_min,end_min,color_key FROM events WHERE start_min<=? AND end_min>=?'
     ).all(Math.max(day+1440,end),day) as {start_min:number,end_min:number,color_key:number}[]
+    for(const event of new SeriesStore(this.db).list(day-1,Math.max(day+1440,end)+1)){
+      rows.push({start_min:event.startMin,end_min:event.endMin,color_key:event.colorKey})
+    }
     for(const row of rows){
       if(row.start_min<day+1440 && row.end_min>day) counts[row.color_key]++
       if(row.start_min<=end && row.end_min>=start)near.add(row.color_key)

@@ -15,3 +15,18 @@ export const dateRange = z.tuple([day,day]).refine(([a,b]) => a < b)
 export const eventRange = z.tuple([coordinate,z.int().max(afterLastMinute)]).refine(([a,b]) => a < b)
 export const goalDraft = z.strictObject({title})
 export const stepDraft = goalDraft.extend({goalId:id})
+
+const days=z.array(z.int().min(1).max(7)).min(1).max(7)
+  .refine(a=>new Set(a).size===a.length).transform(a=>a.sort((x,y)=>x-y))
+const snapshot=eventFields.extend({
+  id:z.string(),completed:z.boolean(),colorKey:z.int(),createdAtMs:z.int(),updatedAtMs:z.int(),
+  repeat:z.strictObject({days,revision:z.int(),stopped:z.boolean()}).optional()
+})
+export const seriesCommand=z.discriminatedUnion('action',[
+  z.strictObject({action:z.literal('repeat'),days,draft:eventDraft,seed:snapshot.optional()}),
+  z.strictObject({action:z.literal('edit'),seed:snapshot,draft:eventDraft}),
+  z.strictObject({action:z.literal('complete'),seed:snapshot,done:z.boolean()}),
+  z.strictObject({action:z.literal('delete'),seed:snapshot}),
+  z.strictObject({action:z.literal('stop'),seed:snapshot,date:day})
+])
+export type SeriesCommand=z.output<typeof seriesCommand>

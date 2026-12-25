@@ -49,27 +49,49 @@ const schema = `
       );
 `
 
+const extra = `
+CREATE TABLE series (
+  id TEXT PRIMARY KEY NOT NULL,
+  first INTEGER NOT NULL,
+  duration INTEGER NOT NULL CHECK(duration>0),
+  days TEXT NOT NULL,
+  title TEXT NOT NULL,
+  notes TEXT NOT NULL,
+  colorKey INTEGER NOT NULL CHECK(colorKey BETWEEN 0 AND 11),
+  createdAtMs INTEGER NOT NULL,
+  stop INTEGER,
+  revision INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE occurrence_state (
+  series_id TEXT NOT NULL REFERENCES series(id),
+  start INTEGER NOT NULL,
+  status TEXT NOT NULL CHECK(status IN ('excluded','done','open')),
+  stamp INTEGER NOT NULL,
+  PRIMARY KEY(series_id,start)
+);
+`
+
 export function migrate(db:Database.Database) {
-  const version = () => db.pragma('user_version',{simple:true})
-  const empty = () => !db.prepare('SELECT 1 FROM sqlite_schema LIMIT 1').get()
-  if (version()===0 && empty()) {
-    db.transaction(()=>{
-      if(version()===2)return
-      if(version()!==0 || !empty()) throw Error('Unexpected database')
+  db.transaction(()=>{
+    const version=db.pragma('user_version',{simple:true})
+    if(version===0 && !db.prepare('SELECT 1 FROM sqlite_schema LIMIT 1').get()){
       db.exec(schema)
-      db.pragma('user_version = 2')
-      validate(db)
-    }).immediate()
-    return
-  }
-  if(version()!==2) throw Error('Expected a V2 database')
-  validate(db)
+    }else if(version===2){
+      validate(db,schema)
+    }else if(version===3){
+      validate(db,schema+extra)
+      return
+    }else throw Error('Unexpected database')
+    db.exec(extra)
+    db.pragma('user_version = 3')
+    validate(db,schema+extra)
+  }).immediate()
 }
 
-function validate(db:Database.Database) {
+function validate(db:Database.Database,sql:string) {
   const definitions = new Set(db.prepare('SELECT sql FROM sqlite_schema').pluck().all())
-  for(const statement of schema.split(';')){
-    if(statement.trim() && !definitions.has(statement.trim()))throw Error('Incompatible V2 schema')
+  for(const statement of sql.split(';')){
+    if(statement.trim() && !definitions.has(statement.trim()))throw Error('Incompatible schema')
   }
   if(db.pragma('integrity_check',{simple:true})!=='ok'||db.prepare('PRAGMA foreign_key_check').get())
     throw Error('Database integrity check failed')
