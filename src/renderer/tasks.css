@@ -126,3 +126,18 @@ progress::-webkit-progress-value { border-radius:10px; background:linear-gradien
 
 .entry:has(.carry) .item-title:not(:focus) { field-sizing:content; flex:0 1 auto; min-width:1.6em }
 .entry .carry { margin-right:auto }
+
+.task-repeat { display:grid; place-items:center; flex:none; width:1.45rem; height:1.45rem; border-radius:6px }
+.task-repeat .repeat-icon { color:#938eac; width:1.1rem; height:1.1rem }
+.task-repeat[data-active=true] .repeat-icon,.task-repeat:hover .repeat-icon { color:#d0b7ff }
+.task-repeat[data-active=true] { background:#ad85ff26 }
+.task-repeat [role=tooltip] {
+  position:fixed; z-index:100; width:225px; pointer-events:none; text-align:center;
+  background:#282349; border:1px solid #63578f; padding:8px; border-radius:9px; color:#e8dcff; font-size:12px;
+}
+.task-instance { text-align:left; white-space:nowrap; overflow:hidden }
+.task-dialog p { margin:.8rem 0; color:#cdc8e9; line-height:1.45 }
+.task-dialog .every-day { color:#cbb0ff; margin-top:.6rem }
+.task-dialog .editor-actions { flex-wrap:wrap }
+.task-dialog .confirm-delete { border-radius:8px }
+.task-dialog input { width:100% }

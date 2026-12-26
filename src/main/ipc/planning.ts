@@ -7,7 +7,7 @@ import {today,bounds} from '../../shared/civil'
 import { ipcMain, type BrowserWindow } from 'electron'
 import type Database from 'better-sqlite3'
 import { z } from 'zod'
-import { seriesCommand,dateRange, eventRange, taskDraft, eventDraft, patchFields, title, day, id } from '../../shared/schemas'
+import { recurringTask,seriesCommand,dateRange, eventRange, taskDraft, eventDraft, patchFields, title, day, id } from '../../shared/schemas'
 import { GoalConflict } from '../db/goal-repository'
 import { EventConflict } from '../db/event-repository'
 import { OrderConflict } from '../db/task-repository'
@@ -46,6 +46,7 @@ function handlers(db: Database.Database) {
       const date=today()
       return {date,moved:s.tasks.rollover(date)}
     })),
+    'tasks:recurring':validated(z.tuple([recurringTask]),cmd=>service.write(s=>s.tasks.recurring(cmd))),
     'tasks:list': validated(dateRange,(a,b) => service.lists.tasks.list(a,b)),
     'tasks:create': validated(z.tuple([taskDraft]),draft => service.write(s => s.tasks.create(draft))),
     'tasks:update': validated(z.tuple([id,taskDraft.pick({title:true})]),(k,p) => service.write(s => s.tasks.update(k,p))),

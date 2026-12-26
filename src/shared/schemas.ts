@@ -31,3 +31,20 @@ export const seriesCommand=z.discriminatedUnion('action',[
   z.strictObject({action:z.literal('stop'),seed:snapshot,date:day})
 ])
 export type SeriesCommand=z.output<typeof seriesCommand>
+
+const taskSnapshot=taskDraft.extend({
+ id:z.string(),originalDate:day,sortOrder:z.int(),completed:z.boolean(),
+ repeat:z.strictObject({days,revision:z.int(),stop:z.int().nullable()}).optional()
+})
+const base={date:day,seed:taskSnapshot}
+export const recurringTask=z.discriminatedUnion('action',[
+ z.strictObject({action:z.literal('create'),date:day,planDate:day,days,title}),
+ z.strictObject({action:z.literal('order'),date:day,planDate:day,ids:z.array(z.string()),expected:z.array(taskSnapshot)}),
+ z.strictObject({action:z.literal('convert'),...base,days,title}),
+ z.strictObject({action:z.literal('following'),...base,days,title}),
+ z.strictObject({action:z.literal('rename'),...base,title}),
+ z.strictObject({action:z.literal('complete'),...base,done:z.boolean()}),
+ z.strictObject({action:z.literal('delete'),...base}),
+ z.strictObject({action:z.literal('stop'),...base})
+])
+export type TaskCommand=z.output<typeof recurringTask>

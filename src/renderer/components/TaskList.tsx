@@ -1,10 +1,16 @@
-import {bounds} from '../../shared/civil'
+import {TaskRepeatEditor,TaskRepeatButton,type EditTask} from './TaskRepeat'
+import {CycleIcon} from './EventDetails'
+import {ruleText} from '../../shared/recurrence'
+import {bounds,today} from '../../shared/civil'
 import type {Task} from '../../shared/types'
 import { useState } from 'react'
 import type { Planning } from '../hooks/usePlanning'
 import { AddTitle, TitleField, Completion } from './TitleFields'
 
-export function TaskList({ ready,loadFailed,reload,tasks,add,rename,check,remove,reorder }: Planning['checklist']) {
+export function TaskList({ ready,loadFailed,reload,tasks,add,rename,check,remove,reorder,date,recurring }: Planning['checklist']) {
+  const [editing,edit]=useState<EditTask>()
+  const [days,set]=useState<number[]>([])
+  const [drag,start]=useState<{tasks:Task[],date:string}>()
   const [source, setSource] = useState<number>()
   const [target, setTarget] = useState<number>()
   function clearDrag() {
@@ -17,7 +23,7 @@ export function TaskList({ ready,loadFailed,reload,tasks,add,rename,check,remove
     if (from < 0 || from === index) return
     const next = tasks.slice()
     next.splice(index, 0, ...next.splice(from, 1))
-    void reorder(next.map(item => item.id))
+    if(drag)void reorder(next.map(item => item.id),drag.tasks,drag.date)
   }
   return <div className="task-list">
     <div className="task-rows">
@@ -31,19 +37,31 @@ export function TaskList({ ready,loadFailed,reload,tasks,add,rename,check,remove
           onDrop={e => { e.preventDefault(); drop(e.dataTransfer.getData('application/x-dayflow-task'), index) }}>
           <span draggable aria-label="Drag to reorder" className="grip"
             onDragStart={e => {
+              start({tasks,date:today()})
               setSource(index)
               e.dataTransfer.effectAllowed = 'move'
               e.dataTransfer.setData('application/x-dayflow-task', task.id)
             }} onDragEnd={clearDrag}>⠿</span>
-          <Completion name={task.title} done={task.completed} save={v => check(task.id,v)}/>
-          <TitleField label="Task name" title={task.title} rename={title => rename(task.id,title)}/>
+          <Completion name={task.title} done={task.completed} save={v => task.repeat?recurring({action:'complete',date:today(),seed:task,done:v}):check(task.id,v)}/>
+          {task.repeat?<button className="item-title task-instance" onClick={()=>edit({task})}>{task.title}</button>:
+            <TitleField label="Task name" title={task.title} rename={title => rename(task.id,title)}/>}
+          {(task.repeat||date>=today())&&<TaskRepeatButton task={task} open={()=>edit({task})}/>}
           {task.originalDate<task.planDate && <Carry task={task}/>}
-          <button aria-label="Delete task" className="remove"
-            onClick={() => remove(task.id)}>×</button>
+          <button aria-label={task.repeat?'Delete this task':'Delete task'} className="remove"
+            onClick={() => task.repeat?edit({task,remove:true}):remove(task.id)}>×</button>
         </div>
       )}
     </div>
-    <AddTitle disabled={!ready} label="Add a task" add={add}/>
+    <AddTitle disabled={!ready} label="Add a task" add={async title=>{
+      if(!days.length)return add(title)
+      const result=await recurring({action:'create',title,days,planDate:date,date:today()})
+      if(result.ok)set([])
+      return result
+    }}>
+      <button className="task-repeat" disabled={!ready} aria-label="Repeat new task" data-active={!!days.length}
+        title={days.length?ruleText(days):'Repeat new task'} onClick={()=>edit({})}><CycleIcon/></button>
+    </AddTitle>
+    {editing&&<TaskRepeatEditor {...editing} recurring={recurring} date={date} initial={days} apply={set} close={()=>edit(undefined)}/>}
   </div>
 }
 

@@ -2,7 +2,7 @@ import type { Result } from '../../shared/types'
 import { useComposition } from '../hooks/useShortcuts'
 import { useRef, useState } from 'react'
 
-export function AddTitle({label, add, disabled = false}: {label: string, disabled?:boolean, add: (title: string) => Promise<Result<unknown>>}) {
+export function AddTitle({label, add, disabled = false,children}: {children?:React.ReactNode,label: string, disabled?:boolean, add: (title: string) => Promise<Result<unknown>>}) {
   const ime = useComposition()
   const input = useRef<HTMLInputElement>(null)
   function submit() {
@@ -28,6 +28,7 @@ export function AddTitle({label, add, disabled = false}: {label: string, disable
         if (e.key === 'Escape') e.currentTarget.value = ''
         if (e.key === 'Enter' && !e.repeat) submit()
       }}/>
+    {children}
     <kbd aria-label="Enter">
       <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none"
         stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">

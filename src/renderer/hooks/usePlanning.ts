@@ -1,4 +1,4 @@
-import type {SeriesCommand} from '../../shared/schemas'
+import type {SeriesCommand,TaskCommand} from '../../shared/schemas'
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import type { DateTime } from 'luxon'
 import type { Goal, Task, Result } from '../../shared/types'
@@ -173,7 +173,13 @@ export function usePlanning(date: DateTime<true>) {
     })
     return save(request,eventSaved)
   }
-  function reorder(ids:string[]) {
+  function recurring(cmd:TaskCommand){
+    return save(api['tasks:recurring'](cmd),(view,tasks)=>view.day===day?{...view,tasks}:view)
+  }
+  function reorder(ids:string[],snapshot:Task[],date:string) {
+    if(snapshot.some(t=>t.repeat)||visible?.tasks.some(t=>t.repeat)){
+      return recurring({action:'order',ids,expected:snapshot,planDate:day,date})
+    }
     const expected = visible?.tasks.map(task => task.id) ?? []
     return save(api['tasks:reorder'](day,ids,expected),view => {
       if (view.day !== day) return view
@@ -206,7 +212,7 @@ export function usePlanning(date: DateTime<true>) {
       remove:(key:string) => save(api['tasks:delete'](key),view =>
         ({...view,tasks:view.tasks.filter(t => t.id !== key)})),
       check:(key:string,value:boolean) => saveTask(api['tasks:setCompleted'](key,value)),
-      reorder
+      reorder,recurring
     },
     goals:data?.goals ?? [],
     goalActions: {

@@ -10,7 +10,9 @@ export function PanelAdd({label,add}:{label:string,add:()=>void}) {
 }
 
 export function RepeatIcon({item}:{item:ScheduleEvent}){
-  if(!item.repeat)return null
+  return item.repeat?<CycleIcon/>:null
+}
+export function CycleIcon(){
   return <svg className="repeat-icon" aria-hidden="true" width="16" height="16"
     viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
     <path d="M3 9V8a3 3 0 0 1 3-3h10m-3-3 3 3-3 3M17 11v1a3 3 0 0 1-3 3H4m3 3-3-3 3-3"/>

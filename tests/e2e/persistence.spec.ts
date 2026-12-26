@@ -34,7 +34,7 @@ test('fresh profile is empty and exposes only validated planning operations', as
         events:await api['events:list'](0,100) }
     })
     expect(result.rejected).toBe(true)
-    expect(result.keys).toEqual(['tasks:list','tasks:create','tasks:update','tasks:delete','tasks:setCompleted','tasks:reorder',
+    expect(result.keys).toEqual(['tasks:recurring','tasks:list','tasks:create','tasks:update','tasks:delete','tasks:setCompleted','tasks:reorder',
       'tasks:rollover','events:today','events:series','events:list','events:create','events:update','events:delete','goals:list','goals:create','goals:delete','goals:rename',
       'goals:addStep','goals:renameStep','goals:removeStep','goals:setStepCompleted','settings:get','settings:set',
       'import:inspect','import:commit','context:copy','context:summary','preferences:get','preferences:save','prompt:copy'].sort())

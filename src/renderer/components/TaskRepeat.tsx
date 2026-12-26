@@ -1,0 +1,105 @@
+import {useLayoutEffect,useRef,useState} from 'react'
+import type {Task} from '../../shared/types'
+import {bounds,today} from '../../shared/civil'
+import {earlierStop,ruleText,weekday} from '../../shared/recurrence'
+import type {Planning} from '../hooks/usePlanning'
+import {useComposition} from '../hooks/useShortcuts'
+import {Weekdays} from './Weekdays'
+import {CycleIcon} from './EventDetails'
+
+export function TaskRepeatButton({task,open}:{task:Task,open:()=>void}){
+ const [pos,set]=useState<{top:number,left:number}>()
+ const label=task.repeat?ruleText(task.repeat.days):'Make task recurring'
+ function show(el:HTMLElement){
+   const box=el.getBoundingClientRect()
+   set({left:Math.max(8,Math.min(innerWidth-233,box.left-120)),top:box.top>70?box.top-54:box.bottom+4})
+ }
+ return <button className="task-repeat" data-active={!!task.repeat} aria-label={task.repeat?'Edit recurring task · '+label:label}
+   onClick={()=>{set(undefined);open()}} onMouseEnter={e=>show(e.currentTarget)} onMouseLeave={()=>set(undefined)}
+   onFocus={e=>show(e.currentTarget)} onBlur={()=>set(undefined)} onKeyDown={e=>{if(e.key==='Escape')set(undefined)}}>
+   <CycleIcon/>{pos&&<span role="tooltip" style={pos}>{label}</span>}
+ </button>
+}
+
+export type EditTask={task?:Task,remove?:boolean}
+type Props=EditTask&Pick<Planning['checklist'],'recurring'|'date'>&{
+ close:()=>void,initial:number[],apply:(days:number[])=>void
+}
+export function TaskRepeatEditor({task,remove,date,close,initial,apply,recurring}:Props){
+ const ref=useRef<HTMLDialogElement>(null)
+ const ime=useComposition()
+ const [clock]=useState(today)
+ const when=bounds(date).startMin,day=weekday(when),rule=task?.repeat
+ const [title,edit]=useState(task?.title??'')
+ const [days,set]=useState(rule?.days??(initial.length?initial:[day]))
+ const [following,scope]=useState(false)
+ const [confirm,ask]=useState<'delete'|'stop'|undefined>(remove?'delete':undefined)
+ const [error,report]=useState('')
+ const [busy,lock]=useState(false)
+ const sending=useRef(false)
+ const canEdit=rule&&date>=clock&&(rule.stop===null||when<rule.stop)
+ const canStop=rule&&earlierStop(when,clock,rule.stop)!==null
+ const changed=rule&&days.join()!==rule.days.join()
+ const valid=!!days.length&&(!task||title.trim()&&(rule||days.includes(day)))
+ useLayoutEffect(()=>{
+   const el=ref.current!
+   el.showModal()
+   return ()=>el.close()
+ },[])
+ function cancel(){
+   if(sending.current)return
+   if(confirm&&!remove){ask(undefined);report('')}
+   else close()
+ }
+ async function save(){
+   if(sending.current||(!confirm&&!valid))return
+   if(!task){apply(days);close();return}
+   sending.current=true
+   lock(true)
+   const base={seed:task,date:clock}
+   const result=await recurring(confirm?{...base,action:confirm}:
+     !rule?{...base,action:'convert',title,days}:
+     following?{...base,action:'following',title,days}:{...base,action:'rename',title})
+   if(result.ok)close()
+   else{report(result.error.message);sending.current=false;lock(false)}
+ }
+ const heading=confirm==='delete'?'Delete this task?':confirm?'Stop repeating?':
+   !task?'Repeat task':rule?'Edit recurring task':'Make task recurring'
+ return <dialog ref={ref} className="event-editor task-dialog" aria-labelledby="task-heading" {...ime.handlers}
+   onCancel={e=>{e.preventDefault();if(!ime.composing(e.nativeEvent as KeyboardEvent))cancel()}}
+   onKeyDown={e=>{
+     if(e.key==='Enter'&&!e.repeat&&!ime.composing(e.nativeEvent)&&e.target instanceof HTMLInputElement){
+       e.preventDefault();void save()
+     }
+   }}>
+   <header><h2 id="task-heading">{heading}</h2><button disabled={busy} aria-label="Close" onClick={cancel}>×</button></header>
+   {confirm?<p>{confirm==='delete'?'Remove only this occurrence?':
+     date<clock?'Remove unfinished tasks from today? Completed tasks and exceptions stay.':
+     'Keep this task and remove later unfinished tasks? Completed tasks and exceptions stay.'}</p>:<>
+     {task&&<label>Task title<input autoFocus value={title} onChange={e=>edit(e.target.value)}/></label>}
+     {rule&&<p>{ruleText(rule.days)}</p>}
+     {canEdit&&<div className="weekdays">
+       <button disabled={changed} aria-pressed={!following} onClick={()=>scope(false)}>This task</button>
+       <button aria-pressed={following} onClick={()=>scope(true)}>This and following tasks</button>
+     </div>}
+     {(!rule||following)&&<>
+       <Weekdays days={days} set={set}/>
+       <button className="every-day" onClick={()=>set([1,2,3,4,5,6,7])}>Every day</button>
+       {task&&!rule&&!days.includes(day)&&<p>Include the current day to keep this task.</p>}
+       {following&&<p>Completed tasks and exceptions stay unchanged.</p>}
+     </>}
+     {rule&&<div className="repeat-summary">
+       <button onClick={()=>ask('delete')}>Delete this task</button>
+       {canStop?<button onClick={()=>ask('stop')}>Stop repeating</button>:<span>Stopped</span>}
+     </div>}
+   </>}
+   {error&&<p role="alert">{error}</p>}
+   <div className="editor-actions">
+     {!task&&<button className="discard" onClick={()=>{apply([]);close()}}>Only once</button>}
+     <button disabled={busy} onClick={cancel}>Cancel</button>
+     <button disabled={busy||(!confirm&&!valid)} className={confirm?'confirm-delete':'save-event'} onClick={()=>void save()}>
+       {confirm==='delete'?'Delete this task':confirm?'Stop repeating':task?'Save':'Apply'}
+     </button>
+   </div>
+ </dialog>
+}

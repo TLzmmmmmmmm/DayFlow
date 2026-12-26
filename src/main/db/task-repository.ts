@@ -11,16 +11,141 @@ function task(row: unknown): Task {
   return {...item,completed:Boolean(item.completed)}
 }
 
+import {isDeepStrictEqual} from 'node:util'
+import {bounds,localText,today} from '../../shared/civil'
+import {earlierStop,weekday} from '../../shared/recurrence'
+import {recurringTask,type TaskCommand} from '../../shared/schemas'
+import {RangeCapacity} from './series'
+
+interface Root {id:string,first:number,original:string,stop:number|null,revision:number}
+interface Rule {since:number,days:string,title:string}
+interface Saved {start:number,status:'done'|'open'|'excluded',title:string|null,days:string|null}
+
+function byDate<T>(items:T[],key:(t:T)=>string){
+ const map=new Map<string,T[]>()
+ for(const t of items){
+   const d=key(t)
+   if(!map.has(d))map.set(d,[])
+   map.get(d)!.push(t)
+ }
+ return map
+}
+
 export class Tasks extends Repository {
-  inclusive(from:string,to:string) {
-    day.parse(from)
-    day.parse(to)
-    if(from>to)throw Error('Invalid range')
-    return this.db.prepare(columns+' WHERE plan_date>=? AND plan_date<=? ORDER BY plan_date,sort_order,id').all(from,to).map(task)
+  private rules(key:string){
+    return this.db.prepare('SELECT * FROM task_rules WHERE series_id=? ORDER BY since').all(key) as Rule[]
+  }
+  inclusive(from:string,to:string,limit=Infinity) {
+    const a=bounds(day.parse(from)).startMin,b=bounds(day.parse(to)).endMin
+    if(a>=b)throw Error('Invalid range')
+    const ordinary=this.db.prepare(columns+' WHERE plan_date>=? AND plan_date<=? ORDER BY plan_date,sort_order,id LIMIT ?')
+      .all(from,to,Number.isFinite(limit)?limit+1:-1).map(task)
+    if(ordinary.length>limit)throw new RangeCapacity()
+    const items:Task[]=[]
+    const saved=this.db.prepare('SELECT * FROM task_state WHERE series_id=? AND start>=? AND start<? ORDER BY start')
+    const roots=this.db.prepare('SELECT * FROM task_series WHERE first<? ORDER BY rowid').iterate(b) as Iterable<Root>
+    for(const root of roots){
+      const rules=this.rules(root.id).map(r=>({...r,days:JSON.parse(r.days) as number[]}))
+      const states=new Map((saved.all(root.id,a,b) as Saved[]).map(s=>[s.start,s]))
+      const emit=(n:number,r:typeof rules[number],s?:Saved)=>{
+        if(s?.status==='excluded')return
+        if(items.length+ordinary.length>=limit)throw new RangeCapacity()
+        const planDate=localText(n).slice(0,10)
+        items.push({id:root.id+'@'+planDate,planDate,originalDate:n===root.first?root.original:planDate,
+          title:s?.title??r.title,completed:s?.status==='done',sortOrder:0,
+          repeat:{days:s?.days?JSON.parse(s.days):r.days,revision:root.revision,stop:root.stop}})
+      }
+      for(const [i,r] of rules.entries()){
+        const end=Math.min(b,root.stop??b,rules[i+1]?.since??b)
+        for(let n=Math.max(a,r.since);n<end;n+=1440){
+          if(!r.days.includes(weekday(n)))continue
+          const s=states.get(n)
+          emit(n,r,s)
+          states.delete(n)
+        }
+      }
+      // Renamed and protected occurrences keep their own title and weekdays.
+      for(const s of states.values())if(s.title!==null)emit(s.start,rules[0],s)
+    }
+    if(!items.length)return ordinary
+    const manual=new Map((this.db.prepare('SELECT * FROM task_order WHERE day BETWEEN ? AND ?').all(from,to) as
+      {day:string,keys_json:string}[]).map(r=>[r.day,JSON.parse(r.keys_json) as string[]]))
+    const groups=byDate([...items,...ordinary],t=>t.planDate)
+    return [...groups.keys()].sort().flatMap(date=>{
+      const rows=groups.get(date)!
+      const keys=manual.get(date)
+      if(!keys)return rows
+      const pending=new Map(rows.map(t=>[t.id,t]))
+      const kept:Task[]=[]
+      for(const k of keys){
+        const t=pending.get(k)
+        if(t){kept.push(t);pending.delete(k)}
+      }
+      const extra=[...pending.values()]
+      kept.splice(kept.findLastIndex(t=>!!t.repeat)+1,0,...extra.filter(t=>t.repeat))
+      return kept.concat(extra.filter(t=>!t.repeat))
+    })
   }
   list(start:string,end:string) {
     dateRange.parse([start,end])
-    return this.db.prepare(columns + ' WHERE plan_date>=? AND plan_date<? ORDER BY plan_date,sort_order,id').all(start,end).map(task)
+    return this.inclusive(start,localText(bounds(end).startMin-1440).slice(0,10))
+  }
+  // Called within the same immediate write transaction as the resulting list.
+  recurring(input:TaskCommand){
+    const c=recurringTask.parse(input)
+    const date='seed' in c?c.seed.planDate:c.planDate
+    const n=bounds(date).startMin
+    if(c.date!==today())throw new OrderConflict()
+    const rows=this.inclusive(date,date)
+    if('seed' in c&&!isDeepStrictEqual(rows.find(t=>t.id===c.seed.id),c.seed))throw new OrderConflict()
+    if(c.action==='order'){
+      if(!isDeepStrictEqual(c.expected,rows)||c.ids.length!==rows.length||
+        !isDeepStrictEqual(new Set(c.ids),new Set(rows.map(t=>t.id))))throw new OrderConflict()
+      this.db.prepare('INSERT INTO task_order VALUES (?,?) ON CONFLICT(day) DO UPDATE SET keys_json=excluded.keys_json')
+        .run(date,JSON.stringify(c.ids))
+      c.ids.forEach((k,i)=>{if(!k.includes('@'))this.change('UPDATE tasks SET sort_order=? WHERE id=? AND plan_date=?',i,k,date)})
+    }else if(c.action==='create'||c.action==='convert'){
+      const seed=c.action==='convert'?c.seed:undefined
+      if(seed&&(seed.repeat||date<c.date||!c.days.includes(weekday(n))))throw new OrderConflict()
+      const key=randomUUID()
+      if(seed)this.delete(seed.id)
+      this.change('INSERT INTO task_series VALUES(?,?,?,NULL,0)',key,n,seed?.originalDate??date)
+      this.change('INSERT INTO task_rules VALUES(?,?,?,?)',key,n,JSON.stringify(c.days),c.title)
+      if(seed?.completed)this.change("INSERT INTO task_state VALUES(?,?,'done',NULL,NULL)",key,n)
+      if(seed){
+        const prior=this.db.prepare('SELECT keys_json FROM task_order WHERE day=?').pluck().get(date)
+        if(prior)this.change('UPDATE task_order SET keys_json=? WHERE day=?',
+          JSON.stringify((JSON.parse(String(prior)) as string[]).map(k=>k===seed.id?key+'@'+date:k)),date)
+      }
+    }else{
+      const t=c.seed
+      if(!t.repeat)throw new OrderConflict()
+      const {stop,revision}=t.repeat
+      const key=id.parse(t.id.split('@')[0])
+      if(c.action==='following'||c.action==='stop'){
+        const cutoff=c.action==='following'?n:earlierStop(n,c.date,stop)
+        if(cutoff===null||cutoff<bounds(c.date).startMin||(stop!==null&&cutoff>=stop))throw new OrderConflict()
+        const rules=this.rules(key)
+        const done=this.db.prepare("SELECT start FROM task_state WHERE series_id=? AND start>=? AND status='done' AND title IS NULL")
+          .all(key,cutoff) as {start:number}[]
+        for(const x of done){
+          const r=rules.findLast(r=>r.since<=x.start)!
+          this.change('UPDATE task_state SET title=?,days=? WHERE series_id=? AND start=?',r.title,r.days,key,x.start)
+        }
+        if(c.action==='following'){
+          this.db.prepare('DELETE FROM task_rules WHERE series_id=? AND since>=?').run(key,n)
+          this.change('INSERT INTO task_rules VALUES(?,?,?,?)',key,n,JSON.stringify(c.days),c.title)
+        }else this.change('UPDATE task_series SET stop=? WHERE id=?',cutoff,key)
+      }else if(c.action==='rename'){
+        this.change(`INSERT INTO task_state VALUES(?,?,?,?,?) ON CONFLICT(series_id,start)
+          DO UPDATE SET title=excluded.title,days=excluded.days`,key,n,t.completed?'done':'open',c.title,JSON.stringify(t.repeat.days))
+      }else{
+        this.change(`INSERT INTO task_state VALUES(?,?,?,NULL,NULL) ON CONFLICT(series_id,start)
+          DO UPDATE SET status=excluded.status`,key,n,c.action==='delete'?'excluded':c.done?'done':'open')
+      }
+      this.change('UPDATE task_series SET revision=revision+1 WHERE id=? AND revision=?',key,revision)
+    }
+    return this.inclusive(date,date)
   }
   private get(key:string) {
     return task(this.db.prepare(columns+' WHERE id=?').get(id.parse(key)))
@@ -61,6 +186,8 @@ export class Tasks extends Repository {
   }
   reorder(date:string, keys:string[], expected:string[]) {
     this.db.transaction(() => {
+      if(this.inclusive(date,date).some(t=>t.repeat))throw new OrderConflict()
+      this.db.prepare('DELETE FROM task_order WHERE day=?').run(date)
       const current = this.db.prepare(
         'SELECT id FROM tasks WHERE plan_date=? ORDER BY sort_order,id'
       ).pluck().all(day.parse(date))
