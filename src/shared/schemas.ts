@@ -18,13 +18,16 @@ export const stepDraft = goalDraft.extend({goalId:id})
 
 const days=z.array(z.int().min(1).max(7)).min(1).max(7)
   .refine(a=>new Set(a).size===a.length).transform(a=>a.sort((x,y)=>x-y))
+const repeatInfo=z.strictObject({days,revision:z.int(),stop:z.int().nullable(),
+ singleOnly:z.literal(true).optional(),next:z.int().optional(),guard:z.string().optional()})
+const choice=z.enum(['until','all']).optional()
 const snapshot=eventFields.extend({
   id:z.string(),completed:z.boolean(),colorKey:z.int(),createdAtMs:z.int(),updatedAtMs:z.int(),
-  repeat:z.strictObject({days,revision:z.int(),stop:z.int().nullable()}).optional()
+  repeat:repeatInfo.optional()
 })
 export const seriesCommand=z.discriminatedUnion('action',[
   z.strictObject({action:z.literal('repeat'),days,draft:eventDraft,seed:snapshot.optional()}),
-  z.strictObject({action:z.literal('following'),date:day,days,seed:snapshot,draft:eventDraft}),
+  z.strictObject({action:z.literal('following'),choice,date:day,days,seed:snapshot,draft:eventDraft}),
   z.strictObject({action:z.literal('edit'),seed:snapshot,draft:eventDraft}),
   z.strictObject({action:z.literal('complete'),seed:snapshot,done:z.boolean()}),
   z.strictObject({action:z.literal('delete'),seed:snapshot}),
@@ -34,14 +37,14 @@ export type SeriesCommand=z.output<typeof seriesCommand>
 
 const taskSnapshot=taskDraft.extend({
  id:z.string(),originalDate:day,sortOrder:z.int(),completed:z.boolean(),
- repeat:z.strictObject({days,revision:z.int(),stop:z.int().nullable()}).optional()
+ repeat:repeatInfo.optional()
 })
 const base={date:day,seed:taskSnapshot}
 export const recurringTask=z.discriminatedUnion('action',[
  z.strictObject({action:z.literal('create'),date:day,planDate:day,days,title}),
  z.strictObject({action:z.literal('order'),date:day,planDate:day,ids:z.array(z.string()),expected:z.array(taskSnapshot)}),
  z.strictObject({action:z.literal('convert'),...base,days,title}),
- z.strictObject({action:z.literal('following'),...base,days,title}),
+ z.strictObject({action:z.literal('following'),choice,...base,days,title}),
  z.strictObject({action:z.literal('rename'),...base,title}),
  z.strictObject({action:z.literal('complete'),...base,done:z.boolean()}),
  z.strictObject({action:z.literal('delete'),...base}),

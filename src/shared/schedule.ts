@@ -2,7 +2,7 @@ import type { DateTime } from 'luxon'
 import { bounds, localText, type PlanMinute } from './civil'
 
 export interface ScheduleEvent {
-  repeat?: {days:number[],revision:number,stop:number|null}
+  repeat?: import('./following').RepeatInfo
   id: string
   title: string
   colorKey: number

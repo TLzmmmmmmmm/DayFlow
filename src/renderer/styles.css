@@ -246,6 +246,11 @@ footer { color:var(--muted); font-size:.9rem; border-top:1px solid var(--line); 
   background:linear-gradient(140deg,#211f40,#15152c); color:inherit;
   border:1px solid #504873; border-radius:18px; box-shadow:0 22px 85px #060511a6;
 }
+.event-editor.range-choice { width:min(29rem,94vw) }
+.range-choice p { color:#d5cdea; line-height:1.45; margin:.85rem 0 }
+.range-choice .editor-actions { display:grid; grid-template-columns:1fr; gap:.5rem }
+.range-choice .editor-actions button { border-radius:9px; background-color:#383257 }
+.range-choice .editor-actions button:last-child { background:transparent }
 .event-editor::backdrop { background:#060618aa; backdrop-filter:blur(3px) }
 .editor-actions { display:flex; align-items:center; gap:.6rem }
 .event-editor > header h2,.event-editor > h2,.stop-confirm > h2 { text-align:center; overflow-wrap:anywhere }

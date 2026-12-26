@@ -1,3 +1,5 @@
+import {ScopeDialog} from './ScopeDialog'
+import {sameEvent,hasMatch,type Choice} from '../../shared/following'
 import {Weekdays} from './Weekdays'
 import {earlierStop,labels,ruleText,weekday} from '../../shared/recurrence'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
@@ -55,7 +57,10 @@ export function EventEditor({seed,planning,close}:Props) {
     },failed)
     return ()=>{active=false}
   },[boundary,item])
-  const canFollow=item?.repeat&&checkedDate&&initial.slice(0,10)>=checkedDate&&
+  const [asking,ask]=useState(false)
+  const next=item?.repeat?.next
+  const originalDay=item&&Math.floor(item.startMin/1440)*1440
+  const canFollow=item?.repeat&&!item.repeat.singleOnly&&checkedDate&&initial.slice(0,10)>=checkedDate&&
     (boundary==null||item.startMin<boundary)
   const canShorten=(day:string)=>item?.repeat&&earlierStop(item.startMin,day,item.repeat.stop)!==null
   async function stop(){
@@ -92,21 +97,24 @@ export function EventEditor({seed,planning,close}:Props) {
     return ''
   }
   const validation = validate()
-  async function submit(remove = false) {
+  async function submit(remove = false,choice?:Choice) {
     if (busy.current) return
     if (!remove && validation) {
       setAttempted(true)
-      if(following&&(!canFollow||start.slice(0,10)!==initial.slice(0,10)))return 'Keep the original start date to change following events.'
-    if(following&&!days.length)return 'Choose at least one weekday.'
-    if (!title.trim()) input.current?.focus()
+      if (!title.trim()) input.current?.focus()
       return
     }
+    if(!remove&&item?.repeat){
+      if(sameEvent(item,{title,notes,startMin:startMin!,endMin:endMin!},following?days:undefined)){close();return}
+      if(following&&next!==undefined&&!choice){ask(true);return}
+    }
+    ask(false)
     busy.current = true
     setSaving(true)
     const result = remove && item
       ? await planning.deleteEvent(item.id,item)
       : following&&checkedDate&&item?.repeat
-        ? await planning.series({action:'following',seed:item,date:checkedDate,days,draft:{title:title.trim(),startMin:startMin!,endMin:endMin!,notes}})
+        ? await planning.series({action:'following',...(choice?{choice}:{}),seed:item,date:checkedDate,days,draft:{title:title.trim(),startMin:startMin!,endMin:endMin!,notes}})
         : await planning.saveEvent({title:title.trim(),startMin:startMin!,endMin:endMin!,notes},item,item?.repeat?[]:days)
     busy.current = false
     setSaving(false)
@@ -184,6 +192,8 @@ export function EventEditor({seed,planning,close}:Props) {
     </>}
     <label>Notes<textarea rows={2} value={notes} readOnly={saving} placeholder="Optional"
       onChange={e => setNotes(e.target.value)}/></label>
+    {following&&boundary!=null&&originalDay!==undefined&&days.length>0&&!hasMatch(originalDay,days,boundary)&&
+      <p role="alert">No selected weekday falls before the stop date. This rule will create no events.</p>}
     {attempted && validation && <p role="alert">{validation}</p>}
     {storageError && <p role="alert">{storageError}</p>}
     <div className="editor-actions">
@@ -192,5 +202,7 @@ export function EventEditor({seed,planning,close}:Props) {
       <button className="save-event" disabled={saving} onClick={() => void submit()}>{saving ? 'Saving…' : 'Save'}</button>
     </div>
     </>}
+    {asking&&next!==undefined&&originalDay!==undefined&&<ScopeDialog kind="events" start={originalDay} next={next} days={days}
+      cancel={()=>ask(false)} choose={choice=>void submit(false,choice)}/>}
   </dialog>
 }

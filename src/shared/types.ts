@@ -1,5 +1,5 @@
 export interface Task {
-  repeat?: {days:number[],revision:number,stop:number|null}
+  repeat?: import('./following').RepeatInfo
   id: string
   originalDate: string
   planDate: string

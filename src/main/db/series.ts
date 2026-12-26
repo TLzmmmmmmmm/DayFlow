@@ -1,4 +1,5 @@
-import {randomUUID} from 'node:crypto'
+import {sameEvent} from '../../shared/following'
+import {randomUUID,createHash} from 'node:crypto'
 import {isDeepStrictEqual} from 'node:util'
 import {bounds,today,minute} from '../../shared/civil'
 import {earlierStop,occurrences,firstMatch,occurrence,type Rule} from '../../shared/recurrence'
@@ -32,6 +33,14 @@ export class SeriesStore extends Repository {
     const cutoff=Math.min(b,root.stop??b)
     const states=this.db.prepare('SELECT o.*,p.start AS pinned FROM occurrence_state o LEFT JOIN event_pins p USING(series_id,start) WHERE o.series_id=? AND o.start>=? AND o.start<?')
     const day=(n:number)=>Math.floor(n/1440)*1440
+    // The series revision covers rule edits. Capture independent occurrence changes
+    // as well when a range decision can outlive the displayed data.
+    const boundaries=rules.slice(1).map(s=>day(s.first)).filter(n=>root.stop===null||n<root.stop)
+    let guard:string|undefined
+    function single(e:ScheduleEvent){
+      e.repeat!.singleOnly=true
+      append(e)
+    }
     // An exception masks the entire original slot even when a later rule moves the clock.
     for(const [i,s] of rules.entries()){
       const end=Math.min(cutoff,rules[i+1]?day(rules[i+1].first):cutoff)
@@ -44,20 +53,29 @@ export class SeriesStore extends Repository {
         // Pinned rows are returned separately, including long carry-in fragments.
         if(state?.pinned!=null)continue
         const e=instance(s,item.startMin,state)
-        if(e)append(e)
+        if(e){
+          const next=boundaries[i]
+          if(next!==undefined){
+            guard??=createHash('sha256').update(JSON.stringify([rules,this.db.prepare(
+              'SELECT * FROM occurrence_state WHERE series_id=? ORDER BY start').all(root.id)])).digest('hex')
+            e.repeat!.next=next
+            e.repeat!.guard=guard
+          }
+          append(e)
+        }
       }
     }
     const pins=this.db.prepare(`SELECT p.*,o.status,o.stamp FROM event_pins p JOIN occurrence_state o USING(series_id,start)
       WHERE p.series_id=? AND p.start<? AND p.start+p.duration>? AND o.status!='excluded'`)
     for(const row of pins.iterate(root.id,b,a) as Iterable<State>){
-      append(instance(decode({...root,...row}),row.start,row)!)
+      single(instance(decode({...root,...row}),row.start,row)!)
     }
     if(cutoff<b){
       const suffix=this.db.prepare(`SELECT o.* FROM occurrence_state o LEFT JOIN event_pins p USING(series_id,start)
         WHERE o.series_id=? AND o.start>=? AND o.start<? AND o.status!='excluded' AND p.start IS NULL`)
       for(const state of suffix.iterate(root.id,cutoff,b) as Iterable<State>){
         const s=rules.findLast(r=>r.first<=state.start)!
-        if(state.start+s.duration>a)append(instance(s,state.start,state)!)
+        if(state.start+s.duration>a)single(instance(s,state.start,state)!)
       }
     }
   }
@@ -108,7 +126,7 @@ export class SeriesStore extends Repository {
         return
       case 'edit': {
         const {title,notes,startMin,endMin}=command.draft
-        if(title===current.title&&notes===current.notes&&start===startMin&&endMin===current.endMin)return current
+        if(sameEvent(current,command.draft))return current
         this.record(key,start,'excluded',stamp)
         const detached=randomUUID()
         this.change('INSERT INTO events VALUES (?,?,?,?,?,?,?,?,?)',detached,title,startMin,endMin,
@@ -122,19 +140,26 @@ export class SeriesStore extends Repository {
         const {stop,revision}=current.repeat!
         if(date!==today()||d<bounds(date).startMin||Math.floor(draft.startMin/1440)*1440!==d||
           (stop!==null&&d>=stop))throw new EventConflict()
+        const {singleOnly,next}=current.repeat!
+        if(singleOnly)throw new EventConflict()
+        if(sameEvent(current,draft,days))return current
+        if((next!==undefined)!==(command.choice!==undefined))throw new EventConflict()
+        const until=command.choice==='until'?next!:null
         const first=firstMatch(draft.startMin,days)
         minute(first+draft.endMin-draft.startMin)
         const root=decode(this.db.prepare('SELECT * FROM series WHERE id=?').get(key))
         const rules=this.rules(root)
         const preserved=this.db.prepare(`SELECT o.start FROM occurrence_state o LEFT JOIN event_pins p USING(series_id,start)
           WHERE o.series_id=? AND o.start>=? AND p.start IS NULL
-          AND (o.status='done' OR (o.status='open' AND o.start>=?))`).all(key,d,stop) as {start:number}[]
+          AND (? IS NULL OR o.start<?)
+          AND (o.status='done' OR (o.status='open' AND o.start>=?))`).all(key,d,until,until,stop) as {start:number}[]
         for(const state of preserved){
           const r=rules.findLast(x=>Math.floor(x.first/1440)<=Math.floor(state.start/1440))!
           this.change('INSERT INTO event_pins VALUES(?,?,?,?,?,?)',key,state.start,r.duration,JSON.stringify(r.days),r.title,r.notes)
         }
-        this.clearOpen(key,d,stop)
-        this.db.prepare('DELETE FROM event_rules WHERE series_id=? AND since>=?').run(key,d)
+        this.clearOpen(key,d,until??stop)
+        this.db.prepare('DELETE FROM event_rules WHERE series_id=? AND since>=? AND (? IS NULL OR since<?)')
+          .run(key,d,until,until)
         this.change('INSERT INTO event_rules VALUES(?,?,?,?,?,?,?)',key,d,draft.startMin,
           draft.endMin-draft.startMin,JSON.stringify(days),draft.title,draft.notes)
         this.change('UPDATE series SET revision=revision+1 WHERE id=? AND revision=?',key,revision)

@@ -1,3 +1,5 @@
+import {ScopeDialog} from './ScopeDialog'
+import {sameTask,hasMatch,type Choice} from '../../shared/following'
 import {useLayoutEffect,useRef,useState} from 'react'
 import type {Task} from '../../shared/types'
 import {bounds,today} from '../../shared/civil'
@@ -38,7 +40,8 @@ export function TaskRepeatEditor({task,remove,date,close,initial,apply,recurring
  const [error,report]=useState('')
  const [busy,lock]=useState(false)
  const sending=useRef(false)
- const canEdit=rule&&date>=clock&&(rule.stop===null||when<rule.stop)
+ const [asking,showScope]=useState(false)
+ const canEdit=rule&&!rule.singleOnly&&date>=clock&&(rule.stop===null||when<rule.stop)
  const canStop=rule&&earlierStop(when,clock,rule.stop)!==null
  const changed=rule&&days.join()!==rule.days.join()
  const valid=!!days.length&&(!task||title.trim()&&(rule||days.includes(day)))
@@ -57,15 +60,20 @@ export function TaskRepeatEditor({task,remove,date,close,initial,apply,recurring
    if(confirm&&!remove){ask(undefined);report('')}
    else close()
  }
- async function save(){
+ async function save(choice?:Choice){
    if(sending.current||(!confirm&&!valid))return
    if(!task){apply(days);close();return}
+   if(!confirm&&rule){
+     if(sameTask(task,title,following?days:undefined)){close();return}
+     if(following&&rule.next!==undefined&&!choice){showScope(true);return}
+   }
+   showScope(false)
    sending.current=true
    lock(true)
    const base={seed:task,date:clock}
    const result=await recurring(confirm?{...base,action:confirm}:
      !rule?{...base,action:'convert',title,days}:
-     following?{...base,action:'following',title,days}:{...base,action:'rename',title})
+     following?{...base,action:'following',...(choice?{choice}:{}),title,days}:{...base,action:'rename',title})
    if(result.ok)close()
    else{report(result.error.message);sending.current=false;lock(false)}
  }
@@ -100,6 +108,8 @@ export function TaskRepeatEditor({task,remove,date,close,initial,apply,recurring
        {canStop?<button onClick={()=>request('stop')}>Stop repeating</button>:<span>Stopped</span>}
      </div>}
    </>}
+   {following&&rule?.stop!=null&&days.length>0&&!hasMatch(when,days,rule.stop)&&
+     <p role="alert">No selected weekday falls before the stop date. This rule will create no tasks.</p>}
    {error&&<p role="alert">{error}</p>}
    <div className="editor-actions">
      {!task&&<button className="discard" onClick={()=>{apply([]);close()}}>Only once</button>}
@@ -108,5 +118,7 @@ export function TaskRepeatEditor({task,remove,date,close,initial,apply,recurring
        {confirm==='delete'?'Delete this task':confirm?'Stop repeating':task?'Save':'Apply'}
      </button>
    </div>
+   {asking&&rule?.next!==undefined&&<ScopeDialog kind="tasks" start={when} next={rule.next} days={days}
+     cancel={()=>showScope(false)} choose={choice=>void save(choice)}/>}
  </dialog>
 }
