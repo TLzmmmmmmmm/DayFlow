@@ -1,4 +1,5 @@
 import type Database from 'better-sqlite3'
+import {endDate} from '../../shared/end-date'
 import {ruleText} from '../../shared/recurrence'
 import {toolCapacity} from '../db/series'
 import {createHash} from 'node:crypto'
@@ -9,7 +10,7 @@ import type {Task} from '../../shared/types'
 
 const key='personalPlanningPreferences'
 const taskFields=({title,planDate,repeat,completed}:Task)=>({
- title,planDate,...(repeat?{repeat:ruleText(repeat.days),completed}:{})
+ title,planDate,...(repeat?{repeat:ruleText(repeat.days),repeatEndDate:endDate(repeat.stop),completed}:{})
 })
 
 export class Contexts {
@@ -32,7 +33,7 @@ export class Contexts {
      const calendar=q.purpose==='calendar',analysis=q.purpose==='analysis'
      const events=this.lists.events.list(start,end,toolCapacity).map(e=>({
        title:e.title,start:localText(e.startMin).replace('T',' '),end:localText(e.endMin).replace('T',' '),
-       ...(!calendar?{completed:e.completed,...(e.repeat?{repeat:ruleText(e.repeat.days)}:{})}:{}),...(q.notes&&e.notes?{notes:e.notes}:{})
+       ...(!calendar?{completed:e.completed,...(e.repeat?{repeat:ruleText(e.repeat.days),repeatEndDate:endDate(e.repeat.stop)}:{})}:{}),...(q.notes&&e.notes?{notes:e.notes}:{})
      }))
      const counts={events:events.length,tasks:0,completedRepeats:0,candidates:0,goals:0,preferences:false}
      const data:Record<string,unknown>={events}

@@ -1,3 +1,5 @@
+import {EndDates} from '../db/end-dates'
+import {seriesKey,seriesEnd} from '../../shared/schemas'
 import {clipboard} from 'electron'
 import {Contexts} from '../services/contexts'
 import {calendarPrompt} from '../../shared/context'
@@ -19,6 +21,7 @@ function validated<A extends unknown[], T>(schema: z.ZodType<A>, run: (...args:A
 
 function handlers(db: Database.Database) {
   const service = new PlanningService(db)
+  const ends=new EndDates(db)
   const contexts=new Contexts(db)
   const range=z.strictObject({from:day,to:day})
   const query=range.extend({notes:z.boolean(),purpose:z.enum(['planning','analysis','calendar'])})
@@ -54,6 +57,9 @@ function handlers(db: Database.Database) {
     'tasks:setCompleted': validated(z.tuple([id,z.boolean()]),(k,v) => service.write(s => s.tasks.setCompleted(k,v))),
     'tasks:reorder': validated(z.tuple([day,z.array(id),z.array(id)]),
       (d,ids,expected) => service.write(s => s.tasks.reorder(d,ids,expected))),
+    'ends:list':validated(z.tuple([]),()=>ends.list()),
+    'ends:read':validated(z.tuple([seriesKey]),key=>db.transaction(()=>ends.read(key))()),
+    'ends:save':validated(z.tuple([seriesEnd,day.nullable()]),(seed,date)=>ends.save(seed,date)),
     'events:today': validated(z.tuple([]),()=>today()),
     'events:series': validated(z.tuple([seriesCommand,day]),(command,date)=>service.write(s=>{
       const item=s.events.series(command)

@@ -157,7 +157,7 @@ export function DayCalendar({ locate, editing, date, events, zoom, selected, set
             </span>,container.current)
           : null
         return <div className="event" ref={el=>fitEvent(el,zoom)} data-id={event.id} role="button" tabIndex={0}
-          aria-label={label + (item.repeat?' · '+ruleText(item.repeat.days):'') + (item.notes.trim() ? ' · '+item.notes : '')}
+          aria-label={label + (item.repeat?' · '+ruleText(item.repeat.days,item.repeat.stop):'') + (item.notes.trim() ? ' · '+item.notes : '')}
           onKeyDown={e => {
             if (e.key === 'Enter' && !e.repeat) { e.preventDefault(); edit(event.id) }
           }} title={crossesDay(item)||item.repeat||item.notes.trim()?undefined:label}>

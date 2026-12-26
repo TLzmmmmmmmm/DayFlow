@@ -1,3 +1,4 @@
+import {verifyEnds} from './end-dates'
 import {verifyScopes} from './scopes'
 import {verifyChanges} from './changes'
 import {verifyTasks} from './task-changes'
@@ -25,6 +26,7 @@ import { Goals } from '../../src/main/db/goal-repository'
 import { PlanningService } from '../../src/main/services/planning-service'
 
 function run() {
+  verifyEnds(app.getPath('userData'))
   verifyScopes(app.getPath('userData'))
   verifyChanges(app.getPath('userData'))
   verifyTasks(app.getPath('userData'))

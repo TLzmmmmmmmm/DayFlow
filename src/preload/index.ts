@@ -5,7 +5,7 @@ const channels = [
   'context:summary','context:copy','preferences:get','preferences:save','prompt:copy',
   'import:inspect','import:commit',
   'tasks:rollover','tasks:recurring','tasks:list','tasks:create','tasks:update','tasks:delete','tasks:reorder','tasks:setCompleted',
-  'events:today','events:series','events:list','events:create','events:update','events:delete',
+  'ends:list','ends:read','ends:save','events:today','events:series','events:list','events:create','events:update','events:delete',
   'goals:list','goals:create','goals:delete','goals:rename','goals:addStep','goals:renameStep','goals:removeStep','goals:setStepCompleted',
   'settings:get','settings:set'
 ] as const satisfies readonly (keyof PlanningAPI)[]

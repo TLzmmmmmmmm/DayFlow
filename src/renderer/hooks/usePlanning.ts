@@ -127,8 +127,8 @@ export function usePlanning(date: DateTime<true>) {
       view.day===day?{...view,events:result.events}:view
     ).then(result=>result.ok?{ok:true as const,data:result.data.item}:result)
   }
-  function saveEvent(draft:EventDraft,seed?:ScheduleEvent,days:number[]=[]) {
-    if(days.length)return series({action:'repeat',draft,days,seed})
+  function saveEvent(draft:EventDraft,seed?:ScheduleEvent,days:number[]=[],endDate?:string) {
+    if(days.length)return series({action:'repeat',draft,days,seed,endDate:endDate||null})
     if(seed?.repeat)return series({action:'edit',draft,seed})
     if (!seed) return save(api['events:create'](draft),eventSaved)
     // Compare against what opened the dialog, never the latest React snapshot.

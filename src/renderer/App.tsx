@@ -1,4 +1,5 @@
 import './tools.css'
+import {SeriesEnds} from './components/SeriesEnds'
 import {CopyMenu,CopyContext} from './components/CopyContext'
 import type {Purpose} from '../shared/context'
 import {QuickInput} from './components/QuickInput'
@@ -22,6 +23,7 @@ export function App() {
   }
   useRollover({date,select},planning)
   const [tool,open]=useState<'input'|Purpose|HTMLElement>()
+  const [ends,manage]=useState(false)
   const [receipt,notify]=useState('')
   useEffect(()=>{
     if(!receipt)return
@@ -53,9 +55,11 @@ export function App() {
         {actions}
       </nav>
       <DateNavigator date={date} select={select}/>
+      <button className="settings series-entry" onClick={()=>manage(true)}><b aria-hidden="true">↻</b>Series ends</button>
       <span className="settings"><b>⚙</b> Settings</span>
     </aside>
 
+    {ends&&<SeriesEnds cancel={()=>manage(false)} saved={()=>{manage(false);void planning.refresh()}}/>}
     {tool==='input'&&<QuickInput date={date.toISODate()} close={()=>open(undefined)}
       done={s=>{open(undefined);notify(s);void planning.refresh()}}/>}
     {tool instanceof HTMLElement&&<CopyMenu trigger={tool} select={open} close={()=>open(undefined)}/>}

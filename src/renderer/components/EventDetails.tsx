@@ -80,7 +80,7 @@ export function NotePreview({events,date}:{date:string,events:ScheduleEvent[]}) 
   return <div ref={tip} role="tooltip" className="note-preview">
     <strong>{item.title}</strong>
     <small>{hoverTime(item,date)}</small>
-    {item.repeat&&<small>{ruleText(item.repeat.days)}</small>}
+    {item.repeat&&<small>{ruleText(item.repeat.days,item.repeat.stop)}</small>}
     {item.notes.trim()&&<p>{item.notes.slice(0,600)}{item.notes.length>600?'…':''}</p>}
   </div>
 }

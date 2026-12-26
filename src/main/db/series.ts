@@ -1,3 +1,4 @@
+import {endBoundary} from '../../shared/end-date'
 import {sameEvent} from '../../shared/following'
 import {randomUUID,createHash} from 'node:crypto'
 import {isDeepStrictEqual} from 'node:util'
@@ -97,6 +98,7 @@ export class SeriesStore extends Repository {
     if(command.action==='repeat'){
       const {draft,days}=command
       const first=firstMatch(draft.startMin,days),duration=draft.endMin-draft.startMin
+      const stop=endBoundary(command.endDate??null,first)
       const key=randomUUID(),now=Date.now()
       const item=occurrence(key,first,duration)
       if(seed){
@@ -107,8 +109,8 @@ export class SeriesStore extends Repository {
         else this.change('UPDATE events SET title=?,notes=?,start_min=?,end_min=?,updated_at_ms=? WHERE id=?',
           draft.title,draft.notes,draft.startMin,draft.endMin,Math.max(now,seed.updatedAtMs+1),seed.id)
       }
-      this.change('INSERT INTO series VALUES (?,?,?,?,?,?,?,?,NULL,0)',key,first,duration,JSON.stringify(days),
-        draft.title,draft.notes,seed?.colorKey??color(first,item.endMin),now)
+      this.change('INSERT INTO series VALUES (?,?,?,?,?,?,?,?,?,0)',key,first,duration,JSON.stringify(days),
+        draft.title,draft.notes,seed?.colorKey??color(first,item.endMin),now,stop)
       if(seed?.completed&&first===draft.startMin)this.record(key,first,'done',now)
       return this.get(item.id)
     }
@@ -144,20 +146,11 @@ export class SeriesStore extends Repository {
         if(singleOnly)throw new EventConflict()
         if(sameEvent(current,draft,days))return current
         if((next!==undefined)!==(command.choice!==undefined))throw new EventConflict()
-        const until=command.choice==='until'?next!:null
+        const until=command.choice==='until'?next!:stop
         const first=firstMatch(draft.startMin,days)
         minute(first+draft.endMin-draft.startMin)
-        const root=decode(this.db.prepare('SELECT * FROM series WHERE id=?').get(key))
-        const rules=this.rules(root)
-        const preserved=this.db.prepare(`SELECT o.start FROM occurrence_state o LEFT JOIN event_pins p USING(series_id,start)
-          WHERE o.series_id=? AND o.start>=? AND p.start IS NULL
-          AND (? IS NULL OR o.start<?)
-          AND (o.status='done' OR (o.status='open' AND o.start>=?))`).all(key,d,until,until,stop) as {start:number}[]
-        for(const state of preserved){
-          const r=rules.findLast(x=>Math.floor(x.first/1440)<=Math.floor(state.start/1440))!
-          this.change('INSERT INTO event_pins VALUES(?,?,?,?,?,?)',key,state.start,r.duration,JSON.stringify(r.days),r.title,r.notes)
-        }
-        this.clearOpen(key,d,until??stop)
+        this.freeze(decode(this.db.prepare('SELECT * FROM series WHERE id=?').get(key)),d,until)
+        this.clearOpen(key,d,until)
         this.db.prepare('DELETE FROM event_rules WHERE series_id=? AND since>=? AND (? IS NULL OR since<?)')
           .run(key,d,until,until)
         this.change('INSERT INTO event_rules VALUES(?,?,?,?,?,?,?)',key,d,draft.startMin,
@@ -179,6 +172,26 @@ export class SeriesStore extends Repository {
         return this.get(current.id)
       }
     }
+  }
+  // R5 stored checked (and later unchecked) rows beyond a stop without pins.
+  // Freeze their actual segment before exposing them again or hiding more days.
+  private freeze(root:Series,from:number,until:number|null){
+    const {id:key,stop}=root
+    const rules=this.rules(root)
+    const preserved=this.db.prepare(`SELECT o.start FROM occurrence_state o LEFT JOIN event_pins p USING(series_id,start)
+      WHERE o.series_id=? AND o.start>=? AND p.start IS NULL
+      AND ((o.status='done' AND (? IS NULL OR o.start<?))
+        OR (o.status IN ('done','open') AND o.start>=?))`).all(key,from,until,until,stop) as {start:number}[]
+    for(const state of preserved){
+      const r=rules.findLast(x=>Math.floor(x.first/1440)<=Math.floor(state.start/1440))!
+      this.change('INSERT INTO event_pins VALUES(?,?,?,?,?,?)',key,state.start,r.duration,JSON.stringify(r.days),r.title,r.notes)
+    }
+  }
+  setEnd(key:string,stop:number|null,revision:number){
+    const root=decode(this.db.prepare('SELECT * FROM series WHERE id=?').get(key))
+    this.freeze(root,Math.min(root.stop??Infinity,stop??Infinity),null)
+    if(stop!==null)this.clearOpen(key,stop,root.stop)
+    this.change('UPDATE series SET stop=?,revision=revision+1 WHERE id=? AND revision=?',stop,key,revision)
   }
   private record(key:string,n:number,status:State['status'],stamp:number){
     this.change(`INSERT INTO occurrence_state VALUES(?,?,?,?)

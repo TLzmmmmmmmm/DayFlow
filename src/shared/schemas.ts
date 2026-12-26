@@ -26,7 +26,7 @@ const snapshot=eventFields.extend({
   repeat:repeatInfo.optional()
 })
 export const seriesCommand=z.discriminatedUnion('action',[
-  z.strictObject({action:z.literal('repeat'),days,draft:eventDraft,seed:snapshot.optional()}),
+  z.strictObject({action:z.literal('repeat'),endDate:day.nullable().optional(),days,draft:eventDraft,seed:snapshot.optional()}),
   z.strictObject({action:z.literal('following'),choice,date:day,days,seed:snapshot,draft:eventDraft}),
   z.strictObject({action:z.literal('edit'),seed:snapshot,draft:eventDraft}),
   z.strictObject({action:z.literal('complete'),seed:snapshot,done:z.boolean()}),
@@ -41,9 +41,9 @@ const taskSnapshot=taskDraft.extend({
 })
 const base={date:day,seed:taskSnapshot}
 export const recurringTask=z.discriminatedUnion('action',[
- z.strictObject({action:z.literal('create'),date:day,planDate:day,days,title}),
+ z.strictObject({action:z.literal('create'),endDate:day.nullable().optional(),date:day,planDate:day,days,title}),
  z.strictObject({action:z.literal('order'),date:day,planDate:day,ids:z.array(z.string()),expected:z.array(taskSnapshot)}),
- z.strictObject({action:z.literal('convert'),...base,days,title}),
+ z.strictObject({action:z.literal('convert'),endDate:day.nullable().optional(),...base,days,title}),
  z.strictObject({action:z.literal('following'),choice,...base,days,title}),
  z.strictObject({action:z.literal('rename'),...base,title}),
  z.strictObject({action:z.literal('complete'),...base,done:z.boolean()}),
@@ -51,3 +51,9 @@ export const recurringTask=z.discriminatedUnion('action',[
  z.strictObject({action:z.literal('stop'),...base})
 ])
 export type TaskCommand=z.output<typeof recurringTask>
+
+export const seriesKey=z.strictObject({kind:z.enum(['event','task']),id})
+export const seriesEnd=seriesKey.extend({first:coordinate,stop:z.int().nullable(),revision:z.int(),
+ title:z.string(),date:day,guard:z.string()})
+export type SeriesKey=z.output<typeof seriesKey>
+export type SeriesEnd=z.output<typeof seriesEnd>

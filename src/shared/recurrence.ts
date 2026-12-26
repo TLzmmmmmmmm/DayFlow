@@ -1,7 +1,7 @@
 import {afterLastMinute,bounds,localText,minute} from './civil'
 
 export const labels=['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
-export const ruleText=(days:number[])=>'Every '+days.map(i=>labels[i-1]).join(', ')
+export const ruleText=(days:number[],stop?:number|null)=>'Every '+days.map(i=>labels[i-1]).join(', ')+(stop==null?'':' · Ends '+localText(stop-1440).slice(0,10))
 export const weekday=(n:number)=>(Math.floor(n/1440)%7+10)%7+1
 
 export function firstMatch(start:number,days:number[]){

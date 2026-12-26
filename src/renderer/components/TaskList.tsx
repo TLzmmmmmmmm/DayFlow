@@ -9,7 +9,8 @@ import { AddTitle, TitleField, Completion } from './TitleFields'
 
 export function TaskList({ ready,loadFailed,reload,tasks,add,rename,check,remove,reorder,date,recurring }: Planning['checklist']) {
   const [editing,edit]=useState<EditTask>()
-  const [days,set]=useState<number[]>([])
+  const [pattern,set]=useState<{days:number[],end:string}>({days:[],end:''})
+  const {days,end}=pattern
   const adding=useRef(false)
   const [drag,start]=useState<{tasks:Task[],date:string}>()
   const [source, setSource] = useState<number>()
@@ -59,15 +60,15 @@ export function TaskList({ ready,loadFailed,reload,tasks,add,rename,check,remove
       if(adding.current)return {ok:false as const,error:{code:'PENDING',message:'Still saving.'}}
       adding.current=true
       try{
-        const result=await recurring({action:'create',title,days,planDate:date,date:today()})
-        if(result.ok)set(current=>current===days?[]:current)
+        const result=await recurring({action:'create',title,days,endDate:end||null,planDate:date,date:today()})
+        if(result.ok)set(current=>current===pattern?{days:[],end:''}:current)
         return result
       }finally{adding.current=false}
     }}>
       <button className="task-repeat" disabled={!ready} aria-label="Repeat new task" data-active={!!days.length}
-        title={days.length?ruleText(days):'Repeat new task'} onClick={()=>edit({})}><CycleIcon/></button>
+        title={days.length?ruleText(days)+(end?' · Ends '+end:''):'Repeat new task'} onClick={()=>edit({})}><CycleIcon/></button>
     </AddTitle>
-    {editing&&<TaskRepeatEditor {...editing} recurring={recurring} date={date} initial={days} apply={set} close={()=>edit(undefined)}/>}
+    {editing&&<TaskRepeatEditor {...editing} recurring={recurring} date={date} initial={days} end={end} reload={reload} apply={(days,end)=>set({days,end})} close={()=>edit(undefined)}/>}
   </div>
 }
 

@@ -11,6 +11,8 @@ function task(row: unknown): Task {
   return {...item,completed:Boolean(item.completed)}
 }
 
+import {endBoundary} from '../../shared/end-date'
+import {firstMatch} from '../../shared/recurrence'
 import {sameTask} from '../../shared/following'
 import {isDeepStrictEqual} from 'node:util'
 import {bounds,localText,today} from '../../shared/civil'
@@ -110,8 +112,9 @@ export class Tasks extends Repository {
       const seed=c.action==='convert'?c.seed:undefined
       if(seed&&(seed.repeat||date<c.date||!c.days.includes(weekday(n))))throw new OrderConflict()
       const key=randomUUID()
+      const stop=endBoundary(c.endDate??null,firstMatch(n,c.days))
       if(seed)this.delete(seed.id)
-      this.change('INSERT INTO task_series VALUES(?,?,?,NULL,0)',key,n,seed?.originalDate??date)
+      this.change('INSERT INTO task_series VALUES(?,?,?,?,0)',key,n,seed?.originalDate??date,stop)
       this.change('INSERT INTO task_rules VALUES(?,?,?,?)',key,n,JSON.stringify(c.days),c.title)
       if(seed?.completed)this.change("INSERT INTO task_state VALUES(?,?,'done',NULL,NULL)",key,n)
       if(seed){
@@ -128,20 +131,14 @@ export class Tasks extends Repository {
         const cutoff=c.action==='following'?n:earlierStop(n,c.date,stop)
         if(cutoff===null||cutoff<bounds(c.date).startMin||(stop!==null&&cutoff>=stop))throw new OrderConflict()
         const {singleOnly,next}=t.repeat
-        let until:number|null=null
+        let until:number|null=stop
         if(c.action==='following'){
           if(singleOnly)throw new OrderConflict()
           if(sameTask(t,c.title,c.days))return rows
           if((next!==undefined)!==(c.choice!==undefined))throw new OrderConflict()
           if(c.choice==='until')until=next!
         }
-        const rules=this.rules(key)
-        const done=this.db.prepare("SELECT start FROM task_state WHERE series_id=? AND start>=? AND status='done' AND title IS NULL AND (? IS NULL OR start<?)")
-          .all(key,cutoff,until,until) as {start:number}[]
-        for(const x of done){
-          const r=rules.findLast(r=>r.since<=x.start)!
-          this.change('UPDATE task_state SET title=?,days=? WHERE series_id=? AND start=?',r.title,r.days,key,x.start)
-        }
+        this.freeze(key,cutoff,until)
         if(c.action==='following'){
           this.db.prepare('DELETE FROM task_rules WHERE series_id=? AND since>=? AND (? IS NULL OR since<?)')
             .run(key,n,until,until)
@@ -158,6 +155,19 @@ export class Tasks extends Repository {
       this.change('UPDATE task_series SET revision=revision+1 WHERE id=? AND revision=?',key,revision)
     }
     return this.inclusive(date,date)
+  }
+  private freeze(key:string,from:number,until:number|null){
+    const rules=this.rules(key)
+    const done=this.db.prepare("SELECT start FROM task_state WHERE series_id=? AND start>=? AND status='done' AND title IS NULL AND (? IS NULL OR start<?)")
+      .all(key,from,until,until) as {start:number}[]
+    for(const x of done){
+      const r=rules.findLast(r=>r.since<=x.start)!
+      this.change('UPDATE task_state SET title=?,days=? WHERE series_id=? AND start=?',r.title,r.days,key,x.start)
+    }
+  }
+  setEnd(key:string,stop:number|null,revision:number){
+    if(stop!==null)this.freeze(key,stop,null)
+    this.change('UPDATE task_series SET stop=?,revision=revision+1 WHERE id=? AND revision=?',stop,key,revision)
   }
   private get(key:string) {
     return task(this.db.prepare(columns+' WHERE id=?').get(id.parse(key)))

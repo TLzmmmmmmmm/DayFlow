@@ -1,3 +1,5 @@
+import {SeriesEnds,EndField} from './SeriesEnds'
+import {checkEnd} from '../../shared/end-date'
 import {ScopeDialog} from './ScopeDialog'
 import {sameEvent,hasMatch,type Choice} from '../../shared/following'
 import {Weekdays} from './Weekdays'
@@ -41,8 +43,10 @@ export function EventEditor({seed,planning,close}:Props) {
 
   const startMin=parseMinute(start)
   const endMin=parseMinute(end)
+  const [until,limit]=useState('')
   const [days,setDays]=useState<number[]>(item?.repeat?.days??[])
-  const [following,scope]=useState(false)
+  const [ends,manage]=useState(false)
+ const [following,scope]=useState(false)
   const changedDays=!!item?.repeat&&days.join()!==item.repeat.days.join()
   const [confirmDate,setConfirmDate]=useState('')
   const [checkedDate,setCheckedDate]=useState<string>()
@@ -93,6 +97,7 @@ export function EventEditor({seed,planning,close}:Props) {
     if(following&&!days.length)return 'Choose at least one weekday.'
     if (!title.trim()) return 'Enter an event title.'
     if(startMin===undefined || endMin===undefined) return 'Enter valid start and end dates and times.'
+    if(!item?.repeat&&days.length&&until&&checkEnd(until,startMin,days))return checkEnd(until,startMin,days)
     if (startMin >= endMin) return 'End must be later than start.'
     return ''
   }
@@ -115,7 +120,7 @@ export function EventEditor({seed,planning,close}:Props) {
       ? await planning.deleteEvent(item.id,item)
       : following&&checkedDate&&item?.repeat
         ? await planning.series({action:'following',...(choice?{choice}:{}),seed:item,date:checkedDate,days,draft:{title:title.trim(),startMin:startMin!,endMin:endMin!,notes}})
-        : await planning.saveEvent({title:title.trim(),startMin:startMin!,endMin:endMin!,notes},item,item?.repeat?[]:days)
+        : await planning.saveEvent({title:title.trim(),startMin:startMin!,endMin:endMin!,notes},item,item?.repeat?[]:days,until)
     busy.current = false
     setSaving(false)
     if (result.ok) {
@@ -166,7 +171,13 @@ export function EventEditor({seed,planning,close}:Props) {
         onChange={e => { follow.current = false; setEnd(e.target.value) }}/></label>
     </div>
     {item?.repeat?<><div className="repeat-summary">
-      <span>{ruleText(item.repeat.days)}</span>
+      <span>{ruleText(item.repeat.days,item.repeat.stop)}</span>
+      {!item.repeat.singleOnly&&<button className="end-link" disabled={saving} onClick={()=>{
+        if(changedDays||title!==item.title||notes!==item.notes||start!==initial||end!==localText(item.endMin)){
+          setStorageError('Save or discard your edits before changing the end date.');return
+        }
+        setStorageError('');manage(true)
+      }}>End date</button>}
       {checkedDate&&!canShorten(checkedDate)?<small>Stopped</small>:
         <button disabled={saving||(boundary!=null&&!checkedDate)} onClick={stop}>Stop repeating</button>}
     </div>
@@ -187,6 +198,7 @@ export function EventEditor({seed,planning,close}:Props) {
           onClick={()=>setDays(old=>old.includes(i+1)?old.filter(n=>n!==i+1):[...old,i+1])}>
           {name.slice(0,2)}</button>)}
       </div>
+      {days.length>0&&<EndField value={until} set={limit} disabled={saving}/>}
       {item&&days.length>0&&startMin!==undefined&&!days.includes(weekday(startMin))&&
         <small>Keep this event and repeat on selected days.</small>}
     </>}
@@ -202,6 +214,8 @@ export function EventEditor({seed,planning,close}:Props) {
       <button className="save-event" disabled={saving} onClick={() => void submit()}>{saving ? 'Saving…' : 'Save'}</button>
     </div>
     </>}
+    {ends&&item?.repeat&&<SeriesEnds target={{kind:'event',id:item.id.split('@')[0],revision:item.repeat.revision,stop:item.repeat.stop}}
+      cancel={()=>manage(false)} saved={()=>{close();void planning.refresh()}}/>}
     {asking&&next!==undefined&&originalDay!==undefined&&<ScopeDialog kind="events" start={originalDay} next={next} days={days}
       cancel={()=>ask(false)} choose={choice=>void submit(false,choice)}/>}
   </dialog>
