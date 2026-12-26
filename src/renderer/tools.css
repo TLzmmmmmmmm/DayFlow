@@ -48,3 +48,12 @@ main nav button small { margin-left:auto; font-size:.75em }
 .tools .counts { display:flex; flex-wrap:wrap; gap:.5rem }
 .counts div { background:#332c57; color:#d6ccef; border-radius:8px; padding:.55rem .65rem; font-size:.9rem }
 .counts b { color:white; padding-left:.5rem }
+
+/* Keep the confirmation compact without resizing the input or conflict editor. */
+.tools.event-editor.discard-draft { width:360px; max-width:92vw; padding:1.4rem }
+.discard-draft .discard-message { margin:.75rem 0 0; text-align:center; line-height:1.5 }
+.discard-draft .editor-actions { justify-content:center; gap:.8rem; flex-wrap:wrap }
+.discard-draft .editor-actions .discard {
+  margin:0; padding:.58rem 1rem; background:#ff9ba912;
+}
+.discard-draft .editor-actions .discard:hover { background:#ff9ba925 }

@@ -1,5 +1,5 @@
 import {ReadPrompt} from './CopyContext'
-import {useEffect,useRef,useState} from 'react'
+import {useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {compare,parseBatch,pageSize,type Conflict,type Slot,type Decisions} from '../../shared/quick-input'
 import {localText} from '../../shared/civil'
 import {useComposition} from '../hooks/useShortcuts'
@@ -38,6 +38,13 @@ export function QuickInput({date,close,done}:Props){
  const gutter=useRef<HTMLPreElement>(null),locked=useRef(false)
  const [raw,edit]=useState(date)
  const [discard,confirm]=useState(false)
+ const returnFocus=useRef<HTMLElement|null>(null)
+ useLayoutEffect(()=>{
+   if(!discard&&returnFocus.current){
+     returnFocus.current.focus()
+     returnFocus.current=null
+   }
+ },[discard])
  const [busy,setBusy]=useState(false)
  const [snapshot,setSnapshot]=useState<Snapshot>()
  const [votes,vote]=useState<Decisions>({})
@@ -52,8 +59,11 @@ export function QuickInput({date,close,done}:Props){
  },[])
  function cancel(){
    if(locked.current)return
-   if(discard){confirm(false);requestAnimationFrame(()=>input.current?.focus());return}
-   if(raw.trim()&&raw.trim()!==date)confirm(true)
+   if(discard){confirm(false);return}
+   if(raw.trim()&&raw.trim()!==date){
+     returnFocus.current=plan?document.activeElement as HTMLElement:input.current
+     confirm(true)
+   }
    else close()
  }
  function decide({row,basis}:Conflict,action:'skip'|'create'){
@@ -89,7 +99,7 @@ export function QuickInput({date,close,done}:Props){
    }catch{report('Result unconfirmed. Retry to check for duplicates.')}
    finally{locked.current=false;setBusy(false)}
  }
- return <dialog className="event-editor tools" aria-label="Quick Input" ref={dialog} {...ime.handlers}
+ return <dialog className={discard?'event-editor tools discard-draft':'event-editor tools'} aria-label={discard?'Discard draft?':'Quick Input'} aria-describedby={discard?'discard-message':undefined} ref={dialog} {...ime.handlers}
    onCancel={e=>{e.preventDefault();if(!ime.composing(e.nativeEvent as KeyboardEvent))cancel()}}
    onKeyDown={e=>{
      if(ime.composing(e.nativeEvent)){if(e.key==='Escape')e.preventDefault();return}
@@ -97,10 +107,13 @@ export function QuickInput({date,close,done}:Props){
    }}>
    <header><h2>{discard?'Discard draft?':plan?'Review conflicts':'Quick Input'}</h2>
      <button aria-label="Close" disabled={busy} onClick={cancel}>×</button></header>
-   {discard&&<div className="editor-actions">
-     <button onClick={close} className="discard">Discard</button>
-     <button className="save-event" onClick={cancel}>Keep editing</button>
-   </div>}
+   {discard&&<>
+     <p id="discard-message" className="discard-message">Your unsaved input will be lost.</p>
+     <div className="editor-actions">
+       <button onClick={close} className="discard">Discard</button>
+       <button autoFocus className="save-event" onClick={cancel}>Keep editing</button>
+     </div>
+   </>}
    <div hidden={discard}>
    {plan&&<div className="conflicts">
      <p>Resolve independent conflicts in any order. Only affected choices reset.</p>
