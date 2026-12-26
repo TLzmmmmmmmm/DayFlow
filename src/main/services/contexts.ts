@@ -1,4 +1,5 @@
 import type Database from 'better-sqlite3'
+import {ruleText} from '../../shared/recurrence'
 import {toolCapacity} from '../db/series'
 import {createHash} from 'node:crypto'
 import {PlanningService} from './planning-service'
@@ -7,7 +8,9 @@ import {prompt,type Query} from '../../shared/context'
 import type {Task} from '../../shared/types'
 
 const key='personalPlanningPreferences'
-const taskFields=({title,planDate}:Task)=>({title,planDate})
+const taskFields=({title,planDate,repeat,completed}:Task)=>({
+ title,planDate,...(repeat?{repeat:ruleText(repeat.days),completed}:{})
+})
 
 export class Contexts {
  private lists:PlanningService['lists']
@@ -29,12 +32,18 @@ export class Contexts {
      const calendar=q.purpose==='calendar',analysis=q.purpose==='analysis'
      const events=this.lists.events.list(start,end,toolCapacity).map(e=>({
        title:e.title,start:localText(e.startMin).replace('T',' '),end:localText(e.endMin).replace('T',' '),
-       ...(!calendar?{completed:e.completed}:{}),...(q.notes&&e.notes?{notes:e.notes}:{})
+       ...(!calendar?{completed:e.completed,...(e.repeat?{repeat:ruleText(e.repeat.days)}:{})}:{}),...(q.notes&&e.notes?{notes:e.notes}:{})
      }))
-     const counts={events:events.length,tasks:0,candidates:0,goals:0,preferences:false}
+     const counts={events:events.length,tasks:0,completedRepeats:0,candidates:0,goals:0,preferences:false}
      const data:Record<string,unknown>={events}
      if(!calendar){
-       const tasks=this.lists.tasks.inclusive(q.from,q.to).filter(t=>analysis||!t.completed)
+       const all=this.lists.tasks.inclusive(q.from,q.to,toolCapacity-events.length)
+       const tasks=all.filter(t=>analysis||!t.completed)
+       if(!analysis){
+         const finished=all.filter(t=>t.repeat&&t.completed)
+         counts.completedRepeats=finished.length
+         if(finished.length)data.completedRecurringTasks=finished.map(taskFields)
+       }
        counts.tasks=tasks.length
        data.tasks=tasks.map(t=>analysis?{...taskFields(t),originalDate:t.originalDate,completed:t.completed}:taskFields(t))
        const goals=this.lists.goals.list().filter(g=>analysis||!g.steps.length||g.steps.some(s=>s.completedAtMs===null))
@@ -45,7 +54,7 @@ export class Contexts {
        if(!analysis){
          if(q.to>now&&q.from>now){
            const listed=new Set(tasks.map(t=>t.id))
-           const extra=this.lists.tasks.inclusive(now,now).filter(t=>!t.completed&&!listed.has(t.id))
+           const extra=this.lists.tasks.inclusive(now,now,toolCapacity-events.length-all.length).filter(t=>!t.completed&&!listed.has(t.id))
            counts.candidates=extra.length
            if(extra.length)data.todayCandidates=extra.map(taskFields)
          }

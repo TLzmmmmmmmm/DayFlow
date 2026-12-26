@@ -64,7 +64,7 @@ export function ReadPrompt({date}:{date:string}){
  </div>
 }
 
-type Summary={counts:{events:number,tasks:number,goals:number,candidates:number,preferences:boolean},token:string}
+type Summary={counts:{events:number,tasks:number,completedRepeats:number,goals:number,candidates:number,preferences:boolean},token:string}
 type Props={purpose:Purpose,date:string,close:()=>void,done:(message:string)=>void}
 export function CopyContext({purpose,date,close,done}:Props){
  const dialog=useRef<HTMLDialogElement>(null)
@@ -125,6 +125,7 @@ export function CopyContext({purpose,date,close,done}:Props){
        <div>Schedule <b>{c.events}</b></div>
        {!calendar&&<><div>{planning?'Open tasks':'Tasks'} <b>{c.tasks}</b></div>
        <div>{planning?'Open goals':'Current goals'} <b>{c.goals}</b></div></>}
+       {c.completedRepeats>0&&<div>Completed repeats <b>{c.completedRepeats}</b></div>}
        {c.candidates>0&&<div>Today’s candidates <b>{c.candidates}</b></div>}
      </div>}
      <label className="include"><input type="checkbox" checked={notes} onChange={e=>include(e.target.checked)}/>Include Notes</label>

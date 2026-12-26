@@ -1,5 +1,6 @@
 import {verifyChanges} from './changes'
 import {verifyTasks} from './task-changes'
+import {verifyProjections} from './projections'
 import {verifyFour} from './v4'
 import {verifyBudget} from './budget'
 import {verifyContext} from './contexts'
@@ -25,6 +26,7 @@ import { PlanningService } from '../../src/main/services/planning-service'
 function run() {
   verifyChanges(app.getPath('userData'))
   verifyTasks(app.getPath('userData'))
+  verifyProjections(app.getPath('userData'))
   verifyFour(app.getPath('userData'))
   verifyBudget()
   verifyContext(app.getPath('userData'))
