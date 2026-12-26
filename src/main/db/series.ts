@@ -23,29 +23,51 @@ function instance(s:Series,n:number,state?:State):ScheduleEvent|undefined {
 }
 
 export class SeriesStore extends Repository {
+  private rules(root:Series){
+    const rows=this.db.prepare('SELECT * FROM event_rules WHERE series_id=? ORDER BY since').all(root.id)
+    return [root,...rows.map(r=>decode({...root,...r as object}))]
+  }
+  private expand(root:Series,a:number,b:number,append:(e:ScheduleEvent)=>void){
+    const rules=this.rules(root)
+    const cutoff=Math.min(b,root.stop??b)
+    const states=this.db.prepare('SELECT * FROM occurrence_state WHERE series_id=? AND start>=? AND start<?')
+    const day=(n:number)=>Math.floor(n/1440)*1440
+    // An exception masks the entire original slot even when a later rule moves the clock.
+    for(const [i,s] of rules.entries()){
+      const end=Math.min(cutoff,rules[i+1]?day(rules[i+1].first):cutoff)
+      if(s.first>=end||end+s.duration<=a)continue
+      const rows=states.all(root.id,day(Math.max(s.first,a-s.duration)),Math.ceil(end/1440)*1440) as State[]
+      const byDay=new Map(rows.map(x=>[day(x.start),x]))
+      for(const item of occurrences(s,a,end)){
+        const state=byDay.get(day(item.startMin))
+        if(state?.status==='excluded')continue
+        // Pinned rows are returned separately, including long carry-in fragments.
+        if(state&&this.db.prepare('SELECT 1 FROM event_pins WHERE series_id=? AND start=?').get(root.id,state.start))continue
+        const e=instance(s,item.startMin,state)
+        if(e)append(e)
+      }
+    }
+    const pins=this.db.prepare(`SELECT p.*,o.status,o.stamp FROM event_pins p JOIN occurrence_state o USING(series_id,start)
+      WHERE p.series_id=? AND p.start<? AND p.start+p.duration>? AND o.status!='excluded'`)
+    for(const row of pins.iterate(root.id,b,a) as Iterable<State>){
+      append(instance(decode({...root,...row}),row.start,row)!)
+    }
+    if(cutoff<b){
+      const suffix=this.db.prepare(`SELECT o.* FROM occurrence_state o LEFT JOIN event_pins p USING(series_id,start)
+        WHERE o.series_id=? AND o.start>=? AND o.start<? AND o.status!='excluded' AND p.start IS NULL`)
+      for(const state of suffix.iterate(root.id,cutoff,b) as Iterable<State>){
+        const s=rules.findLast(r=>r.first<=state.start)!
+        if(state.start+s.duration>a)append(instance(s,state.start,state)!)
+      }
+    }
+  }
   list(a:number,b:number,limit=Infinity){
     const result:ScheduleEvent[]=[]
-    const states=this.db.prepare('SELECT * FROM occurrence_state WHERE series_id=? AND start>? AND start<? ORDER BY start')
-    const protectedStates=this.db.prepare(
-      "SELECT * FROM occurrence_state WHERE series_id=? AND start>? AND start>=? AND start<? AND status IN ('done','open') ORDER BY start"
-    )
-    for(const row of this.db.prepare('SELECT * FROM series WHERE first<?').all(b)){
-      const s=decode(row)
-      const cutoff=Math.min(b,s.stop??b)
-      const saved=states.all(s.id,a-s.duration,cutoff) as State[]
-      const byStart=new Map(saved.map(x=>[x.start,x]))
-      const append=(start:number,state?:State)=>{
-        const event=instance(s,start,state)
-        if(event)result.push(event)
-        if(result.length>limit)throw new RangeCapacity('Too many events')
-      }
-      for(const item of occurrences(s,a,cutoff))append(item.startMin,byStart.get(item.startMin))
-      // Saved starts form a disjoint suffix. The SQL predicate includes carry-in.
-      if(cutoff<b){
-        for(const state of protectedStates.iterate(s.id,a-s.duration,cutoff,b) as Iterable<State>){
-          append(state.start,state)
-        }
-      }
+    for(const row of this.db.prepare('SELECT * FROM series WHERE first<?').all(Math.ceil(b/1440)*1440)){
+      this.expand(decode(row),a,b,e=>{
+        if(result.length>=limit)throw new RangeCapacity('Too many events')
+        result.push(e)
+      })
     }
     return result
   }
@@ -94,6 +116,29 @@ export class SeriesStore extends Repository {
         return {id:detached,title,notes,startMin:minute(startMin),endMin:minute(endMin),colorKey:current.colorKey,
           completed:current.completed,createdAtMs:stamp,updatedAtMs:stamp}
       }
+      case 'following': {
+        const {date,days,draft}=command
+        const d=Math.floor(start/1440)*1440
+        const {stop,revision}=current.repeat!
+        if(date!==today()||d<bounds(date).startMin||Math.floor(draft.startMin/1440)*1440!==d||
+          (stop!==null&&d>=stop))throw new EventConflict()
+        const first=firstMatch(draft.startMin,days)
+        minute(first+draft.endMin-draft.startMin)
+        const root=decode(this.db.prepare('SELECT * FROM series WHERE id=?').get(key))
+        const rules=this.rules(root)
+        const done=this.db.prepare(`SELECT o.start FROM occurrence_state o LEFT JOIN event_pins p USING(series_id,start)
+          WHERE o.series_id=? AND o.start>=? AND o.status='done' AND p.start IS NULL`).all(key,d) as {start:number}[]
+        for(const state of done){
+          const r=rules.findLast(x=>Math.floor(x.first/1440)<=Math.floor(state.start/1440))!
+          this.change('INSERT INTO event_pins VALUES(?,?,?,?,?,?)',key,state.start,r.duration,JSON.stringify(r.days),r.title,r.notes)
+        }
+        this.clearOpen(key,d,stop)
+        this.db.prepare('DELETE FROM event_rules WHERE series_id=? AND since>=?').run(key,d)
+        this.change('INSERT INTO event_rules VALUES(?,?,?,?,?,?,?)',key,d,draft.startMin,
+          draft.endMin-draft.startMin,JSON.stringify(days),draft.title,draft.notes)
+        this.change('UPDATE series SET revision=revision+1 WHERE id=? AND revision=?',key,revision)
+        return
+      }
       case 'stop': {
         const date=today()
         if(command.date!==date||!current.repeat)throw new EventConflict()
@@ -102,9 +147,7 @@ export class SeriesStore extends Repository {
         if(cutoff===null)throw new EventConflict()
         // Only the newly removed interval contains ordinary unchecked rows.
         // Beyond the old boundary, open means a protected completion later unchecked.
-        this.db.prepare(`DELETE FROM occurrence_state
-          WHERE series_id=? AND status='open' AND start>=? AND (? IS NULL OR start<?)`)
-          .run(key,cutoff,stop,stop)
+        this.clearOpen(key,cutoff,stop)
         this.change(`UPDATE series SET stop=?,revision=revision+1
           WHERE id=? AND revision=? AND (stop IS NULL OR stop>?)`,cutoff,key,revision,cutoff)
         return this.get(current.id)
@@ -115,15 +158,19 @@ export class SeriesStore extends Repository {
     this.change(`INSERT INTO occurrence_state VALUES(?,?,?,?)
       ON CONFLICT(series_id,start) DO UPDATE SET status=excluded.status,stamp=excluded.stamp`,key,n,status,stamp)
   }
+  private clearOpen(key:string,from:number,stop:number|null){
+    this.db.prepare(`DELETE FROM occurrence_state WHERE series_id=? AND status='open' AND start>=?
+      AND (? IS NULL OR start<?) AND NOT EXISTS (SELECT 1 FROM event_pins p
+        WHERE p.series_id=occurrence_state.series_id AND p.start=occurrence_state.start)`).run(key,from,stop,stop)
+  }
   private get(identity:string){
     const [key,date]=identity.split('@')
     const row=this.db.prepare('SELECT * FROM series WHERE id=?').get(id.parse(key))
     if(!row)throw new EventConflict()
-    const s=decode(row),n=bounds(date).startMin+((s.first%1440)+1440)%1440
-    if(n<s.first||firstMatch(n,s.days)!==n)throw new EventConflict()
-    const state=this.db.prepare('SELECT * FROM occurrence_state WHERE series_id=? AND start=?').get(key,n) as State|undefined
-    const item=instance(s,n,state)
-    if(!item||item.id!==identity)throw new EventConflict()
-    return item
+    const {startMin,endMin}=bounds(date)
+    let found:ScheduleEvent|undefined
+    this.expand(decode(row),startMin,endMin,e=>{if(e.id===identity)found=e})
+    if(!found)throw new EventConflict()
+    return found as ScheduleEvent
   }
 }

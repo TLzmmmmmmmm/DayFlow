@@ -1,3 +1,4 @@
+import {Weekdays} from './Weekdays'
 import {earlierStop,labels,ruleText,weekday} from '../../shared/recurrence'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useComposition } from '../hooks/useShortcuts'
@@ -38,12 +39,14 @@ export function EventEditor({seed,planning,close}:Props) {
 
   const startMin=parseMinute(start)
   const endMin=parseMinute(end)
-  const [days,setDays]=useState<number[]>([])
+  const [days,setDays]=useState<number[]>(item?.repeat?.days??[])
+  const [following,scope]=useState(false)
+  const changedDays=!!item?.repeat&&days.join()!==item.repeat.days.join()
   const [confirmDate,setConfirmDate]=useState('')
   const [checkedDate,setCheckedDate]=useState<string>()
   const boundary=item?.repeat?.stop
   useEffect(()=>{
-    if(boundary==null)return
+    if(!item?.repeat)return
     let active=true
     const failed=()=>{if(active)setStorageError('Cannot check the current day. Reopen this event.')}
     void window.dayflow['events:today']().then(r=>{
@@ -51,11 +54,13 @@ export function EventEditor({seed,planning,close}:Props) {
       if(active)setCheckedDate(r.data)
     },failed)
     return ()=>{active=false}
-  },[boundary])
+  },[boundary,item])
+  const canFollow=item?.repeat&&checkedDate&&initial.slice(0,10)>=checkedDate&&
+    (boundary==null||item.startMin<boundary)
   const canShorten=(day:string)=>item?.repeat&&earlierStop(item.startMin,day,item.repeat.stop)!==null
   async function stop(){
     if(!item||busy.current)return
-    if(title!==item.title||notes!==item.notes||start!==initial||end!==localText(item.endMin)){
+    if(changedDays||title!==item.title||notes!==item.notes||start!==initial||end!==localText(item.endMin)){
       setStorageError('Save or discard your edits before stopping the series.')
       return
     }
@@ -79,6 +84,8 @@ export function EventEditor({seed,planning,close}:Props) {
     else close()
   }
   function validate(){
+    if(following&&(!canFollow||start.slice(0,10)!==initial.slice(0,10)))return 'Keep the original start date to change following events.'
+    if(following&&!days.length)return 'Choose at least one weekday.'
     if (!title.trim()) return 'Enter an event title.'
     if(startMin===undefined || endMin===undefined) return 'Enter valid start and end dates and times.'
     if (startMin >= endMin) return 'End must be later than start.'
@@ -89,14 +96,18 @@ export function EventEditor({seed,planning,close}:Props) {
     if (busy.current) return
     if (!remove && validation) {
       setAttempted(true)
-      if (!title.trim()) input.current?.focus()
+      if(following&&(!canFollow||start.slice(0,10)!==initial.slice(0,10)))return 'Keep the original start date to change following events.'
+    if(following&&!days.length)return 'Choose at least one weekday.'
+    if (!title.trim()) input.current?.focus()
       return
     }
     busy.current = true
     setSaving(true)
     const result = remove && item
       ? await planning.deleteEvent(item.id,item)
-      : await planning.saveEvent({title:title.trim(),startMin:startMin!,endMin:endMin!,notes},item,days)
+      : following&&checkedDate&&item?.repeat
+        ? await planning.series({action:'following',seed:item,date:checkedDate,days,draft:{title:title.trim(),startMin:startMin!,endMin:endMin!,notes}})
+        : await planning.saveEvent({title:title.trim(),startMin:startMin!,endMin:endMin!,notes},item,item?.repeat?[]:days)
     busy.current = false
     setSaving(false)
     if (result.ok) {
@@ -146,11 +157,22 @@ export function EventEditor({seed,planning,close}:Props) {
       <label>End<input type="datetime-local" value={end} readOnly={saving}
         onChange={e => { follow.current = false; setEnd(e.target.value) }}/></label>
     </div>
-    {item?.repeat?<div className="repeat-summary">
+    {item?.repeat?<><div className="repeat-summary">
       <span>{ruleText(item.repeat.days)}</span>
       {checkedDate&&!canShorten(checkedDate)?<small>Stopped</small>:
         <button disabled={saving||(boundary!=null&&!checkedDate)} onClick={stop}>Stop repeating</button>}
-    </div>:<>
+    </div>
+    {canFollow&&<>
+      <div className="weekdays" role="group" aria-label="Apply changes to">
+        <button disabled={saving||changedDays} aria-pressed={!following} onClick={()=>scope(false)}>This event</button>
+        <button disabled={saving} aria-pressed={following} onClick={()=>scope(true)}>This and following events</button>
+      </div>
+      {following&&<>
+        <Weekdays days={days} set={setDays} disabled={saving}/>
+        <small>{changedDays?'Weekday changes apply to following events only. ':''}Completed events and exceptions stay unchanged.</small>
+      </>}
+    </>}
+    </>:<>
       <div className="weekdays" role="group" aria-label="Repeat">
         <button disabled={saving} aria-pressed={!days.length} onClick={()=>setDays([])}>Only once</button>
         {labels.map((name,i)=><button key={name} disabled={saving} aria-pressed={days.includes(i+1)}

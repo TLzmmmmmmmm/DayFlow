@@ -24,6 +24,7 @@ const snapshot=eventFields.extend({
 })
 export const seriesCommand=z.discriminatedUnion('action',[
   z.strictObject({action:z.literal('repeat'),days,draft:eventDraft,seed:snapshot.optional()}),
+  z.strictObject({action:z.literal('following'),date:day,days,seed:snapshot,draft:eventDraft}),
   z.strictObject({action:z.literal('edit'),seed:snapshot,draft:eventDraft}),
   z.strictObject({action:z.literal('complete'),seed:snapshot,done:z.boolean()}),
   z.strictObject({action:z.literal('delete'),seed:snapshot}),

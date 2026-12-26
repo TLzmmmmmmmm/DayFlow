@@ -1,0 +1,38 @@
+import {test,expect} from '@playwright/test'
+import {launchDayFlow} from './window'
+
+test('R4 E04 following scope uses original start date and cancel writes nothing',async({},info)=>{
+ const app=await launchDayFlow(info.outputPath('events'))
+ try{
+  const p=await app.firstWindow()
+  const b=(name:string)=>p.getByRole('button',{name,exact:true})
+  await b('New event').click()
+  const title=p.getByLabel('Title',{exact:true})
+  await title.fill('Study')
+  const start=p.locator('input[type=datetime-local]').first()
+  const day=(await start.inputValue()).slice(0,10)
+  const tomorrow=new Date(Date.parse(day)+86400000).toISOString().slice(0,10)
+  await start.fill(day+'T23:00')
+  await p.locator('input[type=datetime-local]').last().fill(tomorrow+'T01:00')
+  for(const key of ['Mo','Tu','We','Th','Fr','Sa','Su'])await b(key).click()
+  await b('Save').click()
+  await expect(p.locator('.agenda-row')).toHaveCount(1)
+  await b('Next day').click()
+  const row=p.locator('.agenda-row').first()
+  await expect(p.locator('.agenda-row')).toHaveCount(2)
+  await row.dblclick()
+  await expect(b('This and following events')).toBeVisible({timeout:1800})
+  await b('This and following events').click()
+  await title.fill('Later')
+  await p.screenshot({path:info.outputPath('event-scope.png')})
+  await b('Cancel').click()
+  await expect(row).toContainText('Study')
+  await row.dblclick()
+  await b('This and following events').click()
+  await title.fill('Later')
+  await b('Save').click()
+  await expect(p.locator('.agenda-row').filter({hasText:'Later'})).toHaveCount(2)
+  await b('Previous day').click()
+  await expect(row).toContainText('Later')
+ }finally{await app.close()}
+})
