@@ -33,7 +33,7 @@ export class Imports {
      const fresh=this.snapshot(raw)
      const none={created:0,duplicates:0,skipped:0}
      if(token!==fresh.token)return {...none,status:'stale' as const}
-     const plan=compare(fresh.rows,fresh.existing,choices)
+     const plan=compare(fresh.rows,fresh.existing,choices,token)
      if(plan.pending)return {...none,status:'pending' as const}
      for(const {title,startMin,endMin} of plan.accepted){
        events.create({title,startMin,endMin,notes:''})

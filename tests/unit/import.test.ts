@@ -1,5 +1,13 @@
 import {expect,test} from 'vitest'
-import {parseBatch,compare,windows} from '../../src/shared/quick-input'
+import {parseBatch,compare as compute,windows,type ImportRow,type Decisions} from '../../src/shared/quick-input'
+function compare(rows:ImportRow[],existing:ImportRow[],actions:Record<number,'skip'|'create'>){
+ const votes:Decisions={}
+ for(const [k,action] of Object.entries(actions)){
+   const item=compute(rows,existing,votes).conflicts.find(c=>c.row.line===+k)!
+   votes[+k]={basis:item.basis,action}
+ }
+ return compute(rows,existing,votes)
+}
 const date='2027-01-05\n'
 const batch=(s:string)=>parseBatch(date+s).rows
 test('calendar grammar keeps title and actual duration',()=>{
@@ -29,5 +37,5 @@ test('skip removes downstream blocking, touching only conflicts on same start da
  expect(compare(rows,[],{3:'skip'}).accepted.map(r=>r.line)).toEqual([2,4])
  expect(compare(rows,[],{3:'create'}).pending?.line).toBe(4)
  const c=compare(batch('10:00-11:00 A'),batch('9:00-10:00 a\n11:00-12:00 B\n9:30-10:20 A'),{})
- expect(c.conflicts[0].pairs.map(p=>[p.same,p.minutes])).toEqual([[true,0],[true,20]])
+ expect(c.conflicts[0].page(0).map(p=>[p.same,p.minutes])).toEqual([[true,0],[true,20]])
 })

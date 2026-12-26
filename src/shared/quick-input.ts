@@ -2,13 +2,13 @@ import {afterLastMinute,bounds,parseMinute} from './civil'
 
 export type Slot={title:string,startMin:number,endMin:number}
 export type ImportRow=Slot & {line:number}
-export type Decisions=Record<number,'skip'|'create'>
+export type Decisions=Record<number,{basis:string,action:'skip'|'create'}>
 const statuses:Record<string,string>={
  NO_EVENTS:'No events found. Nothing to import.',
  RANGE_TOO_LARGE:'More than 100 events. Choose a smaller range.',
  CALENDAR_READ_INCOMPLETE:'Calendar read incomplete. Retry before importing.'
 }
-const prefix=/^(\d\d?)\s*[:：]\s*(\d\d)\s*[-‐‑‒–—−－]\s*(\d\d?)\s*[:：]\s*(\d\d)(?:\s*\+\s*(\d+))?\s+(.+)$/
+const prefix=/^(\d\d?)\s*[:：]\s*(\d\d)\s*[-‐‑‒–—−－]\s*(\d\d?)\s*[:：]\s*(\d\d)(.*)$/
 export function parseBatch(source:string){
  const rows:ImportRow[]=[],errors:{line:number,reason:string}[]=[]
  const days=new Set<string>()
@@ -34,12 +34,18 @@ export function parseBatch(source:string){
    if(!day)return fail('Start with a valid YYYY-MM-DD date.')
    const m=prefix.exec(text)
    if(!m||text.includes('\0'))return fail('Expected HH:MM-HH:MM[+N] Title.')
-   const [,h,a,k,b,n,title]=m
+   const [,h,a,k,b,tail]=m
+   // A leading plus reserves the offset token. Never retry it as title text.
+   const offset=/^\s*\+/.test(tail)
+   const suffix=offset?/^\s*\+\s*(\d+)\s+(.+)$/.exec(tail):null
+   if(offset&&!suffix)return fail('Expected +N and a title.')
+   if(!offset&&!/^\s+\S/.test(tail))return fail('Add a title after the time.')
+   const n=Number(suffix?.[1]??0),title=suffix?.[2]??tail
    if(+h>23||+k>23||+a>59||+b>59)return fail('Invalid clock time.')
-   if(n!==undefined&&(!Number.isSafeInteger(+n)||+n<1))return fail('Use a positive day offset.')
+   if(offset&&(!Number.isSafeInteger(n)||n<1))return fail('Use a positive day offset.')
    const base=bounds(day).startMin
    const startMin=base+Number(h)*60+Number(a)
-   const endMin=base+Number(k)*60+Number(b)+Number(n??0)*1440
+   const endMin=base+Number(k)*60+Number(b)+n*1440
    if(endMin>=afterLastMinute)return fail('End date out of range.')
    if(endMin<=startMin)return fail('End must be later. Use +1 for tomorrow.')
    rows.push({line,title:title.trim(),startMin,endMin})
@@ -62,28 +68,77 @@ export function windows(rows:ImportRow[]){
 }
 
 const key=(s:string)=>s.trim().replace(/[A-Z]/g,c=>c.toLowerCase())
-type Conflict={row:ImportRow,pairs:{other:Slot,same:boolean,minutes:number}[]}
-// Only a resolved prefix is authoritative. Replaying it also promotes duplicates after Skip.
-export function compare(rows:ImportRow[],existing:Slot[],choices:Decisions){
+type Pair={other:Slot,same:boolean,minutes:number}
+export const pageSize=10
+export type Conflict={
+ row:ImportRow,count:number,basis:string,page:(offset:number)=>Pair[]
+}
+function relation(row:Slot,other:Slot,title=key(row.title),otherTitle=key(other.title)){
+ const minutes=Math.min(row.endMin,other.endMin)-Math.max(row.startMin,other.startMin)
+ const same=Math.floor(row.startMin/1440)===Math.floor(other.startMin/1440)&&title===otherTitle
+ if(same&&row.startMin===other.startMin&&row.endMin===other.endMin)return -1
+ return same||minutes>0?1:0
+}
+function detail(row:Slot,other:Slot):Pair{
+ const title=key(row.title),otherTitle=key(other.title)
+ const minutes=Math.max(0,Math.min(row.endMin,other.endMin)-Math.max(row.startMin,other.startMin))
+ const same=Math.floor(row.startMin/1440)===Math.floor(other.startMin/1440)&&title===otherTitle
+ return {other,minutes,same}
+}
+function details(row:ImportRow,existing:Slot[],prior:ImportRow[]){
+ return (offset:number)=>{
+   const result:Pair[]=[]
+   for(const list of [existing,prior]){
+     for(const other of list){
+       if(relation(row,other)!==1)continue
+       if(offset>0){offset--;continue}
+       result.push(detail(row,other))
+       if(result.length===pageSize)return result
+     }
+   }
+   return result
+ }
+}
+
+// The snapshot token covers every stored identity, field and the exact input.
+// Within that immutable snapshot only earlier accepted conflicts can change.
+export function compare(rows:ImportRow[],existing:Slot[],choices:Decisions,token=''){
  const accepted:ImportRow[]=[],conflicts:Conflict[]=[]
- let duplicates=0,skipped=0,pending:ImportRow|undefined
+ const unresolved:ImportRow[]=[],waiting:{row:ImportRow,lines:number[]}[]=[]
+ const valid:Decisions={}
+ const titles=existing.map(r=>key(r.title))
+ let duplicates=0,skipped=0
  for(const row of rows){
-   const pairs:Conflict['pairs']=[]
-   let duplicate=false
+   let count=0,duplicate=false
    const title=key(row.title)
-   for(const other of [...existing,...accepted]){
-     const same=Math.floor(row.startMin/1440)===Math.floor(other.startMin/1440)&&title===key(other.title)
-     if(same&&row.startMin===other.startMin&&row.endMin===other.endMin){duplicate=true;break}
-     const minutes=Math.max(0,Math.min(row.endMin,other.endMin)-Math.max(row.startMin,other.startMin))
-     if(same||minutes)pairs.push({other,same,minutes})
+   for(let i=0;i<existing.length;i++){
+     const kind=relation(row,existing[i],title,titles[i])
+     if(kind<0){duplicate=true;break}
+     count+=kind
+   }
+   const prior:ImportRow[]=[]
+   if(!duplicate)for(const other of accepted){
+     const kind=relation(row,other)
+     if(kind<0){duplicate=true;break}
+     if(kind)prior.push(other)
    }
    if(duplicate){duplicates++;continue}
-   if(pairs.length){
-     conflicts.push({row,pairs})
-     if(!choices[row.line]){pending=row;break}
-     if(choices[row.line]==='skip'){skipped++;continue}
+   const lines=unresolved.filter(other=>relation(row,other)!==0).map(other=>other.line)
+   if(lines.length){
+     waiting.push({row,lines})
+     unresolved.push(row)
+     continue
+   }
+   count+=prior.length
+   if(count){
+     const basis=JSON.stringify([token,row.line,prior.map(r=>r.line)])
+     conflicts.push({row,count,basis,page:details(row,existing,prior)})
+     const decision=choices[row.line]
+     if(decision?.basis!==basis){unresolved.push(row);continue}
+     valid[row.line]=decision
+     if(decision.action==='skip'){skipped++;continue}
    }
    accepted.push(row)
  }
- return {accepted,conflicts,duplicates,skipped,pending}
+ return {accepted,conflicts,duplicates,skipped,pending:unresolved[0],waiting,valid}
 }

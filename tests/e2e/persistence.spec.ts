@@ -24,7 +24,7 @@ test('fresh profile is empty and exposes only validated planning operations', as
         api['goals:delete'](crypto.randomUUID(),['invalid']),
         api['settings:set']('../file' as 'timeFormat','24h'),
         api['import:inspect']('NO_EVENTS'),
-        api['import:commit']('2027-01-05\n09:00-10:00 X','bad',{2:'overwrite' as 'skip'}),
+        api['import:commit']('2027-01-05\n09:00-10:00 X','bad',{2:{action:'overwrite' as 'skip',basis:'invalid'}}),
         api['preferences:save'](false as unknown as string),
         api['context:summary']({from:'2027-01-05',to:'2027-01-01',notes:false,purpose:'planning'}),
         api['context:copy']({from:'2027-01-05',to:'2027-01-06',notes:false,purpose:'unknown' as 'analysis'},'bad'),

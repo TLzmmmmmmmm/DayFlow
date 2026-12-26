@@ -40,7 +40,7 @@ function handlers(db: Database.Database) {
     }),
     'prompt:copy':validated(z.tuple([range]),r=>clipboard.writeText(calendarPrompt(r))),
     'import:inspect': validated(z.tuple([z.string()]),raw=>imports.inspect(raw)),
-    'import:commit': validated(z.tuple([z.string(),z.string(),z.record(z.string().regex(/^[1-9]\d*$/),z.enum(['skip','create']))]),
+    'import:commit': validated(z.tuple([z.string(),z.string(),z.record(z.string().regex(/^[1-9]\d*$/),z.strictObject({basis:z.string(),action:z.enum(['skip','create'])}))]),
       (raw,token,choices)=>imports.commit(raw,token,choices)),
     'tasks:rollover': validated(z.tuple([]),()=>service.write(s=>{
       const date=today()
