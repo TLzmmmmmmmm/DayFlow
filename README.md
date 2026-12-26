@@ -1,8 +1,8 @@
-# DayFlow · v0.1.4 Preview
+# DayFlow · v0.1.4-R2 Preview
 
-**独立预览，等待代码审查与作者验收。** 正式版仍为 [v0.1.3](docs/reports/v0.1.3-approval.md)。从桌面 DayFlow v0.1.4 Preview 打开。不要运行安装器，不要把预览程序指向正式目录。
+**独立预览，等待独立复审与作者验收。** 正式版仍为 [v0.1.3](docs/reports/v0.1.3-approval.md)。从桌面 DayFlow v0.1.4-R2 Preview 打开。不要运行安装器，不要把预览程序指向正式目录。
 
-[操作与验收样例](docs/acceptance/v0.1.4.md) · [实现报告](docs/reports/v0.1.4.md) · [证据索引](docs/acceptance/evidence-manifest.json)
+[操作与验收样例](docs/acceptance/v0.1.4-R2.md) · [实现报告](docs/reports/v0.1.4-R2.md) · [证据索引](docs/acceptance/evidence-manifest.json)
 
 ## Quick Input
 
@@ -16,13 +16,13 @@
 09:00-16:00+2 Field study
 ```
 
-每批最多 100 条。只新增普通事件。无冲突时直接写入。遇到冲突，按输入顺序逐条选择 Skip 或 Create anyway，改选前项后重新检查后项。已存在或已接受的同名同起止条目会自动去重。前项跳过时，下一条相同输入仍参与比较。导入保持查看日期。Back 可返回原文。
+每批最多 100 条。只新增普通事件。无冲突时直接写入。遇到冲突，可先对任意独立冲突选择 Skip 或 Create anyway。依赖前项的行会标明行号。改选时按原顺序重算，保留仍有效的决定。已存在或已接受的同名同起止条目会自动去重。前项跳过时，下一条相同输入仍参与比较。导入保持查看日期。Back 可返回原文。
 
 ## Copy Context
 
 Schedule 和 Tasks 均可用。先选 AI Planning、Google Calendar 或 AI Analysis，再核对日期、数量和 Notes，最后点击 Copy。Planning 可单独保存或清空多行偏好，只有保存内容随规划文本复制。Google Calendar 仅含日程，勾选 Notes 后备注可能被外部服务写入描述。Analysis 使用当前目标快照。
 
-Quick Input 内的 Copy AI Prompt 仅复制读取外部日历的英文指令和选择日期。DayFlow 不读取剪贴板，不联网调用外部服务。粘贴给其他工具前请核对内容及授权。外部日历读取和写入结果需自行核实。
+Quick Input 内的 Import Schedule 只展开面板，Copy prompt 仅复制读取外部日历的英文指令和选择日期。DayFlow 不读取剪贴板，不联网调用外部服务。粘贴给其他工具前请核对内容及授权。外部日历读取和写入结果需自行核实。
 
 ## v0.1.3 历史记录
 
@@ -88,4 +88,4 @@ git diff --check
 
 在仓库外的独立干净克隆执行交付验证，按[证据规范](docs/evidence-management.md)归档输出。Electron 测试使用临时配置。独立仓储测试会启动 Electron 子进程。测试需要可交互桌面，避免同时使用鼠标。打包采用 electron-builder NSIS，使用 better-sqlite3 自带的 x64 模块。构建输出位于 release。
 
-已知限制包括未签名、外部指针输入导致拖动漏提交、开发工具链安全警告和物理断网安装待验。M5 时未交付的导入与文本复制现见本页顶部。当前仍不提供联网 AI、外部日历连接、Insights 或专注统计。参见[历史 M5 实现报告](docs/reports/M5.md)、[规格](DayFlow_Development_Spec.md)和[计划](docs/superpowers/plans/2026-12-13-dayflow.md)。
+已知限制包括未签名、拖动偶发偏差（R04 根因待查）、开发工具链安全警告和物理断网安装待验。M5 时未交付的导入与文本复制现见本页顶部。当前仍不提供联网 AI、外部日历连接、Insights 或专注统计。参见[历史 M5 实现报告](docs/reports/M5.md)、[规格](DayFlow_Development_Spec.md)和[计划](docs/superpowers/plans/2026-12-13-dayflow.md)。
