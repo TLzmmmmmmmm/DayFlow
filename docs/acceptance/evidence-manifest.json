@@ -552,6 +552,26 @@
       "created": "2026-12-26T00:05:07.4042587-08:00",
       "verificationSummary": "Both copies extracted and CRC/SHA checked on same disk. See v0.1.4-R4 report for failures and manual checks outstanding. No production install.",
       "installerSHA256": "23677fe56f331f37db0effbeaf500abbb8cd3f832e23e273ef93a23124c6ce8f"
+    },
+    {
+      "milestone": "v0.1.4-R5",
+      "scope": "R05/R06 and Q143-Q145, negative controls, scope, Schema 4, full regression and Preview",
+      "snapshotCommit": "78f948a5d1c2d125a1a0ae5a517e5549c995c527",
+      "applicationCommit": "78f948a5d1c2d125a1a0ae5a517e5549c995c527",
+      "testedCommitSHA": [
+        "84e98dbcc7ada0ec3cf62052aea2cefc6edb2795",
+        "fe53c84f1a1ca2deb657b2e190ee9f1dfddf23c3",
+        "78f948a5d1c2d125a1a0ae5a517e5549c995c527"
+      ],
+      "archiveFilename": "DayFlow-v0.1.4-R5-78f948a.zip",
+      "archiveLocation": "v0.1.4/DayFlow-v0.1.4-R5-78f948a.zip",
+      "sha256": "5fe23d6f16b6cfcebabb44bb28f88fe16c9f4ddc3c0bbcce799b76a93b456417",
+      "archiveSizeBytes": 98196913,
+      "fileCount": 617,
+      "sourceBytes": 100871617.0,
+      "created": "2026-12-26T13:29:50.4359111-08:00",
+      "verificationSummary": "Both copies extracted and CRC/SHA checked on same disk. See v0.1.4-R5 report for failures and manual checks outstanding. No production install.",
+      "installerSHA256": "e146dc1340a39466f7dae55d1e13868ad189a0a8b7150d27ecba81e95287fa9d"
     }
   ]
 }

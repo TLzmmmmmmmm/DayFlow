@@ -1,8 +1,8 @@
-# DayFlow · v0.1.4-R4 Preview
+# DayFlow · v0.1.4-R5 Preview
 
-**独立预览，等待独立复审与作者验收。** 正式版仍为 [v0.1.3](docs/reports/v0.1.3-approval.md)。从桌面 DayFlow v0.1.4-R4 Preview 打开。不要运行安装器，不要把预览程序指向正式目录。
+**独立预览，等待独立复审与作者验收。** 正式版仍为 [v0.1.3](docs/reports/v0.1.3-approval.md)。从桌面 DayFlow v0.1.4-R5 Preview 打开。不要运行安装器，不要把预览程序指向正式目录。
 
-[操作与验收样例](docs/acceptance/v0.1.4-R4.md) · [实现报告](docs/reports/v0.1.4-R4.md) · [证据索引](docs/acceptance/evidence-manifest.json)
+[操作与验收样例](docs/acceptance/v0.1.4-R5.md) · [实现报告](docs/reports/v0.1.4-R5.md) · [证据索引](docs/acceptance/evidence-manifest.json)
 
 [R2 导入与复制样例](docs/acceptance/v0.1.4-R2.md) · R3 仅调整弹窗标题和放弃草稿确认框。默认选择 Keep editing。
 
@@ -10,9 +10,11 @@
 
 建议查看 2027-01-06。打开 Gym，默认只改本次。选择 This and following events 后可以调整标题、备注、钟点、时长和星期。后续范围按原开始日确定，跨日片段也遵循这个日期。拖动和调整边缘仍只改本次。
 
-在 Schedule 或 Tasks 的添加框点循环图标，选星期或 Every day，Apply 后按 Enter。未启用重复时 Enter 仍创建普通任务。点普通任务右侧循环图标可转为系列。点重复任务名称或图标选择本次或后续范围。只有普通未完成任务自动顺延。手动混排只对当前日期生效。
+在 Schedule 或 Tasks 的添加框点循环图标，选星期或 Every day，Apply 后按 Enter。未启用重复时 Enter 仍创建普通任务。悬停或聚焦普通任务时点 Repeat 可转为系列。仅重复任务行显示高亮循环标志。点重复任务名称或图标选择本次或后续范围。只有普通未完成任务自动顺延。手动混排只对当前日期生效。
 
-R4 使用 Schema 4。请只打开独立 Preview，不要用旧程序打开升级后的库。正式版和 R3 均保留原有目录。
+实际改动后选择 This and following 并保存，如果有更晚生效的规则，默认聚焦 Until next change。该选项保留下一规则及其后的变更。All following 会替换后续规则，保留停止日期。取消后草稿仍在。保全实例只能单次编辑，即使已经取消完成。没有改动时保存直接关闭。
+
+R5 沿用 Schema 4。请只打开独立 Preview，不要用旧程序打开升级后的库。正式版和 R3 均保留原有目录。
 
 ## Quick Input
 
