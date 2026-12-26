@@ -12,7 +12,14 @@ test('fresh profile is empty and exposes only validated planning operations', as
     const result = await page.evaluate(async () => {
       const api = window.dayflow
       const draft = { title:'Event', startMin:1, endMin:10, notes:'' }
+      const missing={id:crypto.randomUUID(),kind:'task' as const,title:'Missing',first:0,
+        revision:0,guard:'stale',stop:null,date:'2027-01-01'}
       const invalid = await Promise.all([
+        api['ends:read']({kind:'event',id:'bad'}),
+        api['ends:read']({kind:'unknown' as 'task',id:missing.id}),
+        api['ends:save'](missing,'2027-02-29'),
+        api['ends:save'](missing,null),
+        api['ends:save'](missing,undefined as unknown as null),
         api['tasks:create']({title:' ',planDate:'2026-12-12'}),
         api['tasks:create']({title:'x',planDate:'2026-02-29'}),
         api['events:create']({...draft,endMin:Infinity}),
@@ -30,11 +37,12 @@ test('fresh profile is empty and exposes only validated planning operations', as
         api['context:copy']({from:'2027-01-05',to:'2027-01-06',notes:false,purpose:'unknown' as 'analysis'},'bad'),
         api['prompt:copy']({from:'invalid',to:'2027-01-05'})
       ])
-      return { keys:Object.keys(api).sort(), rejected:invalid.every(x => !x.ok),
+      return { series:await api['ends:list'](),keys:Object.keys(api).sort(), rejected:invalid.every(x => !x.ok),
         events:await api['events:list'](0,100) }
     })
     expect(result.rejected).toBe(true)
-    expect(result.keys).toEqual(['tasks:recurring','tasks:list','tasks:create','tasks:update','tasks:delete','tasks:setCompleted','tasks:reorder',
+    expect(result.series).toEqual({ok:true,data:[]})
+    expect(result.keys).toEqual(['ends:list','ends:read','ends:save','tasks:recurring','tasks:list','tasks:create','tasks:update','tasks:delete','tasks:setCompleted','tasks:reorder',
       'tasks:rollover','events:today','events:series','events:list','events:create','events:update','events:delete','goals:list','goals:create','goals:delete','goals:rename',
       'goals:addStep','goals:renameStep','goals:removeStep','goals:setStepCompleted','settings:get','settings:set',
       'import:inspect','import:commit','context:copy','context:summary','preferences:get','preferences:save','prompt:copy'].sort())
