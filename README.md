@@ -1,8 +1,10 @@
-# DayFlow · v0.1.4-R2 Preview
+# DayFlow · v0.1.4-R3 Preview
 
-**独立预览，等待独立复审与作者验收。** 正式版仍为 [v0.1.3](docs/reports/v0.1.3-approval.md)。从桌面 DayFlow v0.1.4-R2 Preview 打开。不要运行安装器，不要把预览程序指向正式目录。
+**独立预览，等待独立复审与作者验收。** 正式版仍为 [v0.1.3](docs/reports/v0.1.3-approval.md)。从桌面 DayFlow v0.1.4-R3 Preview 打开。不要运行安装器，不要把预览程序指向正式目录。
 
-[操作与验收样例](docs/acceptance/v0.1.4-R2.md) · [实现报告](docs/reports/v0.1.4-R2.md) · [证据索引](docs/acceptance/evidence-manifest.json)
+[操作与验收样例](docs/acceptance/v0.1.4-R3.md) · [实现报告](docs/reports/v0.1.4-R3.md) · [证据索引](docs/acceptance/evidence-manifest.json)
+
+[R2 导入与复制样例](docs/acceptance/v0.1.4-R2.md) · R3 仅调整弹窗标题和放弃草稿确认框。默认选择 Keep editing。
 
 ## Quick Input
 
