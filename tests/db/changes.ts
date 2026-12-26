@@ -54,6 +54,18 @@ export function verifyChanges(dir:string){
   const raw='2027-01-08\n12:00-13:00 New'
   assert.equal(imports.commit(raw,imports.inspect(raw).token,{}).duplicates,1)
   assert.equal(list(2).length,1)
+  const night={title:'Train',startMin:at(-1,23),endMin:at(-1,23)+3300,notes:'55h'}
+  const root=run({action:'repeat',draft:night,days:[1,2,3,4,5,6,7]})!.id.split('@')[0]
+  const train=(i:number)=>list(i).find(e=>e.id.startsWith(root+'@')&&e.startMin===at(i,23))!
+  run({action:'complete',seed:train(6),done:true})
+  run({action:'stop',seed:train(4),date})
+  run({action:'complete',seed:train(6),done:false})
+  run({action:'following',date,seed:train(0),days,draft:draft(0)})
+  assert.equal(list(0).filter(e=>e.title==='Train').length,1)
+  assert.equal(train(6).title,'Train')
+  assert.equal(list(8).filter(e=>e.title==='Train').length,1)
+  assert.equal(train(6).completed,false)
+  assert.equal(train(6).endMin,at(6,23)+3300)
   console.log('R4 E01-E03 E05 C02 OK')
  }finally{db.close();Date.now=real}
 }

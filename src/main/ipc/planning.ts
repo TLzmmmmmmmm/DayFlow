@@ -97,7 +97,7 @@ export function registerPlanning(win:BrowserWindow, trusted:string, db:Database.
       try {
         return {ok:true,data:await Reflect.apply(run,undefined,args)}
       } catch (error) {
-        if(error instanceof RangeCapacity)return {ok:false,error:{code:'CAPACITY',message:'More than 20,000 events. Use a smaller range.'}}
+        if(error instanceof RangeCapacity)return {ok:false,error:{code:'CAPACITY',message:'More than 20,000 events or tasks. Use a smaller range.'}}
         if (error instanceof GoalConflict) {
           return {ok:false,error:{code:'GOAL_CONFLICT',message:'Goal steps changed. Review the updated list before deleting.'}}
         }

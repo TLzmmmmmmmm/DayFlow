@@ -3,17 +3,19 @@ import {CycleIcon} from './EventDetails'
 import {ruleText} from '../../shared/recurrence'
 import {bounds,today} from '../../shared/civil'
 import type {Task} from '../../shared/types'
-import { useState } from 'react'
+import { useState,useRef } from 'react'
 import type { Planning } from '../hooks/usePlanning'
 import { AddTitle, TitleField, Completion } from './TitleFields'
 
 export function TaskList({ ready,loadFailed,reload,tasks,add,rename,check,remove,reorder,date,recurring }: Planning['checklist']) {
   const [editing,edit]=useState<EditTask>()
   const [days,set]=useState<number[]>([])
+  const adding=useRef(false)
   const [drag,start]=useState<{tasks:Task[],date:string}>()
   const [source, setSource] = useState<number>()
   const [target, setTarget] = useState<number>()
   function clearDrag() {
+    start(undefined)
     setSource(undefined)
     setTarget(undefined)
   }
@@ -54,9 +56,13 @@ export function TaskList({ ready,loadFailed,reload,tasks,add,rename,check,remove
     </div>
     <AddTitle disabled={!ready} label="Add a task" add={async title=>{
       if(!days.length)return add(title)
-      const result=await recurring({action:'create',title,days,planDate:date,date:today()})
-      if(result.ok)set([])
-      return result
+      if(adding.current)return {ok:false as const,error:{code:'PENDING',message:'Still saving.'}}
+      adding.current=true
+      try{
+        const result=await recurring({action:'create',title,days,planDate:date,date:today()})
+        if(result.ok)set(current=>current===days?[]:current)
+        return result
+      }finally{adding.current=false}
     }}>
       <button className="task-repeat" disabled={!ready} aria-label="Repeat new task" data-active={!!days.length}
         title={days.length?ruleText(days):'Repeat new task'} onClick={()=>edit({})}><CycleIcon/></button>

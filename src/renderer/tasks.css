@@ -136,6 +136,7 @@ progress::-webkit-progress-value { border-radius:10px; background:linear-gradien
   background:#282349; border:1px solid #63578f; padding:8px; border-radius:9px; color:#e8dcff; font-size:12px;
 }
 .task-instance { text-align:left; white-space:nowrap; overflow:hidden }
+.task-dialog h2 { font-size:1.35rem }
 .task-dialog p { margin:.8rem 0; color:#cdc8e9; line-height:1.45 }
 .task-dialog .every-day { color:#cbb0ff; margin-top:.6rem }
 .task-dialog .editor-actions { flex-wrap:wrap }

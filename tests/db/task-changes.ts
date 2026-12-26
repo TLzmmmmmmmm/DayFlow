@@ -70,6 +70,11 @@ export function verifyTasks(dir:string){
   assert.equal(list(12).length,1)
   assert.equal(db.pragma('integrity_check',{simple:true}),'ok')
   assert.deepEqual(db.pragma('foreign_key_check'),[])
+  const original=row(10)
+  write('rename',{seed:original,title:original.title})
+  write('following',{seed:row(10),title:'Updated',days})
+  assert.equal(row(10).title,'Updated')
+  assert.equal(row(16).title,'Same')
   console.log('R4 T01-T06 OK')
  }finally{db.close();Date.now=real}
 }

@@ -137,6 +137,7 @@ export class Tasks extends Repository {
           this.change('INSERT INTO task_rules VALUES(?,?,?,?)',key,n,JSON.stringify(c.days),c.title)
         }else this.change('UPDATE task_series SET stop=? WHERE id=?',cutoff,key)
       }else if(c.action==='rename'){
+        if(c.title===t.title)return rows
         this.change(`INSERT INTO task_state VALUES(?,?,?,?,?) ON CONFLICT(series_id,start)
           DO UPDATE SET title=excluded.title,days=excluded.days`,key,n,t.completed?'done':'open',c.title,JSON.stringify(t.repeat.days))
       }else{

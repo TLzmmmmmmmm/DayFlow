@@ -10,7 +10,7 @@ export class RangeCapacity extends Error {}
 export const toolCapacity=20000
 export class EventConflict extends Error {}
 type Series=Rule & Pick<ScheduleEvent,'title'|'notes'|'colorKey'|'createdAtMs'> & {stop:number|null,revision:number}
-interface State {start:number,status:'excluded'|'open'|'done',stamp:number}
+interface State {pinned?:number|null,start:number,status:'excluded'|'open'|'done',stamp:number}
 function decode(row:unknown):Series {
   const value=row as Omit<Series,'days'> & {days:string}
   return {...value,days:JSON.parse(value.days)}
@@ -30,7 +30,7 @@ export class SeriesStore extends Repository {
   private expand(root:Series,a:number,b:number,append:(e:ScheduleEvent)=>void){
     const rules=this.rules(root)
     const cutoff=Math.min(b,root.stop??b)
-    const states=this.db.prepare('SELECT * FROM occurrence_state WHERE series_id=? AND start>=? AND start<?')
+    const states=this.db.prepare('SELECT o.*,p.start AS pinned FROM occurrence_state o LEFT JOIN event_pins p USING(series_id,start) WHERE o.series_id=? AND o.start>=? AND o.start<?')
     const day=(n:number)=>Math.floor(n/1440)*1440
     // An exception masks the entire original slot even when a later rule moves the clock.
     for(const [i,s] of rules.entries()){
@@ -42,7 +42,7 @@ export class SeriesStore extends Repository {
         const state=byDay.get(day(item.startMin))
         if(state?.status==='excluded')continue
         // Pinned rows are returned separately, including long carry-in fragments.
-        if(state&&this.db.prepare('SELECT 1 FROM event_pins WHERE series_id=? AND start=?').get(root.id,state.start))continue
+        if(state?.pinned!=null)continue
         const e=instance(s,item.startMin,state)
         if(e)append(e)
       }
@@ -126,9 +126,10 @@ export class SeriesStore extends Repository {
         minute(first+draft.endMin-draft.startMin)
         const root=decode(this.db.prepare('SELECT * FROM series WHERE id=?').get(key))
         const rules=this.rules(root)
-        const done=this.db.prepare(`SELECT o.start FROM occurrence_state o LEFT JOIN event_pins p USING(series_id,start)
-          WHERE o.series_id=? AND o.start>=? AND o.status='done' AND p.start IS NULL`).all(key,d) as {start:number}[]
-        for(const state of done){
+        const preserved=this.db.prepare(`SELECT o.start FROM occurrence_state o LEFT JOIN event_pins p USING(series_id,start)
+          WHERE o.series_id=? AND o.start>=? AND p.start IS NULL
+          AND (o.status='done' OR (o.status='open' AND o.start>=?))`).all(key,d,stop) as {start:number}[]
+        for(const state of preserved){
           const r=rules.findLast(x=>Math.floor(x.first/1440)<=Math.floor(state.start/1440))!
           this.change('INSERT INTO event_pins VALUES(?,?,?,?,?,?)',key,state.start,r.duration,JSON.stringify(r.days),r.title,r.notes)
         }

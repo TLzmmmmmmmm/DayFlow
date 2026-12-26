@@ -17,7 +17,7 @@ export function useRollover({date,select}:DateSelection,planning:Planning){
       const el=document.activeElement
       return pressed||drag||composing||current.current.planning.writing||
         !!document.querySelector('dialog[open],.fc-event-mirror')||
-        !!el?.matches('textarea,[contenteditable=true],.item-title')||
+        !!el?.matches('textarea,[contenteditable=true],input.item-title')||
         [...document.querySelectorAll<HTMLInputElement>('.add-title input')].some(input=>input.value.length>0)
     }
     async function tick(){

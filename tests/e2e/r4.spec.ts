@@ -99,3 +99,69 @@ test('R4 T01 T02 T03 T05 U01 task views, conversion and repeat controls',async({
   await expect(next.locator('.task-list input:checked')).toHaveCount(0)
  }finally{await app.close()}
 })
+
+test('R4 T06 midnight resume while editing, IME, stale sequence and history',async({},info)=>{
+ const app=await launchDayFlow(info.outputPath('clock'))
+ try{
+   const p=await app.firstWindow()
+   const clock=async(day:string)=>{
+     await app.evaluate((_,d)=>{Date.now=()=>Date.parse(d+'T12:00')},day)
+     await p.evaluate(d=>{Date.now=()=>Date.parse(d+'T12:00')},day)
+   }
+   const day='2027-01-06'
+   await p.getByPlaceholder('Add a task…').waitFor()
+   await clock(day)
+   await p.addInitScript(d=>{Date.now=()=>Date.parse(d+'T12:00')},day)
+   await p.reload()
+   const b=(name:string)=>p.getByRole('button',{name,exact:true})
+   await b('Repeat new task').click()
+   await b('Every day').click()
+   await b('Apply').click()
+   const input=p.getByPlaceholder('Add a task…')
+   await input.fill('阅读')
+   await input.dispatchEvent('compositionstart')
+   await input.press('Enter')
+   await expect(input).toHaveValue('阅读')
+   await input.dispatchEvent('compositionend')
+   await input.press('Enter')
+   await input.press('Enter')
+   const rows=p.locator('.task-instance')
+   await expect(rows).toHaveCount(1)
+   await rows.click()
+   await b('This and following tasks').click()
+   const field=p.getByLabel('Task title',{exact:true})
+   await field.fill('Draft')
+   await clock('2027-01-07')
+   await app.evaluate(({powerMonitor})=>{powerMonitor.emit('resume')})
+   await b('Save').click()
+   await expect(p.locator('dialog [role=alert]')).toBeVisible()
+   await expect(field).toHaveValue('Draft')
+   await b('Cancel').click()
+   await expect(p.locator('.task-list .entry')).toHaveAttribute('data-task-id',/@2027-01-07$/)
+   await b('Previous day').click()
+   await expect(rows).toHaveText('阅读')
+   await rows.click()
+   await expect(b('This and following tasks')).toHaveCount(0)
+   await b('Cancel').click()
+   const results=await p.evaluate(async()=>{
+     const api=window.dayflow,date='2027-01-07'
+     const r=await api['tasks:list'](date,'2027-01-08')
+     if(!r.ok)throw Error()
+     const seed=r.data[0]
+     const replies=await Promise.all([
+       api['tasks:recurring']({date,action:'complete',seed,done:true}),
+       api['tasks:recurring']({date,action:'delete',seed}),
+       api['tasks:recurring']({date,action:'order',expected:r.data,planDate:date,ids:[seed.id]})
+     ])
+     return replies.map(r=>r.ok)
+   })
+   expect(results).toEqual([true,false,false])
+   await b('Next day').click()
+   await expect(p.locator('.task-list input[type=checkbox]')).toBeChecked()
+   await rows.click()
+   await field.fill('Uncommitted')
+   await b('Stop repeating').click()
+   await expect(p.locator('dialog [role=alert]')).toContainText('Save or discard',{timeout:1200})
+   await expect(field).toHaveValue('Uncommitted')
+ }finally{await app.close()}
+})

@@ -46,6 +46,11 @@ export function TaskRepeatEditor({task,remove,date,close,initial,apply,recurring
    el.showModal()
    return ()=>el.close()
  },[])
+ function request(action:'delete'|'stop'){
+   if(changed||title!==task?.title){report('Save or discard your edits before changing the series.');return}
+   report('')
+   ask(action)
+ }
  function cancel(){
    if(sending.current)return
    if(confirm&&!remove){ask(undefined);report('')}
@@ -85,12 +90,13 @@ export function TaskRepeatEditor({task,remove,date,close,initial,apply,recurring
      {(!rule||following)&&<>
        <Weekdays days={days} set={set}/>
        <button className="every-day" onClick={()=>set([1,2,3,4,5,6,7])}>Every day</button>
+       {!task&&days.length>0&&!days.includes(day)&&<p>Starts on the next matching day.</p>}
        {task&&!rule&&!days.includes(day)&&<p>Include the current day to keep this task.</p>}
        {following&&<p>Completed tasks and exceptions stay unchanged.</p>}
      </>}
      {rule&&<div className="repeat-summary">
-       <button onClick={()=>ask('delete')}>Delete this task</button>
-       {canStop?<button onClick={()=>ask('stop')}>Stop repeating</button>:<span>Stopped</span>}
+       <button onClick={()=>request('delete')}>Delete this task</button>
+       {canStop?<button onClick={()=>request('stop')}>Stop repeating</button>:<span>Stopped</span>}
      </div>}
    </>}
    {error&&<p role="alert">{error}</p>}
