@@ -593,6 +593,26 @@
       "created": "2026-12-26T15:21:53.9623853-08:00",
       "verificationSummary": "Both copies extracted and CRC/SHA checked on same disk. See v0.1.4-R6 report for failures and manual checks outstanding. No production install.",
       "installerSHA256": "97f1baa18fd8900bf9ffba86ed402420d74dd344d865494df9506366cb073d7e"
+    },
+    {
+      "milestone": "v0.1.4-R7",
+      "scope": "V114-R07 first effective date and SQLite child diagnostics, R6 comparison, restoration, regression and Preview",
+      "snapshotCommit": "89da9a000b5922625fafe682c9da13d68e84f03b",
+      "applicationCommit": "89da9a000b5922625fafe682c9da13d68e84f03b",
+      "testedCommitSHA": [
+        "0958730b0ece1074c94b758177b0db72d8386045",
+        "fcb8c1470c3d9c7d62e3a60cfaa12d2e1122fcae",
+        "89da9a000b5922625fafe682c9da13d68e84f03b"
+      ],
+      "archiveFilename": "DayFlow-v0.1.4-R7-89da9a0.zip",
+      "archiveLocation": "v0.1.4/DayFlow-v0.1.4-R7-89da9a0.zip",
+      "sha256": "38aa989acd682a668897826be826172c1e7c70779191c4186a88aee6157ac1f8",
+      "archiveSizeBytes": 94921119,
+      "fileCount": 610,
+      "sourceBytes": 97403066.0,
+      "created": "2026-12-26T15:59:17.6299569-08:00",
+      "verificationSummary": "Both copies extracted and CRC/SHA checked on same disk. See v0.1.4-R7 report for failures and manual checks outstanding. No production install.",
+      "installerSHA256": "d6506b28eae005d1985c677e2d8f19a701e26b1e8e5fe455f044c715a1922fad"
     }
   ]
 }
