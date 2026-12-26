@@ -53,7 +53,7 @@ export const recurringTask=z.discriminatedUnion('action',[
 export type TaskCommand=z.output<typeof recurringTask>
 
 export const seriesKey=z.strictObject({kind:z.enum(['event','task']),id})
-export const seriesEnd=seriesKey.extend({first:coordinate,stop:z.int().nullable(),revision:z.int(),
+export const seriesEnd=seriesKey.extend({first:coordinate,minimum:coordinate.nullable(),stop:z.int().nullable(),revision:z.int(),
  title:z.string(),date:day,guard:z.string()})
 export type SeriesKey=z.output<typeof seriesKey>
 export type SeriesEnd=z.output<typeof seriesEnd>

@@ -1,5 +1,5 @@
-import {bounds,localText} from './civil'
-import {firstMatch} from './recurrence'
+import {afterLastMinute,bounds,localText} from './civil'
+import {firstMatch,weekday} from './recurrence'
 
 export function endBoundary(value:string|null,first?:number){
  if(value===null)return null
@@ -18,4 +18,18 @@ export function checkEnd(value:string,start:number,days:number[]){
    if(stop!==null&&stop<=first)return 'Choose '+localText(first).slice(0,10)+' or later for the first occurrence.'
    return ''
  }catch{return 'Enter a valid date (YYYY-MM-DD).'}
+}
+
+// Rule slots, not visible instances: exclusions and pins cannot move this limit.
+// Ignore the old stop so an expired series can be extended into a hidden segment.
+export function firstRuleDay(first:number,rules:{since:number,days:string}[]):number|null{
+ const origin=Math.floor(first/1440)*1440
+ if(!rules.length||rules[0].since>origin)return origin // initial event rule
+ for(const [i,rule] of rules.entries()){
+   const start=Math.max(origin,rule.since)
+   const end=Math.min(rules[i+1]?.since??afterLastMinute,start+7*1440)
+   const days=JSON.parse(rule.days) as number[]
+   for(let n=start;n<end;n+=1440)if(days.includes(weekday(n)))return n
+ }
+ return null
 }

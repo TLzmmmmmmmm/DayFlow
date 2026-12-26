@@ -125,6 +125,20 @@ export function verifyEnds(dir:string){
     task({...input,endDate:nextDay});event({...create,endDate:day(22)})
     assert.equal(s.lists.tasks.inclusive(base,day(28)).filter(x=>x.title==='Weekly').length,1)
     assert.equal(s.lists.events.list(plan,at(29)).filter(x=>x.title==='Weekly').length,1)
+    // R07: editing must enforce the same first weekday as creation, even via IPC.
+    const weekly=(kind:'task'|'event')=>{
+      const row=ends().list().find(x=>x.kind===kind&&x.title==='Weekly')!
+      return ends().read({kind,id:row.id})
+    }
+    for(const kind of ['task','event'] as const){
+      const seed=weekly(kind),changes=total()
+      assert.throws(()=>ends().save(seed,base))
+      assert.equal(total(),changes)
+      assert.deepEqual(weekly(kind),seed)
+      ends().save(seed,nextDay)
+    }
+    db.close();db=openDatabase(path);s=new PlanningService(db)
+    for(const kind of ['task','event'] as const)assert.equal(weekly(kind).stop,at(22))
     const once=s.write(r=>r.tasks.create({title:'Once',planDate:base}))
     task({action:'convert',date,seed:once,title:'Once',days,endDate:base})
     const rows=s.lists.tasks.inclusive(base,base)
@@ -158,6 +172,44 @@ export function verifyEnds(dir:string){
     assert.throws(()=>event({action:'repeat',seed:plain,draft:draft(31,'Convert me'),days,endDate:day(30)}))
     const converted=event({action:'repeat',seed:plain,draft:draft(31,'Convert me'),days,endDate:day(31)})
     assert.equal(converted?.repeat?.stop,at(32))
+    // Jan 26 (Tue) is the anchor. A Friday rule ends before Friday.
+    // Jan 28 (Thu) is initially hidden but remains the first rule slot.
+    const start=day(20),label='R07 gap'
+    const gap=event({action:'repeat',draft:draft(20,label),days})!
+    const gapTask=task({action:'create',title:label,date,planDate:start,days}).find(x=>x.title===label)!
+    const gapE=(i:number)=>s.lists.events.list(at(i),at(i+1)).find(x=>x.id===gap.id.split('@')[0]+'@'+day(i))!
+    const gapT=(i:number)=>s.lists.tasks.inclusive(day(i),day(i)).find(x=>x.id===gapTask.id.split('@')[0]+'@'+day(i))!
+    const gapRead=(kind:'event'|'task')=>ends().read({kind,id:(kind==='task'?gapTask:gap).id.split('@')[0]})
+    event({action:'following',seed:gapE(22),date,days:[4],draft:draft(22,'Later')})
+    task({action:'following',seed:gapT(22),date,days:[4],title:'Later'})
+    event({action:'stop',seed:gapE(20),date})
+    task({action:'stop',seed:gapT(20),date})
+    event({action:'following',seed:gapE(20),date,days:[5],draft:draft(20,label)})
+    task({action:'following',seed:gapT(20),date,days:[5],title:label})
+    for(const kind of ['event','task'] as const){
+      const seed=gapRead(kind),changes=total()
+      assert.equal(seed.minimum,at(22))
+      ends().save(seed,start)
+      assert.throws(()=>ends().save(seed,day(21)))
+      assert.throws(()=>ends().save({...seed,minimum:at(20)},day(21)))
+      assert.equal(total(),changes)
+      ends().save(seed,day(22))
+    }
+    assert.equal(gapE(22).title,'Later')
+    assert.equal(gapT(22).title,'Later')
+    event({action:'delete',seed:gapE(22)})
+    task({action:'delete',date,seed:gapT(22)})
+    for(const kind of ['event','task'] as const){
+      const seed=gapRead(kind)
+      assert.equal(seed.minimum,at(22))
+      ends().save(seed,null)
+      ends().save(gapRead(kind),day(22))
+      ends().save(gapRead(kind),null)
+    }
+    assert(!gapE(22)&&!gapT(22))
+    assert.equal(gapE(29).title,'Later')
+    assert.equal(gapT(29).title,'Later')
+    console.log('R07 hidden first slot, stale minimum, exclusion and restoration OK',duration)
     assert.equal(db.pragma('integrity_check',{simple:true}),'ok')
     assert.deepEqual(db.pragma('foreign_key_check'),[])
     console.log('D01-D12 R6 restoration, hidden ranges and pins OK',duration)

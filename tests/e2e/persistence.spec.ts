@@ -12,7 +12,7 @@ test('fresh profile is empty and exposes only validated planning operations', as
     const result = await page.evaluate(async () => {
       const api = window.dayflow
       const draft = { title:'Event', startMin:1, endMin:10, notes:'' }
-      const missing={id:crypto.randomUUID(),kind:'task' as const,title:'Missing',first:0,
+      const missing={id:crypto.randomUUID(),kind:'task' as const,title:'Missing',first:0,minimum:0,
         revision:0,guard:'stale',stop:null,date:'2027-01-01'}
       const invalid = await Promise.all([
         api['ends:read']({kind:'event',id:'bad'}),

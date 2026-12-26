@@ -1,7 +1,7 @@
 import {createHash} from 'node:crypto'
 import {isDeepStrictEqual} from 'node:util'
 import {bounds,today} from '../../shared/civil'
-import {endBoundary} from '../../shared/end-date'
+import {endBoundary,firstRuleDay} from '../../shared/end-date'
 import {seriesEnd,seriesKey,type SeriesKey,type SeriesEnd} from '../../shared/schemas'
 import {Repository} from './rows'
 import {SeriesStore,EventConflict} from './series'
@@ -33,18 +33,18 @@ export class EndDates extends Repository {
       for(const row of this.db.prepare('SELECT * FROM '+table+' WHERE series_id=? ORDER BY start').iterate(id))
         hash.update(JSON.stringify(row))
     }
-    return {kind,id,title,revision,stop,first,date:today(),guard:hash.digest('hex')}
+    return {kind,id,title,revision,stop,first,minimum:firstRuleDay(first,rules),date:today(),guard:hash.digest('hex')}
   }
   save(input:SeriesEnd,value:string|null){
     const seed=seriesEnd.parse(input)
     return this.db.transaction(()=>{
-      const {kind,id,revision,stop,date,first}=seed
+      const {kind,id,revision,stop,date,minimum}=seed
       if(!isDeepStrictEqual(seed,this.read({kind,id})))throw new EventConflict()
       const next=endBoundary(value)
       if(next===stop)return
       if(next!==null){
         if((stop===null||next<stop)&&next<=bounds(date).startMin)throw new EventConflict()
-        if(next<=Math.floor(first/1440)*1440)throw new EventConflict()
+        if(minimum===null||next<=minimum)throw new EventConflict()
       }
       const store=kind==='event'?new SeriesStore(this.db):new Tasks(this.db)
       store.setEnd(id,next,revision)

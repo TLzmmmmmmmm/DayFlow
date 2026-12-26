@@ -1,3 +1,4 @@
+import { writeSync } from 'node:fs'
 import { app } from 'electron'
 import { join } from 'node:path'
 import assert from 'node:assert/strict'
@@ -6,6 +7,7 @@ import { PlanningService } from '../../src/main/services/planning-service'
 
 const day = '2026-12-15'
 const tomorrow = '2026-12-16'
+function stage(label:string){writeSync(1,'[sqlite-stage] '+label+'\n')}
 function run(name:string, profile:string) {
   const path = join(profile,'review.sqlite')
   const db = openDatabase(path)
@@ -15,6 +17,7 @@ function run(name:string, profile:string) {
   const list = () => a.lists.tasks.list(day,tomorrow)
   const add = (service:PlanningService,title:string) => service.write(s => s.tasks.create({title,planDate:day}))
   try {
+    stage('connections ready')
     if (name === 'R01') {
       const original = Array.from('ABCD',title => add(a,title))
       const ids = original.map(t => t.id)
@@ -24,12 +27,14 @@ function run(name:string, profile:string) {
       const order = (service:PlanningService, keys:string[], base:string[]) =>
         service.write(s => s.tasks.reorder(day,keys,base))
       order(a,first,ids)
+      stage('initial reorder committed')
       assert.throws(() => order(b,second,ids))
       assert.throws(() => order(a,second,ids))
       assert.throws(() => order(a,[one,two,two,four],first))
       assert.throws(() => order(a,[one,two,three],first))
       assert.throws(() => order(a,second,first.slice(1)))
       assert.deepEqual(list().map(t => t.id),first)
+      stage('stale and invalid orders rejected')
       order(a,second,first)
       assert.deepEqual(list().map(t => t.id),second)
       order(b,first,second)
@@ -92,13 +97,16 @@ function run(name:string, profile:string) {
         assert.deepEqual(a.lists.events.list(0,3),[])
       } finally {Date.now=clock}
     } else throw Error('Unknown case')
-    console.log(name,'passed')
-  } finally {external.close();db.close()}
+    writeSync(1,name+' passed\n')
+  } finally {external.close();db.close();stage('connections closed')}
 }
 
 app.whenReady().then(() => {
   const profile = app.getPath('userData')
   assert.equal(profile,process.argv.at(-1))
   run(process.argv.at(-2)!,profile)
-  app.exit(0)
-}).catch(error => { console.error(error);app.exit(1) })
+  stage('assertions passed and connections closed')
+  // Leave the ready callback before requesting normal Electron shutdown.
+  // The parent still requires both the final stage and a clean exit.
+  setImmediate(()=>app.quit())
+}).catch(error => { writeSync(2,String(error?.stack??error)+'\n');app.exit(1) })

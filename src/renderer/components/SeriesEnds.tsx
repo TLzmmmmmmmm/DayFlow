@@ -42,7 +42,9 @@ export function SeriesEnds({target,cancel,saved}:{target?:Target,cancel:()=>void
  const extending=changing&&original&&(!value||value>original)
  const issue=invalid?'Enter a valid date (YYYY-MM-DD).':
    earlier&&value<seed.date?'Choose today or later to keep existing history.':
-   earlier&&value<day(seed.first)?'Choose '+day(seed.first)+' or later.':''
+   changing&&value&&seed.minimum===null?'No matching date. Clear the end date.':
+   changing&&value&&seed.minimum!==null&&value<day(seed.minimum)?
+     'Choose '+day(seed.minimum)+' or later for the first occurrence.':''
  const history=extending&&seed.stop!==null&&seed.stop<bounds(seed.date).startMin
  useLayoutEffect(()=>{
    const el=dialog.current!
