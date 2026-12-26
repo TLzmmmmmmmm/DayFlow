@@ -25,15 +25,26 @@ function instance(s:Series,n:number,state?:State):ScheduleEvent|undefined {
 export class SeriesStore extends Repository {
   list(a:number,b:number,limit=Infinity){
     const result:ScheduleEvent[]=[]
-    const states=this.db.prepare('SELECT * FROM occurrence_state WHERE series_id=? AND start>? AND start<?')
+    const states=this.db.prepare('SELECT * FROM occurrence_state WHERE series_id=? AND start>? AND start<? ORDER BY start')
+    const protectedStates=this.db.prepare(
+      "SELECT * FROM occurrence_state WHERE series_id=? AND start>? AND start>=? AND start<? AND status IN ('done','open') ORDER BY start"
+    )
     for(const row of this.db.prepare('SELECT * FROM series WHERE first<?').all(b)){
       const s=decode(row)
-      const saved=states.all(s.id,a-s.duration,b) as State[]
+      const cutoff=Math.min(b,s.stop??b)
+      const saved=states.all(s.id,a-s.duration,cutoff) as State[]
       const byStart=new Map(saved.map(x=>[x.start,x]))
-      for(const item of occurrences(s,a,b)){
-        const event=instance(s,item.startMin,byStart.get(item.startMin))
+      const append=(start:number,state?:State)=>{
+        const event=instance(s,start,state)
         if(event)result.push(event)
         if(result.length>limit)throw new RangeCapacity('Too many events')
+      }
+      for(const item of occurrences(s,a,cutoff))append(item.startMin,byStart.get(item.startMin))
+      // Saved starts form a disjoint suffix. The SQL predicate includes carry-in.
+      if(cutoff<b){
+        for(const state of protectedStates.iterate(s.id,a-s.duration,cutoff,b) as Iterable<State>){
+          append(state.start,state)
+        }
       }
     }
     return result
