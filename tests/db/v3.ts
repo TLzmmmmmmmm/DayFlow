@@ -27,7 +27,7 @@ export function verifyV3(dir:string){
  db.close()
  db=openDatabase(path)
  assert.deepEqual(snapshot(),before)
- assert.equal(db.pragma('user_version',{simple:true}),3)
+ assert.equal(db.pragma('user_version',{simple:true}),4)
  db.close()
  db=openDatabase(path)
  assert.deepEqual(snapshot(),before)

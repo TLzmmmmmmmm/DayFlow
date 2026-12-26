@@ -1,3 +1,4 @@
+import {verifyFour} from './v4'
 import {verifyBudget} from './budget'
 import {verifyContext} from './contexts'
 import {verifyImports} from './imports'
@@ -20,6 +21,7 @@ import { Goals } from '../../src/main/db/goal-repository'
 import { PlanningService } from '../../src/main/services/planning-service'
 
 function run() {
+  verifyFour(app.getPath('userData'))
   verifyBudget()
   verifyContext(app.getPath('userData'))
   verifyImports(app.getPath('userData'))
@@ -37,7 +39,7 @@ function run() {
   check.exec('DROP TABLE events')
   check.close()
   let db = openDatabase(path)
-  assert.equal(db.pragma('user_version',{simple:true}),3)
+  assert.equal(db.pragma('user_version',{simple:true}),4)
   assert.equal(db.pragma('journal_mode', {simple:true}), 'wal')
   assert.equal(db.pragma('foreign_keys', {simple:true}), 1)
   for (const table of ['tasks','events','goals','goal_steps','settings','goal_progress']) {
@@ -45,13 +47,13 @@ function run() {
   }
   db.close()
   db = openDatabase(path)
-  assert.equal(db.pragma('user_version',{simple:true}),3)
+  assert.equal(db.pragma('user_version',{simple:true}),4)
   const draft = { title:'买菜', notes:'', startMin:1, endMin:2 }
   for (const change of [{title:' '},{startMin:1.5},{startMin:NaN},{endMin:Infinity},{endMin:1},{endMin:0}]) {
     assert.equal(eventDraft.safeParse({...draft,...change}).success, false)
   }
   assert.equal(taskDraft.safeParse({title:'test', planDate:'2026-02-29'}).success, false)
-  console.log('M3.1 invalid layout refused, reopen 3, empty store, WAL, FK and validation passed')
+  console.log('M3.1 invalid layout refused, reopen 4, empty store, WAL, FK and validation passed')
   const tasks = new Tasks(db)
   const events = new Events(db)
   const planDate = '2026-12-15'

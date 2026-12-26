@@ -41,7 +41,7 @@ export function verifyImports(dir:string){
  assert.equal(service.commit(draft,fresh.token,{...skip,3:{basis:two.basis,action:'create'}}).created,1)
  assert.equal(count(),10)
  assert.throws(()=>service.inspect(raw+'\nBad'))
- assert.equal(db.pragma('user_version',{simple:true}),3)
+ assert.equal(db.pragma('user_version',{simple:true}),4)
  assert.deepEqual(db.pragma('foreign_key_check'),[])
  assert.equal(db.pragma('integrity_check',{simple:true}),'ok')
  db.close()

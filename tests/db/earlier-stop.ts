@@ -67,7 +67,7 @@ export function verifyEarlierStop(dir:string){
     assert.deepEqual(get(6),detached)
     assert.equal(get(7)?.completed,true)
     assert.equal(get(15)?.completed,false)
-    assert.equal(db.pragma('user_version',{simple:true}),3)
+    assert.equal(db.pragma('user_version',{simple:true}),4)
     assert.equal(db.pragma('integrity_check',{simple:true}),'ok')
     assert.deepEqual(db.pragma('foreign_key_check'),[])
     db.close()

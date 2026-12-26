@@ -71,6 +71,35 @@ CREATE TABLE occurrence_state (
 );
 `
 
+const four = `
+CREATE TABLE event_rules (
+ series_id TEXT NOT NULL REFERENCES series(id), since INTEGER NOT NULL,
+ first INTEGER NOT NULL, duration INTEGER NOT NULL CHECK(duration>0),
+ days TEXT NOT NULL, title TEXT NOT NULL, notes TEXT NOT NULL,
+ PRIMARY KEY(series_id,since)
+);
+CREATE TABLE event_pins (
+ series_id TEXT NOT NULL, start INTEGER NOT NULL, duration INTEGER NOT NULL,
+ days TEXT NOT NULL, title TEXT NOT NULL, notes TEXT NOT NULL,
+ PRIMARY KEY(series_id,start),
+ FOREIGN KEY(series_id,start) REFERENCES occurrence_state(series_id,start)
+);
+CREATE TABLE task_series (
+ id TEXT PRIMARY KEY NOT NULL, first INTEGER NOT NULL, original TEXT NOT NULL,
+ stop INTEGER, revision INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE task_rules (
+ series_id TEXT NOT NULL REFERENCES task_series(id), since INTEGER NOT NULL,
+ days TEXT NOT NULL, title TEXT NOT NULL, PRIMARY KEY(series_id,since)
+);
+CREATE TABLE task_state (
+ series_id TEXT NOT NULL REFERENCES task_series(id), start INTEGER NOT NULL,
+ status TEXT NOT NULL CHECK(status IN ('excluded','done','open')),
+ title TEXT, days TEXT, PRIMARY KEY(series_id,start)
+);
+CREATE TABLE task_order (day TEXT PRIMARY KEY NOT NULL, keys_json TEXT NOT NULL);
+`
+
 export function migrate(db:Database.Database) {
   db.transaction(()=>{
     const version=db.pragma('user_version',{simple:true})
@@ -80,11 +109,14 @@ export function migrate(db:Database.Database) {
       validate(db,schema)
     }else if(version===3){
       validate(db,schema+extra)
+    }else if(version===4){
+      validate(db,schema+extra+four)
       return
     }else throw Error('Unexpected database')
-    db.exec(extra)
-    db.pragma('user_version = 3')
-    validate(db,schema+extra)
+    if(version!==3)db.exec(extra)
+    db.exec(four)
+    db.pragma('user_version = 4')
+    validate(db,schema+extra+four)
   }).immediate()
 }
 
