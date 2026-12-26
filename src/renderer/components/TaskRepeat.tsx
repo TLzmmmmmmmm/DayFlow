@@ -9,12 +9,13 @@ import {CycleIcon} from './EventDetails'
 
 export function TaskRepeatButton({task,open}:{task:Task,open:()=>void}){
  const [pos,set]=useState<{top:number,left:number}>()
- const label=task.repeat?ruleText(task.repeat.days):'Make task recurring'
+ if(!task.repeat)return <button className="task-convert" aria-label="Make task recurring" onClick={open}>Repeat</button>
+ const label=ruleText(task.repeat.days)
  function show(el:HTMLElement){
    const box=el.getBoundingClientRect()
    set({left:Math.max(8,Math.min(innerWidth-233,box.left-120)),top:box.top>70?box.top-54:box.bottom+4})
  }
- return <button className="task-repeat" data-active={!!task.repeat} aria-label={task.repeat?'Edit recurring task · '+label:label}
+ return <button className="task-repeat" data-active="true" aria-label={'Edit recurring task · '+label}
    onClick={()=>{set(undefined);open()}} onMouseEnter={e=>show(e.currentTarget)} onMouseLeave={()=>set(undefined)}
    onFocus={e=>show(e.currentTarget)} onBlur={()=>set(undefined)} onKeyDown={e=>{if(e.key==='Escape')set(undefined)}}>
    <CycleIcon/>{pos&&<span role="tooltip" style={pos}>{label}</span>}
