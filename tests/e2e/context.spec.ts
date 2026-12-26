@@ -1,5 +1,7 @@
 import {test,expect} from '@playwright/test'
 import {launchDayFlow} from './window'
+import {prompt} from '../../src/shared/context'
+import {rangeFor} from '../../src/shared/context'
 import {testSQL} from './fixtures'
 
 test('Context destinations, final clipboard payloads, saved preferences, narrow access and read-only prompt',async({},info)=>{
@@ -20,6 +22,9 @@ test('Context destinations, final clipboard payloads, saved preferences, narrow 
    await api['events:create']({title:'Project',startMin,endMin:startMin+60,notes:'private memo'})
    await api['tasks:create']({title:'private task',planDate:d.data})
  })
+ const day=await p.evaluate(async()=>{const r=await window.dayflow['events:today']();if(!r.ok)throw Error();return r.data})
+ const event={title:'Project',start:day+' 11:00',end:day+' 12:00'}
+ const task={title:'private task',planDate:day}
  const button=(name:string)=>p.getByRole('button',{name,exact:true})
  const copy=async()=>{await expect(button('Copy')).toBeEnabled();await button('Copy').click();await expect(p.getByRole('status').filter({hasText:'Copied'})).toBeVisible()}
  await button('Copy Context').click({timeout:3000})
@@ -31,6 +36,7 @@ test('Context destinations, final clipboard payloads, saved preferences, narrow 
  await expect(p.getByText('Saved', {exact:true})).toBeVisible()
  await p.screenshot({path:info.outputPath('planning.png')})
  await copy()
+ expect(await clip()).toBe(prompt('planning',rangeFor(day,'day'),{events:[{...event,completed:false}],tasks:[task],currentGoals:[],preferences:'午休\nNo meetings'}))
  expect(await clip()).toContain('午休')
  expect(await clip()).toContain('private task')
  expect(await clip()).not.toContain('private memo')
@@ -40,6 +46,7 @@ test('Context destinations, final clipboard payloads, saved preferences, narrow 
  await notes.check()
  await expect(p.getByText(/calendar descriptions/)).toBeVisible()
  await copy()
+ expect(await clip()).toBe(prompt('calendar',rangeFor(day,'day'),{events:[{...event,notes:'private memo'}]}))
  expect(await clip()).toContain('private memo')
  expect(await clip()).not.toMatch(/午休|private task/)
  await button('Tasks').click()
@@ -49,16 +56,18 @@ test('Context destinations, final clipboard payloads, saved preferences, narrow 
  await expect(notes).not.toBeChecked()
  await expect(p.getByLabel('Date range')).toHaveValue('past')
  await copy()
- expect(await clip()).toContain('Respond in English')
+ expect(await clip()).toBe(prompt('analysis',rangeFor(day,'past'),{events:[{...event,completed:false}],tasks:[{...task,originalDate:day,completed:false}],currentGoals:[]}))
+ expect(await clip()).toContain('Reply in English')
  expect(await clip()).not.toMatch(/午休|private memo/)
  await button('Open schedule').click()
  await button('Quick Input').click()
  const text=p.getByLabel('Event text')
  await text.fill('DRAFT')
- await button('Copy AI Prompt').click()
+ await button('Import Schedule').click()
  await p.getByLabel('Date range').selectOption('next')
  await button('Copy prompt').click()
  await expect.poll(clip).toContain('CALENDAR_READ_INCOMPLETE')
+ expect(await clip()).toBe(prompt('read',rangeFor(day,'next')))
  expect(await clip()).not.toMatch(/Project|private|DRAFT|午休/)
  await expect(text).toHaveValue('DRAFT')
  await text.press('Escape')

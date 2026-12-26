@@ -55,9 +55,9 @@ export function ReadPrompt({date}:{date:string}){
    set(r?.ok?'Copied read-only prompt':'Could not copy. Try again.')
  }
  return <div className="read-prompt">
-   <button type="button" aria-expanded={open} onClick={()=>{toggle(!open);set('')}}>Copy AI Prompt <span aria-hidden="true">▾</span></button>
+   <button type="button" aria-expanded={open} onClick={()=>{toggle(!open);set('')}}>Import Schedule <span aria-hidden="true">▾</span></button>
    {open&&<section onChange={()=>set('')}>
-     <p>Read timed Google Calendar events. No DayFlow data included.</p>
+     <p>Copy the prompt into Gemini to get your timed Google Calendar events. Paste the result below, then select Import.<br/>No DayFlow data is included.</p>
      {controls}
      <button disabled={!range} onClick={()=>void copy()}>Copy prompt</button> {status}
    </section>}

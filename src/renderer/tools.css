@@ -1,10 +1,22 @@
-nav .tool-action { width:100%; gap:.6rem; padding-inline:.65rem; white-space:nowrap; font-size:1rem }
+main nav button { width:100%; font-weight:400; line-height:1.4; white-space:nowrap }
+main nav button b { flex:0 0 1.35rem; min-width:0; text-align:center }
+main nav button small { margin-left:auto; font-size:.75em }
 .tool-action:disabled,.tools button:disabled { opacity:.45; cursor:default }
+@media(max-width:960px){
+ main nav button { padding-inline:.5rem; gap:.5rem; font-size:1rem }
+}
 @media(max-width:680px){
  main aside nav { display:flex; justify-content:space-evenly }
- main nav button, main nav .tool-action { width:auto; font-size:.95rem; padding:.65rem .32rem; gap:.35rem }
+ main nav button { width:auto; font-size:.95rem; padding:.65rem .32rem; gap:.35rem }
 }
 @media(max-width:540px){main nav button b {display:none}}
+.tools .quick-guide { display:grid; grid-template-columns:4.2rem auto; row-gap:.3rem; margin-top:1rem; align-items:baseline; text-align:left; font-size:.95rem }
+.quick-guide b { font-weight:600; color:#d8ceff }
+.quick-guide code { font-family:Consolas,monospace }
+.tools .quick-help { line-height:1.45; margin:.65rem 0 }
+.tools .read-prompt section { margin-top:.4rem; padding-top:.6rem }
+.tools .read-prompt section p:first-child { margin-top:0; line-height:1.45 }
+
 .tools.event-editor { width:min(45rem,96vw); padding:1.3rem 1.5rem }
 .tools p,.conflicts { color:#c0bcdc; font-size:.92rem }
 .tools h2 { font-size:1.35rem }

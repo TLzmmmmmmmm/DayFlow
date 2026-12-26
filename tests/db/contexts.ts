@@ -9,7 +9,7 @@ export function verifyContext(dir:string){
  const file=join(dir,'context.sqlite')
  const db=openDatabase(file),day='2027-01-06',from='2027-01-07',to=from
  const c=new Contexts(db),start=bounds(day).startMin+540
- db.prepare("INSERT INTO series VALUES ('s',?,1560,'[1,2,3,4,5,6,7]',?,'private notes',1,0,NULL,1)").run(start,'实验 {{format}}')
+ db.prepare("INSERT INTO series VALUES ('s',?,1560,'[1,2,3,4,5,6,7]',?,'private notes sentinel 114',1,0,NULL,1)").run(start,'实验 {{format}}')
  db.exec("INSERT INTO tasks VALUES ('a','Same','2027-01-05','2027-01-06',1,0),('b','Same','2027-01-06','2027-01-06',2,0),('c','Done','2027-01-07','2027-01-07',3,1)")
  const goal='12345678-1234-4123-a123-123456789000'
  db.prepare("INSERT INTO goals VALUES (?, 'Goal')").run(goal)
@@ -35,12 +35,13 @@ export function verifyContext(dir:string){
  assert.equal(both.counts.candidates,0)
  assert.equal(c.build({...planning,from:'2027-01-01',to:'2027-01-01'},day).counts.candidates,0)
  const google=c.build({...planning,purpose:'calendar',notes:true},day)
- assert.match(google.text,/private notes/)
+ assert.match(google.text,/private notes sentinel 114/)
  assert.doesNotMatch(google.text,/Same|preferred|偏好|private step|"completed"|Goal/)
  const analysis=c.build({...planning,purpose:'analysis'},day)
  assert.match(analysis.text,/private step/)
  assert.match(analysis.text,/Done/)
- assert.doesNotMatch(analysis.text,/偏好|private notes/)
+ assert.doesNotMatch(analysis.text,/偏好|private notes sentinel 114/)
+ assert.doesNotMatch(analysis.text.split('Review data:\n')[1],/"notes"|"preferences"/)
  const importer=new Imports(db)
  const raw=from+'\n9:00-11:00+1 实验 {{format}}'
  assert.equal(importer.commit(raw,importer.inspect(raw).token,{}).duplicates,1)
