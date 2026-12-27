@@ -127,6 +127,7 @@ progress::-webkit-progress-value { border-radius:10px; background:linear-gradien
 .task-rows .entry:has(.carry) .item-title { field-sizing:content; flex:0 1 auto; min-width:1.6em; max-width:100% }
 .task-rows { position:relative; overflow-anchor:none }
 .task-rows .entry .carry { margin-right:auto }
+.task-rows .entry input[type=checkbox],
 .task-rows .entry .remove { flex:none }
 .task-rows .entry .item-title { text-overflow:ellipsis }
 

@@ -48,6 +48,17 @@ test('F115 mixed groups, persisted slots, motion and carry layout',async({},info
           title.scrollWidth>title.clientWidth&&getComputedStyle(title).textOverflow==='ellipsis'
        })).toBe(true)
        await row('L').hover()
+       const checkboxes=await p.locator('.task-list .entry input[type=checkbox]').evaluateAll(items=>
+         items.map(item=>{
+           const {width,height,left}=item.getBoundingClientRect()
+           return {width,height,left}
+         }))
+       expect(checkboxes).toHaveLength(5)
+       for(const box of checkboxes){
+         expect(box.width).toBe(checkboxes[0].width)
+         expect(box.height).toBe(box.width)
+         expect(box.left).toBe(checkboxes[0].left)
+       }
        await expect(row('L').locator('.task-convert')).toHaveCSS('opacity','1')
        await p.screenshot({path:info.outputPath(page+'-'+width+'.png')})
      }
