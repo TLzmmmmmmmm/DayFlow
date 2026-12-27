@@ -124,8 +124,11 @@ progress::-webkit-progress-value { border-radius:10px; background:linear-gradien
   width:max-content; max-width:240px; color:#ede8ff; background:#28233f; border:1px solid #665a89;
   box-shadow:0 4px 15px #0006; font-size:12px; line-height:1.6; border-radius:8px; padding:7px 10px; pointer-events:none }
 
-.entry:has(.carry) .item-title:not(:focus) { field-sizing:content; flex:0 1 auto; min-width:1.6em }
-.entry .carry { margin-right:auto }
+.task-rows .entry:has(.carry) .item-title { field-sizing:content; flex:0 1 auto; min-width:1.6em; max-width:100% }
+.task-rows { position:relative; overflow-anchor:none }
+.task-rows .entry .carry { margin-right:auto }
+.task-rows .entry .remove { flex:none }
+.task-rows .entry .item-title { text-overflow:ellipsis }
 
 .task-convert { flex:none; font-size:.82em; color:#d0b7ff; padding:.2em .35em; border-radius:5px }
 .task-convert:hover { background:#ad85ff26 }

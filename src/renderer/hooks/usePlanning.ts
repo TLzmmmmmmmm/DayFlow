@@ -180,7 +180,7 @@ export function usePlanning(date: DateTime<true>) {
     if(snapshot.some(t=>t.repeat)||visible?.tasks.some(t=>t.repeat)){
       return recurring({action:'order',ids,expected:snapshot,planDate:day,date})
     }
-    const expected = visible?.tasks.map(task => task.id) ?? []
+    const expected = snapshot.map(task => task.id)
     return save(api['tasks:reorder'](day,ids,expected),view => {
       if (view.day !== day) return view
       const positions = new Map(ids.map((id,i) => [id,i]))

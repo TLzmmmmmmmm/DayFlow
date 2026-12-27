@@ -1,3 +1,5 @@
+import {groupedTasks,moveWithinGroup} from '../../shared/task-order'
+import {useTaskMotion} from '../hooks/useTaskMotion'
 import {TaskRepeatEditor,TaskRepeatButton,type EditTask} from './TaskRepeat'
 import {CycleIcon} from './EventDetails'
 import {ruleText} from '../../shared/recurrence'
@@ -12,44 +14,44 @@ export function TaskList({ ready,loadFailed,reload,tasks,add,rename,check,remove
   const [pattern,set]=useState<{days:number[],end:string}>({days:[],end:''})
   const {days,end}=pattern
   const adding=useRef(false)
-  const [drag,start]=useState<{tasks:Task[],date:string}>()
-  const [source, setSource] = useState<number>()
-  const [target, setTarget] = useState<number>()
-  function clearDrag() {
+  const rows=groupedTasks(tasks)
+  const container=useTaskMotion(tasks,date)
+  const [drag,start]=useState<{tasks:Task[],date:string,day:string,id:string,index:number,completed:boolean}>()
+  const [target,setTarget]=useState<number>()
+  function clearDrag(){
     start(undefined)
-    setSource(undefined)
     setTarget(undefined)
   }
-  function drop(id: string, index: number) {
+  function drop(id:string,targetId:string){
     clearDrag()
-    const from = tasks.findIndex(task => task.id === id)
-    if (from < 0 || from === index) return
-    const next = tasks.slice()
-    next.splice(index, 0, ...next.splice(from, 1))
-    if(drag)void reorder(next.map(item => item.id),drag.tasks,drag.date)
+    if(!drag||drag.id!==id||drag.day!==date||drag.tasks.length!==tasks.length||
+       tasks.some((t,i)=>t.id!==drag.tasks[i].id||t.completed!==drag.tasks[i].completed))return
+    const next=moveWithinGroup(drag.tasks,id,targetId)
+    if(next)void reorder(next,drag.tasks,drag.date)
   }
   return <div className="task-list">
-    <div className="task-rows">
+    <div className="task-rows" ref={container}>
       {!ready && (loadFailed
         ? <div role="alert">Could not load tasks. <button onClick={() => void reload()}>Reload</button></div>
         : <span role="status">Loading tasks…</span>)}
-      {tasks.map((task, index) =>
-        <div key={task.id} data-task-id={task.id} className="entry" data-target={target === index && source !== undefined && source !== index
-            ? (source > index ? 'before' : 'after') : undefined}
-          onDragOver={e => { e.preventDefault(); setTarget(index) }}
-          onDrop={e => { e.preventDefault(); drop(e.dataTransfer.getData('application/x-dayflow-task'), index) }}>
+      {rows.map((task, index) =>
+        <div key={task.id} data-task-id={task.id} className="entry" data-target={target === index && drag && drag.index !== index && drag.completed===task.completed
+            ? (drag.index > index ? 'before' : 'after') : undefined}
+          onDragOver={e => { if(!drag||drag.completed!==task.completed){setTarget(undefined);return}
+            e.preventDefault()
+            setTarget(index) }}
+          onDrop={e => { e.preventDefault(); drop(e.dataTransfer.getData('application/x-dayflow-task'), task.id) }}>
           <span draggable aria-label="Drag to reorder" className="grip"
             onDragStart={e => {
-              start({tasks,date:today()})
-              setSource(index)
+              start({tasks,date:today(),day:date,id:task.id,index,completed:task.completed})
               e.dataTransfer.effectAllowed = 'move'
               e.dataTransfer.setData('application/x-dayflow-task', task.id)
             }} onDragEnd={clearDrag}>⠿</span>
           <Completion name={task.title} done={task.completed} save={v => task.repeat?recurring({action:'complete',date:today(),seed:task,done:v}):check(task.id,v)}/>
           {task.repeat?<button className="item-title task-instance" onClick={()=>edit({task})}>{task.title}</button>:
             <TitleField label="Task name" title={task.title} rename={title => rename(task.id,title)}/>}
-          {(task.repeat||date>=today())&&<TaskRepeatButton task={task} open={()=>edit({task})}/>}
           {task.originalDate<task.planDate && <Carry task={task}/>}
+          {(task.repeat||date>=today())&&<TaskRepeatButton task={task} open={()=>edit({task})}/>}
           <button aria-label={task.repeat?'Delete this task':'Delete task'} className="remove"
             onClick={() => task.repeat?edit({task,remove:true}):remove(task.id)}>×</button>
         </div>

@@ -24,6 +24,7 @@ test('M2-R01: narrow sidebar edits and both reorder directions survive navigatio
     await add(page, 'Add a task', 'Reading')
     await add(page, 'Add a task', 'Tomorrow')
     await rows.first().getByRole('checkbox').check()
+    await expect(rows.last().getByRole('checkbox')).toBeChecked()
     const tomorrow = await records()
     expect(tomorrow).toHaveLength(2)
     await page.getByLabel('Previous day').click()
@@ -52,7 +53,10 @@ test('M2-R01: narrow sidebar edits and both reorder directions survive navigatio
       expected.splice(to, 0, moved)
       await expect.poll(records).toEqual(expected)
     }
-    await move(7, 6)
+    // The completed row stays last. Test rejection before both legal moves.
+    await rows.nth(7).getByLabel('Drag to reorder').dragTo(rows.nth(6))
+    await expect.poll(records).toEqual(expected)
+    await move(6, 5)
     await move(5, 6)
     console.log('M2-R01 sidebar', await records())
     await page.screenshot({ path: info.outputPath('sidebar-edited.png') })

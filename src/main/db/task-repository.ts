@@ -1,3 +1,4 @@
+import {preservesGroups} from '../../shared/task-order'
 import { randomUUID } from 'node:crypto'
 import type { Task } from '../../shared/types'
 import { taskDraft, dateRange, day, id } from '../../shared/schemas'
@@ -103,8 +104,7 @@ export class Tasks extends Repository {
     const rows=this.inclusive(date,date)
     if('seed' in c&&!isDeepStrictEqual(rows.find(t=>t.id===c.seed.id),c.seed))throw new OrderConflict()
     if(c.action==='order'){
-      if(!isDeepStrictEqual(c.expected,rows)||c.ids.length!==rows.length||
-        !isDeepStrictEqual(new Set(c.ids),new Set(rows.map(t=>t.id))))throw new OrderConflict()
+      if(!isDeepStrictEqual(c.expected,rows)||!preservesGroups(rows,c.ids))throw new OrderConflict()
       this.db.prepare('INSERT INTO task_order VALUES (?,?) ON CONFLICT(day) DO UPDATE SET keys_json=excluded.keys_json')
         .run(date,JSON.stringify(c.ids))
       c.ids.forEach((k,i)=>{if(!k.includes('@'))this.change('UPDATE tasks SET sort_order=? WHERE id=? AND plan_date=?',i,k,date)})
@@ -208,7 +208,8 @@ export class Tasks extends Repository {
   }
   reorder(date:string, keys:string[], expected:string[]) {
     this.db.transaction(() => {
-      if(this.inclusive(date,date).some(t=>t.repeat))throw new OrderConflict()
+      const rows=this.inclusive(date,date)
+      if(rows.some(t=>t.repeat)||!preservesGroups(rows,keys))throw new OrderConflict()
       this.db.prepare('DELETE FROM task_order WHERE day=?').run(date)
       const current = this.db.prepare(
         'SELECT id FROM tasks WHERE plan_date=? ORDER BY sort_order,id'
