@@ -613,6 +613,26 @@
       "created": "2026-12-26T15:59:17.6299569-08:00",
       "verificationSummary": "Both copies extracted and CRC/SHA checked on same disk. See v0.1.4-R7 report for failures and manual checks outstanding. No production install.",
       "installerSHA256": "d6506b28eae005d1985c677e2d8f19a701e26b1e8e5fe455f044c715a1922fad"
+    },
+    {
+      "milestone": "v0.1.5",
+      "scope": "F115-01 and F115-02 task grouping, carry layout, regression and Preview",
+      "snapshotCommit": "c3876bbd94cf09da2a8d260ca32475e81366e305",
+      "applicationCommit": "381d4a693c48e7de4f57fc7a7754a7e9fbf310a6",
+      "testedCommitSHA": [
+        "578dbd3e7bf6cd498af91f4f5e850b5804e5512e",
+        "381d4a693c48e7de4f57fc7a7754a7e9fbf310a6",
+        "c3876bbd94cf09da2a8d260ca32475e81366e305"
+      ],
+      "archiveFilename": "DayFlow-v0.1.5-381d4a6.zip",
+      "archiveLocation": "v0.1.5/DayFlow-v0.1.5-381d4a6.zip",
+      "sha256": "a74891584ec69b5b2e4af35c5ce5cfd07ae6237ccff8033e03e18b1a0882f177",
+      "archiveSizeBytes": 150774649,
+      "fileCount": 908,
+      "sourceBytes": 154597046.0,
+      "created": "2026-12-27T00:09:27.0701774-08:00",
+      "verificationSummary": "Both copies extracted and CRC/SHA checked on same disk. See v0.1.5 report for failures and manual checks outstanding. No production install.",
+      "installerSHA256": "29a6c5ca19431a1c7ef4508d23b1147eb86a09178b9f972ef08d9f9ab0c3a9e4"
     }
   ]
 }
