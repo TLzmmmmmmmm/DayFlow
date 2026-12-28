@@ -146,6 +146,7 @@ const day=(n:number)=>localText(n).slice(0,10)
 export function SeriesEnds({target,cancel,saved,refresh}:{refresh?:()=>void,target?:Target,cancel:()=>void,saved:()=>void}){
  const [source]=useState(target)
  const dialog=useRef<HTMLDialogElement>(null)
+ const [reload,requery]=useState(0)
  const [list,show]=useState<Summary[]>()
  const [deleting,confirm]=useState<{seed:SeriesEnd,code?:string}>()
  const [seed,select]=useState<SeriesEnd>()
@@ -175,7 +176,7 @@ export function SeriesEnds({target,cancel,saved,refresh}:{refresh?:()=>void,targ
    lock(false)
    if(!r.ok){report(r.error.message);return}
    if(expected&&(r.data.revision!==expected.revision||r.data.stop!==expected.stop||expected.date&&expected.date!==r.data.date)){
-     report('Series changed. Reopen the editor.');return
+     report('Series changed. Reopen the editor.');if(!source)requery(n=>n+1);return
    }
    report('')
    if(remove){confirm({seed:r.data,code});return}
@@ -196,7 +197,7 @@ export function SeriesEnds({target,cancel,saved,refresh}:{refresh?:()=>void,targ
      if(current!==date){current=date;load()}
    },1000)
    return ()=>{active=false;clearInterval(timer)}
- },[source])
+ },[source,reload])
  useLayoutEffect(()=>{
    if(seed)dialog.current?.querySelector<HTMLInputElement>('.end-field label input')?.focus()
  },[seed])
@@ -224,7 +225,7 @@ export function SeriesEnds({target,cancel,saved,refresh}:{refresh?:()=>void,targ
      {history&&!issue&&<p className="history-note">Matching dates from {day(seed.stop!)} through {day(Math.min(bounds(seed.date).startMin,value?bounds(value).endMin:Infinity)-1440)} will also return in your history.</p>}
      {issue&&<p role="alert">{issue}</p>}
    </>:list&&<Catalogue rows={list} busy={busy} edit={(row,remove,code)=>void read(row,row,remove,code)}/>}
-   {deleting&&<DeleteSeries {...deleting} cancel={()=>confirm(undefined)} done={()=>{
+   {deleting&&<DeleteSeries {...deleting} cancel={()=>{confirm(undefined);requery(n=>n+1)}} done={()=>{
      show(rows=>rows?.filter(r=>r.id!==deleting.seed.id||r.kind!==deleting.seed.kind))
      confirm(undefined);refresh?.()
    }}/>}
