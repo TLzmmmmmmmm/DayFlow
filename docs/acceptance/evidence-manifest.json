@@ -651,6 +651,24 @@
       "created": "2026-12-27T14:21:44.4751481-08:00",
       "verificationSummary": "Both local copies verified against index, CRC, SHA-256 and original files on the same disk. Supplements v0.1.5 base regression evidence.",
       "installerSHA256": "4aaa6c3e85543f49b0795f5164ce6437e15307e2fbe129bc36b397851c90d8ea"
+    },
+    {
+      "milestone": "v0.1.6",
+      "scope": "Manage Series development: Schema 5, termination, catalogue, Windows regression and isolated Preview",
+      "snapshotCommit": "bd439086bb13a29cea400a4adc716e9f57cea565",
+      "applicationCommit": "bd439086bb13a29cea400a4adc716e9f57cea565",
+      "testedCommitSHA": [
+        "bd439086bb13a29cea400a4adc716e9f57cea565"
+      ],
+      "archiveFilename": "DayFlow-v0.1.6-bd43908.zip",
+      "archiveLocation": "v0.1.6/DayFlow-v0.1.6-bd43908.zip",
+      "sha256": "a8b5a20571a8befe3c91e9708753ab6351338b9e60fb0a2f78c5501ad77d774a",
+      "archiveSizeBytes": 145927188,
+      "fileCount": 584,
+      "sourceBytes": 147118402,
+      "created": "2026-12-28T00:00:31.895400-08:00",
+      "verificationSummary": "Both same-disk copies extracted, CRC and member SHA-256 verified. See report for test scope and retained failures. Review and owner acceptance pending. No production deployment.",
+      "installerSHA256": "a4eaaa0eb879c79597e2d65a5e34e0602277c635704752576bcfba417cfd730c"
     }
   ]
 }
