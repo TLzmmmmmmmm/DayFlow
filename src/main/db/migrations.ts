@@ -100,6 +100,18 @@ CREATE TABLE task_state (
 CREATE TABLE task_order (day TEXT PRIMARY KEY NOT NULL, keys_json TEXT NOT NULL);
 `
 
+const origins=`
+CREATE TABLE event_origins (
+ event_id TEXT PRIMARY KEY NOT NULL REFERENCES events(id) ON DELETE CASCADE,
+ series_id TEXT NOT NULL, start INTEGER NOT NULL,
+ FOREIGN KEY(series_id,start) REFERENCES occurrence_state(series_id,start)
+);
+CREATE INDEX idx_event_origins_series ON event_origins(series_id);
+`
+const v4=schema+extra+four
+// SQLite preserves the existing DDL and appends the column before the closing parenthesis.
+const v5=v4.replaceAll('revision INTEGER NOT NULL DEFAULT 0\n)', 'revision INTEGER NOT NULL DEFAULT 0\n, deleted_on TEXT)')+origins
+
 export function migrate(db:Database.Database) {
   db.transaction(()=>{
     const version=db.pragma('user_version',{simple:true})
@@ -110,13 +122,19 @@ export function migrate(db:Database.Database) {
     }else if(version===3){
       validate(db,schema+extra)
     }else if(version===4){
-      validate(db,schema+extra+four)
+      validate(db,v4)
+    }else if(version===5){
+      validate(db,v5)
       return
     }else throw Error('Unexpected database')
-    if(version!==3)db.exec(extra)
-    db.exec(four)
-    db.pragma('user_version = 4')
-    validate(db,schema+extra+four)
+    if(version!==4){
+      if(version!==3)db.exec(extra)
+      db.exec(four)
+    }
+    db.exec('ALTER TABLE series ADD COLUMN deleted_on TEXT; ALTER TABLE task_series ADD COLUMN deleted_on TEXT;')
+    db.exec(origins)
+    db.pragma('user_version = 5')
+    validate(db,v5)
   }).immediate()
 }
 

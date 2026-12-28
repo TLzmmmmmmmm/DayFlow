@@ -66,7 +66,7 @@ export function EventEditor({seed,planning,close}:Props) {
   const originalDay=item&&Math.floor(item.startMin/1440)*1440
   const canFollow=item?.repeat&&!item.repeat.singleOnly&&checkedDate&&initial.slice(0,10)>=checkedDate&&
     (boundary==null||item.startMin<boundary)
-  const canShorten=(day:string)=>item?.repeat&&earlierStop(item.startMin,day,item.repeat.stop)!==null
+  const canShorten=(day:string)=>item?.repeat&&!item.repeat.deleted&&earlierStop(item.startMin,day,item.repeat.stop)!==null
   async function stop(){
     if(!item||busy.current)return
     if(changedDays||title!==item.title||notes!==item.notes||start!==initial||end!==localText(item.endMin)){

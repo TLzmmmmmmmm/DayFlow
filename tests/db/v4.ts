@@ -37,7 +37,10 @@ CREATE TABLE occurrence_state (
  INSERT INTO goals VALUES('g','Ship');
  INSERT INTO goal_steps VALUES('p','g','Test',1,32);
  INSERT INTO settings VALUES('personalPlanningPreferences','"early"');`)
- const rows=()=>['tasks','events','series','occurrence_state','goals','goal_steps','settings'].map(t=>db.prepare('SELECT * FROM '+t).all())
+ const rows=()=>['tasks','events','series','occurrence_state','goals','goal_steps','settings'].map(t=>{
+   const columns=t==='series'?'id,first,duration,days,title,notes,colorKey,createdAtMs,stop,revision':'*'
+   return db.prepare('SELECT '+columns+' FROM '+t).all()
+ })
  const old=rows()
  db.close()
  copyFileSync(path,bak)
@@ -53,8 +56,9 @@ CREATE TABLE occurrence_state (
  db.close()
  for(const f of [path,path,bak]){
    db=f===bak?new Database(f,{readonly:true}):openDatabase(f)
-   assert.equal(db.pragma('user_version',{simple:true}),f===bak?3:4)
+   assert.equal(db.pragma('user_version',{simple:true}),f===bak?3:5)
    assert.deepEqual(rows(),old)
+   if(f!==bak)assert.deepEqual(db.prepare('SELECT deleted_on FROM series').all(),[{deleted_on:null}])
    assert.equal(db.pragma('integrity_check',{simple:true}),'ok')
    assert.deepEqual(db.pragma('foreign_key_check'),[])
    db.close()

@@ -55,11 +55,11 @@ export function App() {
         {actions}
       </nav>
       <DateNavigator date={date} select={select}/>
-      <button className="settings series-entry" onClick={()=>manage(true)}><b aria-hidden="true">↻</b>Series ends</button>
+      <button className="settings series-entry" onClick={()=>manage(true)}><b aria-hidden="true">↻</b>Manage Series</button>
       <span className="settings"><b>⚙</b> Settings</span>
     </aside>
 
-    {ends&&<SeriesEnds cancel={()=>manage(false)} saved={()=>{manage(false);void planning.refresh()}}/>}
+    {ends&&<SeriesEnds refresh={()=>void planning.refresh()} cancel={()=>manage(false)} saved={()=>{manage(false);void planning.refresh()}}/>}
     {tool==='input'&&<QuickInput date={date.toISODate()} close={()=>open(undefined)}
       done={s=>{open(undefined);notify(s);void planning.refresh()}}/>}
     {tool instanceof HTMLElement&&<CopyMenu trigger={tool} select={open} close={()=>open(undefined)}/>}

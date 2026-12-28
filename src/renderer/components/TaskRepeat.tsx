@@ -46,7 +46,7 @@ export function TaskRepeatEditor({task,remove,date,close,initial,apply,recurring
  const sending=useRef(false)
  const [asking,showScope]=useState(false)
  const canEdit=rule&&!rule.singleOnly&&date>=clock&&(rule.stop===null||when<rule.stop)
- const canStop=rule&&earlierStop(when,clock,rule.stop)!==null
+ const canStop=rule&&!rule.deleted&&earlierStop(when,clock,rule.stop)!==null
  const changed=rule&&days.join()!==rule.days.join()
  const valid=!!days.length&&(!task||title.trim()&&(rule||days.includes(day)))
  useLayoutEffect(()=>{

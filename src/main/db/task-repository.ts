@@ -21,7 +21,7 @@ import {earlierStop,weekday} from '../../shared/recurrence'
 import {recurringTask,type TaskCommand} from '../../shared/schemas'
 import {RangeCapacity} from './series'
 
-interface Root {id:string,first:number,original:string,stop:number|null,revision:number}
+interface Root {deleted_on:string|null,id:string,first:number,original:string,stop:number|null,revision:number}
 interface Rule {since:number,days:string,title:string}
 interface Saved {start:number,status:'done'|'open'|'excluded',title:string|null,days:string|null}
 
@@ -58,7 +58,7 @@ export class Tasks extends Repository {
         items.push({id:root.id+'@'+planDate,planDate,originalDate:n===root.first?root.original:planDate,
           title:s?.title??r.title,completed:s?.status==='done',sortOrder:0,
           repeat:{days:s?.days?JSON.parse(s.days):r.days,revision:root.revision,stop:root.stop,
-            ...(s?.title!=null?{singleOnly:true}:next!==undefined&&(root.stop===null||next<root.stop)?{next}:{})}})
+            ...(root.deleted_on?{deleted:true,singleOnly:true}:s?.title!=null?{singleOnly:true}:next!==undefined&&(root.stop===null||next<root.stop)?{next}:{})}})
       }
       for(const [i,r] of rules.entries()){
         const end=Math.min(b,root.stop??b,rules[i+1]?.since??b)
@@ -114,7 +114,7 @@ export class Tasks extends Repository {
       const key=randomUUID()
       const stop=endBoundary(c.endDate??null,firstMatch(n,c.days))
       if(seed)this.delete(seed.id)
-      this.change('INSERT INTO task_series VALUES(?,?,?,?,0)',key,n,seed?.originalDate??date,stop)
+      this.change('INSERT INTO task_series VALUES(?,?,?,?,0,NULL)',key,n,seed?.originalDate??date,stop)
       this.change('INSERT INTO task_rules VALUES(?,?,?,?)',key,n,JSON.stringify(c.days),c.title)
       if(seed?.completed)this.change("INSERT INTO task_state VALUES(?,?,'done',NULL,NULL)",key,n)
       if(seed){
@@ -128,6 +128,7 @@ export class Tasks extends Repository {
       const {stop,revision}=t.repeat
       const key=id.parse(t.id.split('@')[0])
       if(c.action==='following'||c.action==='stop'){
+        if(t.repeat.deleted)throw new OrderConflict()
         const cutoff=c.action==='following'?n:earlierStop(n,c.date,stop)
         if(cutoff===null||cutoff<bounds(c.date).startMin||(stop!==null&&cutoff>=stop))throw new OrderConflict()
         const {singleOnly,next}=t.repeat

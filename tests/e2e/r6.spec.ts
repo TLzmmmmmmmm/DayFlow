@@ -5,7 +5,7 @@ test('R6 end date management remains accessible without an occurrence',async({},
  try{
   const p=await app.firstWindow()
   await p.getByPlaceholder('Add a task…').waitFor()
-  const manage=p.getByRole('button',{name:'Series ends'})
+  const manage=p.getByRole('button',{name:'Manage Series'})
   await expect(manage).toBeVisible()
   await manage.click()
   await expect(p.getByRole('dialog')).toContainText('No repeating series')
@@ -78,7 +78,13 @@ for(const kind of ['event','task'] as const)test('R6 D01 D10 D11 D14 '+kind,asyn
   await action('Save').click()
   await expect(p.locator('dialog')).toHaveCount(0)
   await app.evaluate(()=>{Date.now=()=>Date.parse('2027-01-10T12:00')})
-  await b('Series ends').click();await modal.locator('.series-row').click()
+  await b('Manage Series').click()
+  await expect(modal.locator('.series-row')).toHaveCount(0)
+  await action('Cancel').click()
+  // Expired series leave the catalogue. A historical regular occurrence still edits its end.
+  if(event)await row.dblclick()
+  else await row.click()
+  await b('End date').click()
   await action('Clear').click()
   await expect(modal).toContainText('2027-01-07 through 2027-01-09')
   const cdp=await p.context().newCDPSession(p)
@@ -96,7 +102,7 @@ for(const kind of ['event','task'] as const)test('R6 D01 D10 D11 D14 '+kind,asyn
   await action('Save').click()
   await expect(modal).toHaveCount(0)
   await b('Next day').click();await expect(row).toContainText('Yoga')
-  await b('Series ends').click();await modal.locator('.series-row').click()
+  await b('Manage Series').click();await modal.locator('.series-row').click()
   await field.fill(later)
   await p.evaluate(async()=>{
     const api=window.dayflow,r=await api['ends:list']()
@@ -110,7 +116,7 @@ for(const kind of ['event','task'] as const)test('R6 D01 D10 D11 D14 '+kind,asyn
  }finally{await app.close()}
 })
 
-test('R07 Series ends rejects a cutoff before the first matching task weekday',async({},info)=>{
+test('R07 Manage Series rejects a cutoff before the first matching task weekday',async({},info)=>{
  const app=await launchDayFlow(info.outputPath('weekly'))
  try{
   const p=await app.firstWindow()
@@ -121,7 +127,7 @@ test('R07 Series ends rejects a cutoff before the first matching task weekday',a
       planDate:'2027-01-26',title:'Wednesday only',days:[3]})
     if(!r.ok)throw Error(r.error.message)
   })
-  await p.getByRole('button',{name:'Series ends'}).click()
+  await p.getByRole('button',{name:'Manage Series'}).click()
   const modal=p.locator('.series-ends')
   await modal.locator('.series-row').filter({hasText:'Wednesday only'}).click()
   const input=modal.getByLabel('Repeat ends',{exact:true})

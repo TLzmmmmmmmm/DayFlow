@@ -7,6 +7,7 @@ export interface RepeatInfo {
  days:number[]
  revision:number
  stop:number|null
+ deleted?:true
  singleOnly?:true
  next?:number
  guard?:string

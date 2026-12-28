@@ -57,6 +57,7 @@ function handlers(db: Database.Database) {
     'tasks:setCompleted': validated(z.tuple([id,z.boolean()]),(k,v) => service.write(s => s.tasks.setCompleted(k,v))),
     'tasks:reorder': validated(z.tuple([day,z.array(id),z.array(id)]),
       (d,ids,expected) => service.write(s => s.tasks.reorder(d,ids,expected))),
+    'ends:delete':validated(z.tuple([seriesEnd]),seed=>ends.remove(seed)),
     'ends:list':validated(z.tuple([]),()=>ends.list()),
     'ends:read':validated(z.tuple([seriesKey]),key=>db.transaction(()=>ends.read(key))()),
     'ends:save':validated(z.tuple([seriesEnd,day.nullable()]),(seed,date)=>ends.save(seed,date)),

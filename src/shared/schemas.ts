@@ -19,7 +19,7 @@ export const stepDraft = goalDraft.extend({goalId:id})
 const days=z.array(z.int().min(1).max(7)).min(1).max(7)
   .refine(a=>new Set(a).size===a.length).transform(a=>a.sort((x,y)=>x-y))
 const repeatInfo=z.strictObject({days,revision:z.int(),stop:z.int().nullable(),
- singleOnly:z.literal(true).optional(),next:z.int().optional(),guard:z.string().optional()})
+ deleted:z.literal(true).optional(),singleOnly:z.literal(true).optional(),next:z.int().optional(),guard:z.string().optional()})
 const choice=z.enum(['until','all']).optional()
 const snapshot=eventFields.extend({
   id:z.string(),completed:z.boolean(),colorKey:z.int(),createdAtMs:z.int(),updatedAtMs:z.int(),

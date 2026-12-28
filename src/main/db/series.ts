@@ -11,7 +11,7 @@ import {Repository} from './rows'
 export class RangeCapacity extends Error {}
 export const toolCapacity=20000
 export class EventConflict extends Error {}
-type Series=Rule & Pick<ScheduleEvent,'title'|'notes'|'colorKey'|'createdAtMs'> & {stop:number|null,revision:number}
+type Series={deleted_on:string|null} & Rule & Pick<ScheduleEvent,'title'|'notes'|'colorKey'|'createdAtMs'> & {stop:number|null,revision:number}
 interface State {pinned?:number|null,start:number,status:'excluded'|'open'|'done',stamp:number}
 function decode(row:unknown):Series {
   const value=row as Omit<Series,'days'> & {days:string}
@@ -21,7 +21,7 @@ function instance(s:Series,n:number,state?:State):ScheduleEvent|undefined {
   if(state?.status==='excluded'||(s.stop!==null&&n>=s.stop&&!state))return
   return {...occurrence(s.id,n,s.duration),title:s.title,notes:s.notes,colorKey:s.colorKey,
     completed:state?.status==='done',createdAtMs:s.createdAtMs,updatedAtMs:state?.stamp??s.createdAtMs,
-    repeat:{days:s.days,revision:s.revision,stop:s.stop}}
+    repeat:{...(s.deleted_on?{deleted:true as const,singleOnly:true as const}:{}),days:s.days,revision:s.revision,stop:s.stop}}
 }
 
 export class SeriesStore extends Repository {
@@ -109,7 +109,7 @@ export class SeriesStore extends Repository {
         else this.change('UPDATE events SET title=?,notes=?,start_min=?,end_min=?,updated_at_ms=? WHERE id=?',
           draft.title,draft.notes,draft.startMin,draft.endMin,Math.max(now,seed.updatedAtMs+1),seed.id)
       }
-      this.change('INSERT INTO series VALUES (?,?,?,?,?,?,?,?,?,0)',key,first,duration,JSON.stringify(days),
+      this.change('INSERT INTO series VALUES (?,?,?,?,?,?,?,?,?,0,NULL)',key,first,duration,JSON.stringify(days),
         draft.title,draft.notes,seed?.colorKey??color(first,item.endMin),now,stop)
       if(seed?.completed&&first===draft.startMin)this.record(key,first,'done',now)
       return this.get(item.id)
@@ -133,6 +133,7 @@ export class SeriesStore extends Repository {
         const detached=randomUUID()
         this.change('INSERT INTO events VALUES (?,?,?,?,?,?,?,?,?)',detached,title,startMin,endMin,
           current.colorKey,Number(current.completed),notes,stamp,stamp)
+        this.change('INSERT INTO event_origins VALUES(?,?,?)',detached,key,start)
         return {id:detached,title,notes,startMin:minute(startMin),endMin:minute(endMin),colorKey:current.colorKey,
           completed:current.completed,createdAtMs:stamp,updatedAtMs:stamp}
       }
@@ -160,7 +161,7 @@ export class SeriesStore extends Repository {
       }
       case 'stop': {
         const date=today()
-        if(command.date!==date||!current.repeat)throw new EventConflict()
+        if(command.date!==date||!current.repeat||current.repeat.deleted)throw new EventConflict()
         const {stop,revision}=current.repeat
         const cutoff=earlierStop(start,date,stop)
         if(cutoff===null)throw new EventConflict()

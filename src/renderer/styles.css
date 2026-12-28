@@ -373,8 +373,30 @@ footer .selected-time { display:block; overflow:hidden; white-space:nowrap; text
 .event-editor .end-field input[type=date] { position:absolute; bottom:0; right:4.5rem; width:1px; height:1px; padding:0; opacity:0; pointer-events:none }
 .series-ends p { color:#d4cdea; line-height:1.5; margin-top:1rem; overflow-wrap:anywhere }
 .series-ends .history-note { color:#ffe3ae }
-.series-row { display:grid; gap:.25rem; width:100%; text-align:left; background:#2a264b; padding:.8rem; margin-top:.6rem; border-radius:10px; overflow-wrap:anywhere }
-.series-row span { color:#cfc1fc; font-size:.9rem }
+.catalogue[open] { display:flex; flex-direction:column; width:min(36rem,95vw); overflow:hidden }
+.catalogue .editor-actions { margin-top:.7rem }
+.series-search { position:relative; margin:1rem 3px .35rem }
+.series-search input { width:100%; padding-right:2.4rem }
+.series-search button { position:absolute; right:.35rem; top:50%; transform:translateY(-50%); width:2rem; font-size:1.3rem }
+.series-scroll { min-height:0; overflow:auto; overscroll-behavior:contain; padding:3px }
+.series-scroll h3 { display:flex; align-items:center; gap:.55rem; font-size:1.03rem; margin:.65rem 0; color:#dfd3ff }
+.series-scroll h3 svg { color:var(--accent) }
+.series-scroll h3 span { font-size:.8rem; background:#413465; padding:.1rem .55rem; border-radius:1rem }
+.series-scroll section+section { margin-top:1rem; border-top:1px solid #49446c; padding-top:.4rem }
+.series-scroll small { color:var(--muted) }
+.series-item { display:flex; align-items:center; background:#2a264b; margin:.45rem 0; border-radius:10px }
+.series-row { flex:1; display:grid; min-width:0; gap:.25rem; text-align:left; padding:.75rem .9rem }
+.series-row strong { text-overflow:ellipsis; overflow:hidden; white-space:nowrap }
+.series-row span { color:#cfc1fc; font-size:.86rem }
 .series-row:hover,.end-link:hover { background:#493776 }
 aside .series-entry { color:#d5ccf6; margin-top:auto }
 aside .series-entry + .settings { margin-top:0 }
+.series-trash { display:grid; place-items:center; width:2.5rem; height:2.5rem; margin:0 .45rem; color:#c3badf }
+.series-trash:hover,.series-trash:focus-visible { color:#ffb0be; background:#ff8da21a }
+.series-confirm { width:min(26rem,94vw); text-align:center }
+.series-confirm .series-name { max-height:4.5em; overflow:auto; font-weight:600; color:#ece6ff }
+.series-confirm .editor-actions { justify-content:center }
+.series-confirm .editor-actions button { background:#433867; min-width:6rem }
+.series-confirm .editor-actions .series-delete { background:#6b2a44; color:#ffe2eb }
+.series-confirm .editor-actions button:hover { filter:brightness(1.2) }
+.series-confirm button:disabled { opacity:.55 }
