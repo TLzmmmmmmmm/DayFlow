@@ -669,6 +669,24 @@
       "created": "2026-12-28T00:00:31.895400-08:00",
       "verificationSummary": "Both same-disk copies extracted, CRC and member SHA-256 verified. See report for test scope and retained failures. Review and owner acceptance pending. No production deployment.",
       "installerSHA256": "a4eaaa0eb879c79597e2d65a5e34e0602277c635704752576bcfba417cfd730c"
+    },
+    {
+      "milestone": "v0.1.6-R1",
+      "scope": "Manage Series identity and effective segments, timeline defaults. Includes baseline failures and intermediate diagnostics.",
+      "snapshotCommit": "dbda9952ad8bd95917a396eeb1b718a80fea211f",
+      "applicationCommit": "dbda9952ad8bd95917a396eeb1b718a80fea211f",
+      "testedCommitSHA": [
+        "dbda9952ad8bd95917a396eeb1b718a80fea211f"
+      ],
+      "archiveFilename": "DayFlow-v0.1.6-R1-dbda995.zip",
+      "archiveLocation": "v0.1.6/DayFlow-v0.1.6-R1-dbda995.zip",
+      "sha256": "53ee8ef4925fd8e0fb6966c270ec6cfc884167e0318c39fdb7c06373545a5867",
+      "archiveSizeBytes": 155647452,
+      "fileCount": 930,
+      "sourceBytes": 162419121,
+      "created": "2026-12-28T10:03:04.918510-08:00",
+      "verificationSummary": "Two same-disk ZIPs verified by CRC, independent extraction and source SHA-256. See R1 report for run scope and failures. No production deployment.",
+      "installerSHA256": "9f80bd389e135eaf22f2126b725b644ed4d711969f2455387e1fc8625cb2bd6c"
     }
   ]
 }
