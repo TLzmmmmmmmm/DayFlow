@@ -13,7 +13,7 @@ M4 合并前开始执行，M5 及后续阶段沿用。每次发布先冻结被�
 
 [清单](acceptance/evidence-manifest.json) 中的 archiveLocation 分别相对于 locationBase 和 backupBase。先在 Windows 展开环境变量，再拼接相对路径。两份均在本机不同目录，尚无跨盘容灾。路径与 Git、安装目录、业务数据库分离。校验 ZIP 的 SHA-256 后在短路径临时目录解压，不要覆盖工作树。
 
-按 ZIP 内 `index.json` 的 source（原仓库相对路径）查 member（实际条目），逐项比对 bytes 与 sha256。验收页标出的归档路径以 `docs/acceptance/` 为前缀。原文件数不含索引。tested 和 release 以实际被测提交分组，跨版本对照按程序来源区分。workspace 只代表当时的 HEAD，含未提交操作，不能当作干净构建。context 记录跨版本摘要和备份检查，checklist 为人工清单。包名末尾是归档时的 Git 快照短 SHA，完整测试 SHA 见清单。
+按 ZIP 内 `index.json` 的 source（归档时的来源路径）查 member（实际条目），逐项比对 bytes 与 sha256。验收页标出的归档路径以 `docs/acceptance/` 为前缀。原文件数不含索引。tested 和 release 以实际被测提交分组，跨版本对照按程序来源区分。workspace 只代表当时的 HEAD，含未提交操作，不能当作干净构建。context 记录跨版本摘要和备份检查，checklist 为人工清单。包名后缀可能对应构建或归档快照。以清单中的完整提交和角色为准。
 
 M4 轨迹复算在解压后的 `M4/tested/de04da8353e880b64dbd19afc39f839e40818162/` 下执行 `python docs/acceptance/M4/de04da8/recount.py`，时区为 America/Los_Angeles。M3 包仅含 M4 分支补录的正式部署证据，已批准的历史材料保持原位。
 
@@ -26,3 +26,9 @@ M4 轨迹复算在解压后的 `M4/tested/de04da8353e880b64dbd19afc39f839e408181
 ## 版本号阶段
 
 M5 后使用 docs/acceptance/vX.Y.Z.md、docs/acceptance/vX.Y.Z/key/ 和 docs/reports/vX.Y.Z.md。保留旧阶段路径。归档区分源码、打包、开发工作区和失败复现，按被测提交记录。人工未测项单列。
+
+## U01 历史路径映射
+
+v0.1.5 首版和 U01 分开保留。U01 包名后缀对应 applicationCommit，snapshotCommit 对应批准快照。44 个原始成员另加 index.json。41 个运行材料按 source 查私有历史测试归档索引，再按 SHA-256 读取对应对象。其余 3 个脚本将历史开发目录前缀去掉，在批准快照的 `tests/e2e/` 查找 mixed-groups.spec.ts、task-groups.spec.ts、shared-list.spec.ts。核对源码文本时可统一换行，归档成员的字节和哈希始终按原文核验。无需重建旧工作树。
+
+工作区保留期限及清理前提见[工作区管理规范](workspace-management.md)。

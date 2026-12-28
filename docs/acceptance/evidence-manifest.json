@@ -633,6 +633,24 @@
       "created": "2026-12-27T00:09:27.0701774-08:00",
       "verificationSummary": "Both copies extracted and CRC/SHA checked on same disk. See v0.1.5 report for failures and manual checks outstanding. No production install.",
       "installerSHA256": "29a6c5ca19431a1c7ef4508d23b1147eb86a09178b9f972ef08d9f9ab0c3a9e4"
+    },
+    {
+      "milestone": "v0.1.5-U01",
+      "scope": "Task checkbox sizing fix, targeted negative, source, packaged and isolated Preview checks",
+      "snapshotCommit": "c8b73d783c930a896e1d0b447696ae01c9fb1d16",
+      "applicationCommit": "2fb5fb70c953dc001f5e83dba20062ef00e09e32",
+      "testedCommitSHA": [
+        "2fb5fb70c953dc001f5e83dba20062ef00e09e32"
+      ],
+      "archiveFilename": "DayFlow-v0.1.5-U01-2fb5fb7.zip",
+      "archiveLocation": "v0.1.5/DayFlow-v0.1.5-U01-2fb5fb7.zip",
+      "sha256": "a0b6fd3ccb263561090611156b5ec970158717642ed0559385749bed7be25f37",
+      "archiveSizeBytes": 4515960,
+      "fileCount": 44,
+      "sourceBytes": 4560451,
+      "created": "2026-12-27T14:21:44.4751481-08:00",
+      "verificationSummary": "Both local copies verified against index, CRC, SHA-256 and original files on the same disk. Supplements v0.1.5 base regression evidence.",
+      "installerSHA256": "4aaa6c3e85543f49b0795f5164ce6437e15307e2fbe129bc36b397851c90d8ea"
     }
   ]
 }
