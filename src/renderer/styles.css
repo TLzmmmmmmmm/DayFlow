@@ -400,3 +400,10 @@ aside .series-entry + .settings { margin-top:0 }
 .series-confirm .editor-actions .series-delete { background:#6b2a44; color:#ffe2eb }
 .series-confirm .editor-actions button:hover { filter:brightness(1.2) }
 .series-confirm button:disabled { opacity:.55 }
+.series-row { grid-template-columns:minmax(0,1fr) }
+.series-row span,#delete-details { line-height:1.5; overflow-wrap:anywhere; font-variant-numeric:tabular-nums }
+.series-row .series-change { font-size:.8rem; color:#bcb6d8 }
+.series-row .series-match { color:#e5ceff; text-overflow:ellipsis; overflow:hidden; white-space:nowrap }
+.series-code { margin-left:.55rem; padding:.08rem .35rem; border-radius:.35rem; background:#443662; white-space:nowrap; font: .78rem Consolas,monospace }
+.series-scroll .series-code,#delete-details { color:#d7c6ff }
+#delete-details { margin:.35rem 0 0; font-size:.9rem }

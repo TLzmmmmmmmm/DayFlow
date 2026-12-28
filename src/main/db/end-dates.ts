@@ -7,36 +7,61 @@ import {Repository} from './rows'
 import {SeriesStore,EventConflict} from './series'
 import {Tasks} from './task-repository'
 
+type Root=SeriesKey&{first:number,stop:number|null,revision:number}
+type Segment={title:string,days:string,since:number,first?:number,duration?:number}
+type EventRoot=Root&Required<Omit<Segment,'since'>>
+
+// A new rule takes effect at midnight on "since", even when that weekday
+// has no occurrence. An explicit rule wins over the initial event on day one.
+function describe(root:Root,rules:Segment[],date:string){
+  const {kind,id,first,stop,revision}=root
+  const origin=Math.floor(first/1440)*1440
+  const anchor=Math.max(origin,bounds(date).startMin)
+  const visible=rules.filter(r=>stop===null||r.since<stop)
+  const current=visible.findLast(r=>r.since<=anchor)
+    ??(kind==='event'?root as EventRoot:visible[0])
+  if(!current)throw new EventConflict()
+  const clock=kind==='event'?{start:current.first!,duration:current.duration!}:null
+  return {summary:{kind,id,first,stop,revision,date,title:current.title,days:JSON.parse(current.days) as number[],clock},
+    future:visible.filter(r=>r.since>anchor).map(({since,title})=>({since,title}))}
+}
+
 export class EndDates extends Repository {
-  // The catalogue deliberately does not depend on any visible occurrence.
+  // Keep roots and their ordered segments on a single SQLite read snapshot.
   list(){
-    const now=bounds(today()).startMin
-    const rows=this.db.prepare(`
-      WITH er AS (
-        SELECT s.id, s.first, s.stop, coalesce(r.title,s.title) title, coalesce(r.days,s.days) days
-        FROM series s LEFT JOIN event_rules r ON r.series_id=s.id AND r.since=(
-          SELECT max(since) FROM event_rules WHERE series_id=s.id AND (s.stop IS NULL OR since<s.stop))
-        WHERE s.deleted_on IS NULL AND (s.stop IS NULL OR s.stop>?)
-      )
-      SELECT 'event' kind,* FROM er
-      UNION ALL
-      SELECT 'task',s.id,s.first,s.stop,r.title,r.days FROM task_series s
-        JOIN task_rules r ON r.series_id=s.id AND r.since=(
-          SELECT max(since) FROM task_rules WHERE series_id=s.id AND (s.stop IS NULL OR since<s.stop))
-        WHERE s.deleted_on IS NULL AND (s.stop IS NULL OR s.stop>?)`).all(now,now) as
-      (Pick<SeriesEnd,'kind'|'id'|'title'|'first'|'stop'>&{days:string})[]
-    return rows.map(row=>({...row,days:JSON.parse(row.days) as number[]}))
+    return this.db.transaction(()=>{
+      const date=today(),now=bounds(date).startMin
+      const collect=(kind:SeriesKey['kind'])=>{
+        const event=kind==='event'
+        const roots=event?'series':'task_series'
+        const table=event?'event_rules':'task_rules'
+        const active='s.deleted_on IS NULL AND (s.stop IS NULL OR s.stop>?)'
+        const grouped=new Map<string,Segment[]>()
+        const rules=this.db.prepare(`SELECT r.series_id,r.since,r.title,r.days${event?',r.first,r.duration':''}
+          FROM ${table} r JOIN ${roots} s ON s.id=r.series_id WHERE ${active} ORDER BY r.series_id,r.since`)
+        for(const r of rules.iterate(now) as Iterable<Segment&{series_id:string}>){
+          const group=grouped.get(r.series_id)??[]
+          group.push(r)
+          grouped.set(r.series_id,group)
+        }
+        const rows=this.db.prepare(`SELECT s.id,s.first,s.stop,s.revision${event?',s.title,s.days,s.duration':''}
+          FROM ${roots} s WHERE ${active}`).all(now) as Omit<Root,'kind'>[]
+        return rows.map(row=>{
+          const {summary,future}=describe({...row,kind},grouped.get(row.id)??[],date)
+          return {...summary,future}
+        })
+      }
+      return [...collect('event'),...collect('task')]
+    })()
   }
   read(input:SeriesKey):SeriesEnd {
     const {kind,id}=seriesKey.parse(input)
     const event=kind==='event'
-    const root=this.db.prepare(event?'SELECT * FROM series WHERE id=?':'SELECT * FROM task_series WHERE id=?').get(id) as
-      {deleted_on:string|null,first:number,stop:number|null,revision:number,title:string}
+    const root=this.db.prepare(event?'SELECT * FROM series WHERE id=?':'SELECT * FROM task_series WHERE id=?').get(id) as Omit<Root,'kind'>&{deleted_on:string|null}
     if(!root||root.deleted_on)throw new EventConflict()
     const rules=this.db.prepare(event?'SELECT * FROM event_rules WHERE series_id=? ORDER BY since':
-      'SELECT * FROM task_rules WHERE series_id=? ORDER BY since').all(id) as {title:string,since:number,days:string}[]
-    const {first,revision,stop}=root
-    const title=rules.findLast(r=>stop===null||r.since<stop)?.title??root.title
+      'SELECT * FROM task_rules WHERE series_id=? ORDER BY since').all(id) as Segment[]
+    const {summary}=describe({...root,kind},rules,today())
     const hash=createHash('sha256').update(JSON.stringify([root,rules]))
     // Individual event changes need not advance the root revision.
     for(const table of event?['occurrence_state','event_pins']:['task_state']){
@@ -47,7 +72,7 @@ export class EndDates extends Repository {
       const detached=this.db.prepare('SELECT o.start,e.* FROM event_origins o JOIN events e ON e.id=o.event_id WHERE o.series_id=? ORDER BY e.id')
       for(const row of detached.iterate(id))hash.update(JSON.stringify(row))
     }
-    return {kind,id,title,revision,stop,first,minimum:firstRuleDay(first,rules),date:today(),guard:hash.digest('hex')}
+    return {...summary,minimum:firstRuleDay(root.first,rules),guard:hash.digest('hex')}
   }
   remove(input:SeriesEnd){
     const seed=seriesEnd.parse(input)

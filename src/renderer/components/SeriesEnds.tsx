@@ -1,6 +1,6 @@
-import {useEffect,useLayoutEffect,useRef,useState} from 'react'
+import {useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react'
 import {bounds,localText,parseMinute,today} from '../../shared/civil'
-import {ruleText} from '../../shared/recurrence'
+import {labels} from '../../shared/recurrence'
 import {endDate} from '../../shared/end-date'
 import type {SeriesEnd,SeriesKey} from '../../shared/schemas'
 
@@ -24,12 +24,48 @@ export function EndField({value,set,disabled}:Field){
  </div>
 }
 
-type Summary=Pick<SeriesEnd,'kind'|'id'|'title'|'first'|'stop'>&{days:number[]}
+type Details=Omit<SeriesEnd,'minimum'|'guard'>
+type Summary=Details&{future:{since:number,title:string}[]}
+function description(row:Details){
+ const clock=row.clock
+ let when='From '+day(row.first)
+ if(clock){
+   const end=clock.start+clock.duration
+   const offset=Math.floor(end/1440)-Math.floor(clock.start/1440)
+   when=localText(clock.start).slice(11)+'–'+localText(end%1440).slice(11)+(offset?' +'+offset+'d':'')
+ }
+ return [when,row.days.map(d=>labels[d-1].slice(0,2)).join(' '),endDate(row.stop)??'No end'].join(' · ')
+}
+
+// Never number by filtered position. Extend the suffix if two IDs collide.
+function identifiers(rows:Summary[]){
+ const groups=new Map<string,Summary[]>()
+ for(const row of rows){
+   const key=JSON.stringify([row.kind,row.title,description(row)])
+   const group=groups.get(key)??[]
+   group.push(row)
+   groups.set(key,group)
+ }
+ const codes=new Map<string,string>()
+ for(const group of groups.values()){
+   const ids=group.map(row=>row.id)
+   if(ids.length<2)continue
+   let length=5
+   while(length<36&&new Set(ids.map(id=>id.slice(-length))).size<ids.length)length++
+   for(const {kind,id} of group)codes.set(kind+id,'#'+id.slice(-length))
+ }
+ return (row:Summary)=>codes.get(row.kind+row.id)
+}
 const collator=new Intl.Collator('zh-CN',{sensitivity:'base',numeric:true})
-function Catalogue({rows,busy,edit}:{rows:Summary[],busy:boolean,edit:(row:Summary,remove?:boolean)=>void}){
+function Catalogue({rows,busy,edit}:{rows:Summary[],busy:boolean,edit:(row:Summary,remove?:boolean,code?:string)=>void}){
  const [query,search]=useState('')
  const keyword=query.trim().toLowerCase()
- const shown=rows.filter(r=>r.title.toLowerCase().includes(keyword))
+ const code=useMemo(()=>identifiers(rows),[rows])
+ const shown=rows.flatMap<Summary & {match?:Summary['future'][number]}>(row=>{
+   if(row.title.toLowerCase().includes(keyword))return [row]
+   const match=row.future.find(r=>r.title.toLowerCase().includes(keyword))
+   return match?[{...row,match}]:[]
+ })
  return <>
    <div className="series-search">
      <input aria-label="Search series" placeholder="Search series..." value={query}
@@ -53,10 +89,12 @@ function Catalogue({rows,busy,edit}:{rows:Summary[],busy:boolean,edit:(row:Summa
          {group.map(row=><div key={row.id} className="series-item">
            <button className="series-row" disabled={busy} title={row.title} onClick={()=>edit(row)}>
              <strong>{row.title}</strong>
-             <span>{ruleText(row.days)} · {endDate(row.stop)??'No end'}</span>
+             <span>{description(row)}{code(row)&&<small className="series-code">{code(row)}</small>}</span>
+             {row.future.length>0&&<small className="series-change">Changes on {day(row.future[0].since)}</small>}
+             {row.match&&<small className="series-match" title={row.match.title}>Match · {day(row.match.since)} · {row.match.title}</small>}
            </button>
-           <button type="button" className="series-trash" disabled={busy} aria-label={'Delete series '+row.title}
-             title="Delete series" onClick={()=>edit(row,true)}>
+           <button type="button" className="series-trash" disabled={busy} aria-label={'Delete series '+row.title} aria-description={description(row)+' '+(code(row)??'')}
+             title="Delete series" onClick={()=>edit(row,true,code(row))}>
              <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor"
                strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                <path d="M3 5h14M7 5V3h6v2M5 5l1 12h8l1-12M8.5 8v6m3-6v6"/>
@@ -68,7 +106,7 @@ function Catalogue({rows,busy,edit}:{rows:Summary[],busy:boolean,edit:(row:Summa
    </div>
  </>
 }
-function DeleteSeries({seed,cancel,done}:{seed:SeriesEnd,cancel:()=>void,done:()=>void}){
+function DeleteSeries({seed,code,cancel,done}:{seed:SeriesEnd,code?:string,cancel:()=>void,done:()=>void}){
  const dialog=useRef<HTMLDialogElement>(null)
  const pending=useRef(false)
  const [busy,lock]=useState(false)
@@ -88,10 +126,13 @@ function DeleteSeries({seed,cancel,done}:{seed:SeriesEnd,cancel:()=>void,done:()
    fail(true);lock(false);pending.current=false
  }
  return <dialog className="event-editor series-confirm" ref={dialog} aria-labelledby="delete-heading"
-   aria-describedby="delete-description" onKeyDown={e=>e.stopPropagation()}
+   aria-describedby="delete-name delete-details delete-description" onKeyDown={e=>e.stopPropagation()}
    onCancel={e=>{e.preventDefault();e.stopPropagation();if(!pending.current)cancel()}}>
    <h2 id="delete-heading">Delete series?</h2>
-   <p className="series-name">{seed.title}</p>
+   <p id="delete-name" className="series-name">{seed.title}</p>
+   <div id="delete-details">{seed.kind==='event'?'Events':'Tasks'} · {description(seed)}
+     {code&&<small className="series-code">{code}</small>}
+   </div>
    <p id="delete-description">Today’s and past occurrences will be kept. Future occurrences will be removed, except those already completed.</p>
    {failed&&<p role="alert">Could not delete. Check the series and reopen to try again.</p>}
    <div className="editor-actions">
@@ -106,7 +147,7 @@ export function SeriesEnds({target,cancel,saved,refresh}:{refresh?:()=>void,targ
  const [source]=useState(target)
  const dialog=useRef<HTMLDialogElement>(null)
  const [list,show]=useState<Summary[]>()
- const [deleting,confirm]=useState<SeriesEnd>()
+ const [deleting,confirm]=useState<{seed:SeriesEnd,code?:string}>()
  const [seed,select]=useState<SeriesEnd>()
  const [value,set]=useState('')
  const [error,report]=useState('')
@@ -128,16 +169,16 @@ export function SeriesEnds({target,cancel,saved,refresh}:{refresh?:()=>void,targ
    el.showModal()
    return ()=>el.close()
  },[])
- async function read(row:SeriesKey,expected?:Target,remove=false){
+ async function read(row:SeriesKey,expected?:Target & {date?:string},remove=false,code?:string){
    lock(true)
    const r=await window.dayflow['ends:read']({kind:row.kind,id:row.id})
    lock(false)
    if(!r.ok){report(r.error.message);return}
-   if(expected&&(r.data.revision!==expected.revision||r.data.stop!==expected.stop)){
+   if(expected&&(r.data.revision!==expected.revision||r.data.stop!==expected.stop||expected.date&&expected.date!==r.data.date)){
      report('Series changed. Reopen the editor.');return
    }
    report('')
-   if(remove){confirm(r.data);return}
+   if(remove){confirm({seed:r.data,code});return}
    select(r.data);set(endDate(r.data.stop)??'')
  }
  useEffect(()=>{
@@ -182,9 +223,9 @@ export function SeriesEnds({target,cancel,saved,refresh}:{refresh?:()=>void,targ
      <p>Includes the selected day. Leave blank to repeat indefinitely. Extending or clearing restores the original rules.</p>
      {history&&!issue&&<p className="history-note">Matching dates from {day(seed.stop!)} through {day(Math.min(bounds(seed.date).startMin,value?bounds(value).endMin:Infinity)-1440)} will also return in your history.</p>}
      {issue&&<p role="alert">{issue}</p>}
-   </>:list&&<Catalogue rows={list} busy={busy} edit={(row,remove)=>void read(row,undefined,remove)}/>}
-   {deleting&&<DeleteSeries seed={deleting} cancel={()=>confirm(undefined)} done={()=>{
-     show(rows=>rows?.filter(r=>r.id!==deleting.id||r.kind!==deleting.kind))
+   </>:list&&<Catalogue rows={list} busy={busy} edit={(row,remove,code)=>void read(row,row,remove,code)}/>}
+   {deleting&&<DeleteSeries {...deleting} cancel={()=>confirm(undefined)} done={()=>{
+     show(rows=>rows?.filter(r=>r.id!==deleting.seed.id||r.kind!==deleting.seed.kind))
      confirm(undefined);refresh?.()
    }}/>}
    {error&&<p role="alert">{error}</p>}

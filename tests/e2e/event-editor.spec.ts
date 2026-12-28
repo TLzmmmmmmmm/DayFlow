@@ -27,7 +27,7 @@ test('M4 timeline click, drag selection, edit from both views, restore same ID',
     await expect(title(page)).toBeFocused()
     const fields = page.locator('dialog input[type=datetime-local]')
     await expect(fields.first()).toHaveValue(date+'T09:00')
-    await expect(fields.last()).toHaveValue(date+'T09:30')
+    await expect(fields.last()).toHaveValue(date+'T10:00')
     await title(page).press('Enter')
     await expect(page.getByRole('alert')).toContainText('title')
     await title(page).fill('Corrected')

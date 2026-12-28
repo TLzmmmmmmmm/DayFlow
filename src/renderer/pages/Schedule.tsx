@@ -20,13 +20,13 @@ export function Schedule({date, select, planning, openGoal}: Props) {
   const [fitVersion, resetView] = useState(0)
   const [editor,setEditor] = useState<EditorSeed>()
   const selected = planning.calendar.events.find(event => event.id === planning.calendar.selected)
-  function create(start = date.toISODate()+'T09:00',end?:string) {
+  function create(start:string,end?:string,defaultMinutes:30|60=30) {
     if (!planning.checklist.ready) {
       planning.calendar.reportTimeError('Load this day before adding an event.')
       return
     }
     planning.calendar.setSelected(undefined)
-    setEditor({start,end})
+    setEditor({start,end,defaultMinutes})
   }
   function edit(id:string) {
     const item = planning.calendar.events.find(e => e.id === id)
@@ -50,7 +50,7 @@ export function Schedule({date, select, planning, openGoal}: Props) {
           <button aria-label="Zoom in" disabled={zoom >= 7} onClick={() => setZoom(zoom + 1)}>+</button>
         </div>
       </div>
-      <DayCalendar locate={locate} editing={!!editor} create={create} edit={edit} key={fitVersion} date={date.toISODate()} {...planning.calendar} zoom={zoom}
+      <DayCalendar locate={locate} editing={!!editor} create={(start,end)=>create(start,end,60)} edit={edit} key={fitVersion} date={date.toISODate()} {...planning.calendar} zoom={zoom}
         setSelected={id=>{planning.calendar.setSelected(id);setSelection(n=>n+1)}}/>
       <footer>
         <span className="save-state" aria-live="polite">{planning.status || 'Local SQLite'}</span>
@@ -64,7 +64,7 @@ export function Schedule({date, select, planning, openGoal}: Props) {
         <h3><span>☑</span>To do list</h3>
         <TaskList key={planning.checklist.date} {...planning.checklist}/>
       </section>
-      <ScheduleList date={planning.checklist.date} selection={selection} key={planning.checklist.date} create={() => create()} edit={edit} {...planning.calendar}
+      <ScheduleList date={planning.checklist.date} selection={selection} key={planning.checklist.date} create={() => create(date.toISODate()+'T09:00')} edit={edit} {...planning.calendar}
         setSelected={id => { planning.calendar.setSelected(id); locate.current?.(id) }}/>
       <GoalPanel goals={planning.goals} open={openGoal}/>
     </div>

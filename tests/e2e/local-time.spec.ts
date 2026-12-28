@@ -33,7 +33,7 @@ for (const date of ['2026-03-08','2026-11-01']) {
       await page.screenshot({path:info.outputPath(spring?'spring.png':'fall.png')})
       const [saved] = await events()
       expect(saved.startMin).toBe(startMin+(spring?150:90))
-      expect(saved.endMin-saved.startMin).toBe(30)
+      expect(saved.endMin-saved.startMin).toBe(60)
       await page.locator('.agenda [data-id]').dblclick()
       await title.fill('Updated')
       await title.press('Enter')

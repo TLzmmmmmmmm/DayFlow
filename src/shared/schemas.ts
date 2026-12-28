@@ -54,6 +54,6 @@ export type TaskCommand=z.output<typeof recurringTask>
 
 export const seriesKey=z.strictObject({kind:z.enum(['event','task']),id})
 export const seriesEnd=seriesKey.extend({first:coordinate,minimum:coordinate.nullable(),stop:z.int().nullable(),revision:z.int(),
- title:z.string(),date:day,guard:z.string()})
+ title:z.string(),date:day,days,clock:z.strictObject({start:coordinate,duration:z.int().positive()}).nullable(),guard:z.string()})
 export type SeriesKey=z.output<typeof seriesKey>
 export type SeriesEnd=z.output<typeof seriesEnd>

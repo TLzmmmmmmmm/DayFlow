@@ -11,10 +11,10 @@ import { DateTime } from 'luxon'
 import type { ScheduleEvent } from '../../shared/schedule'
 import type { Planning } from '../hooks/usePlanning'
 
-export type EditorSeed = {item:ScheduleEvent} | {start:string,end?:string}
+export type EditorSeed = {item:ScheduleEvent} | {start:string,end?:string,defaultMinutes:30|60}
 const format = "yyyy-MM-dd'T'HH:mm"
-function later(local:string) {
-  return local ? DateTime.fromISO(local,{zone:'utc'}).plus({minutes:30}).toFormat(format) : ''
+function later(local:string,minutes:number) {
+  return local ? DateTime.fromISO(local,{zone:'utc'}).plus({minutes}).toFormat(format) : ''
 }
 
 type Props = {seed:EditorSeed,planning:Planning,close:()=>void}
@@ -24,7 +24,7 @@ export function EventEditor({seed,planning,close}:Props) {
   const item = 'item' in seed ? seed.item : undefined
   const initial = 'start' in seed ? seed.start : localText(seed.item.startMin)
   const [start,setStart] = useState(initial)
-  const [end,setEnd] = useState('start' in seed ? seed.end ?? later(initial) : localText(seed.item.endMin))
+  const [end,setEnd] = useState('start' in seed ? seed.end ?? later(initial,seed.defaultMinutes) : localText(seed.item.endMin))
   const follow = useRef('start' in seed && !seed.end)
   const [title,setTitle] = useState(item?.title ?? '')
   const [notes,setNotes] = useState(item?.notes ?? '')
@@ -166,7 +166,7 @@ export function EventEditor({seed,planning,close}:Props) {
     </label>
     <div className="event-times">
       <label>Start<input type="datetime-local" value={start} readOnly={saving}
-        onChange={e => { setStart(e.target.value); if (follow.current) setEnd(later(e.target.value)) }}/></label>
+        onChange={e => { setStart(e.target.value); if (follow.current && 'start' in seed) setEnd(later(e.target.value,seed.defaultMinutes)) }}/></label>
       <label>End<input type="datetime-local" value={end} readOnly={saving}
         onChange={e => { follow.current = false; setEnd(e.target.value) }}/></label>
     </div>
