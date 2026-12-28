@@ -28,6 +28,7 @@ export async function observe(app:ElectronApplication,page:Page) {
     const calendar = fiber.stateNode.getApi()
     const trace:unknown[] = []
     Reflect.set(window,'resizeTrace',trace)
+    Reflect.set(window,'dayflowDragProbe',[])
     for (const name of ['eventResizeStart','eventResizeStop','eventResize','eventDragStart','eventDragStop','eventDrop','eventLeave','eventReceive','eventsSet']) {
       calendar.on(name,({event,oldEvent,delta,startDelta,endDelta}:{delta?:unknown,startDelta?:unknown,endDelta?:unknown,event?:{id:string,start:Date,end:Date},oldEvent?:{start:Date,end:Date}}) =>
         trace.push({time:Date.now(),name,delta,startDelta,endDelta,id:event?.id,start:(event?.start.getTime()??0)/60000,end:(event?.end.getTime()??0)/60000,
@@ -40,6 +41,7 @@ export async function observe(app:ElectronApplication,page:Page) {
         down = name !== 'mouseup'
         const el = e.target as HTMLElement
         trace.push({time:Date.now(),name,x:e.clientX,y:e.clientY,buttons:e.buttons,target:el.className,tag:el.tagName,handle:!!el.closest('.fc-event-resizer'),
+          hour:(document.querySelector('.fc-timegrid-slots tr')?.getBoundingClientRect().height??0)*4,
           focus:document.hasFocus(),mounted:fc.isConnected,
           scroll:fc.querySelector('.fc-timegrid-slots')?.closest('.fc-scroller')?.scrollTop,
           slot:[...fc.querySelectorAll('.fc-timegrid-slots tr')].findIndex(row => {

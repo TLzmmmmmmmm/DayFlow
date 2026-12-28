@@ -3,7 +3,7 @@ import {writeFileSync} from 'node:fs'
 import {launchSample,testSQL} from './fixtures'
 import {launchDayFlow} from './window'
 import {holdReads,pending,release} from './read-gate'
-import {drag} from './drag'
+import {drag,expectGridLayout} from './drag'
 import {observe} from './resize-log'
 
 test.use({trace:'retain-on-failure'})
@@ -47,8 +47,18 @@ for (const kind of ['body','start','end']) {
       const old=await stored(page)
       const prior=await page.evaluate(key=>window.dayflow['events:update'](key,{notes:'marker'}),id)
       expect(prior.ok).toBe(true)
+      await expectGridLayout(page)
       await observe(app,page)
       await drag(page,block(page),5)
+      writeFileSync(info.outputPath('initial-drag.json'),JSON.stringify(await page.evaluate(()=>({
+        planned:Reflect.get(window,'dragPlan'),trace:Reflect.get(window,'resizeTrace'),decisions:Reflect.get(window,'dayflowDragProbe')
+      }))))
+      const geometry=await page.evaluate(()=>{
+        const press=Reflect.get(window,'resizeTrace').find((e:{name:string})=>e.name==='mousedown')
+        return {planned:Reflect.get(window,'dragPlan').hour,actual:press.hour,mounted:press.mounted}
+      })
+      expect(geometry.mounted).toBe(true)
+      expect(geometry.actual).toBe(geometry.planned)
       await views(page,'14:00 – 16:00')
       const moved=await stored(page)
       await holdReads(page)

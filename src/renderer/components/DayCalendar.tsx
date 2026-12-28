@@ -2,17 +2,28 @@ import {ruleText} from '../../shared/recurrence'
 import {createPortal} from 'react-dom'
 import { fitEvent } from './event-fit'
 import { CalendarEdges, type Locator } from './CalendarEdges'
-import type { Ref } from 'react'
+import type { ReactElement, Ref } from 'react'
 import { RepeatIcon, NoteIcon } from './EventDetails'
 import { minute, localClock, localText, firstMinute, afterLastMinute } from '../../shared/civil'
 import { appearance } from '../../shared/schedule'
-import { useLayoutEffect, useRef, useState } from 'react'
+import { memo, useLayoutEffect, useRef, useState } from 'react'
 import type { EventChangeArg } from '@fullcalendar/core'
-import { matchesDrop, matchesRelease, gestureOrigin } from './resize-guard'
+import { dragProbe, matchesDrop, matchesRelease, gestureOrigin } from './resize-guard'
 import FullCalendar from '@fullcalendar/react'
 import timeGridPlugin from '@fullcalendar/timegrid'
 import interactionPlugin from '@fullcalendar/interaction'
 import { crossesDay,eventTime, type ScheduleEvent } from '../../shared/schedule'
+
+// resetOptions during a body drag can make FullCalendar treat the same
+// grid as a foreign receiving calendar. Defer parent updates only while
+// the grabbed range is unchanged. Never mask an external move or deletion.
+type FrameProps={children:ReactElement,rows:ScheduleEvent[],dragging?:string}
+const DragFrame=memo(function DragFrame({children}:FrameProps){return children},(previous,next)=>{
+  if(!next.dragging)return false
+  const before=previous.rows.find(r=>r.id===next.dragging)
+  const after=next.rows.find(r=>r.id===next.dragging)
+  return !!before&&!!after&&before.startMin===after.startMin&&before.endMin===after.endMin
+})
 
 const plugins = [timeGridPlugin, interactionPlugin]
 type Props = {
@@ -38,6 +49,7 @@ export function DayCalendar({ locate, editing, date, events, zoom, selected, set
     const range = previews.get(item.id)
     return range ? {...item,...range} : item
   })
+  const [dragging,setDragging]=useState<string>()
   const origin = useRef<ReturnType<typeof gestureOrigin>>(undefined)
   const pending = useRef(new Map<string,Promise<{ok:boolean}>>())
   const container = useRef<HTMLDivElement>(null)
@@ -49,21 +61,25 @@ export function DayCalendar({ locate, editing, date, events, zoom, selected, set
   }, [])
   function commit({event,oldEvent,revert}:EventChangeArg,moveBy?:number) {
     const original:ScheduleEvent = oldEvent.extendedProps.item
-    if (!event.start || !event.end) return revert()
+    if (!event.start || !event.end) { dragProbe('commit-missing-range');return revert() }
     const first = event.start.getTime()/60000
     const last = moveBy === undefined ? event.end.getTime()/60000 : first + original.endMin-original.startMin
     if (last<=first || first<firstMinute || last>=afterLastMinute ||
-        !Number.isInteger(first)||!Number.isInteger(last)) return revert()
+        !Number.isInteger(first)||!Number.isInteger(last)) { dragProbe('invalid-range');return revert() }
     const start=minute(first),end=minute(last)
-    if (moveBy !== undefined && start-original.startMin !== moveBy/60000) {
+    if (moveBy !== undefined && (start-original.startMin !== moveBy/60000 ||
+        event.end.getTime()-original.endMin*60000 !== moveBy)) {
+      dragProbe('commit-delta-mismatch',{moveBy})
       revert()
       reportTimeError('Drop position changed. Try again or edit the time directly.')
       return
     }
+    dragProbe('submit',{pending:pending.current.has(event.id),moveBy})
     const request = onRangeChange(original,start,end)
     setPreviews(current => new Map(current).set(event.id,{startMin:start,endMin:end}))
     pending.current.set(event.id,request)
     void request.then(result => {
+      dragProbe('ack',{latest:pending.current.get(event.id)===request,ok:result.ok,pressed:!!origin.current})
       if (pending.current.get(event.id) !== request) return
       pending.current.delete(event.id)
       setPreviews(current => {
@@ -76,6 +92,11 @@ export function DayCalendar({ locate, editing, date, events, zoom, selected, set
   }
   // Match the 15-minute hit grid so centered drags stay on their intended snap.
   const hour = Math.max(26, Math.ceil(height / 14 * Math.pow(1.25, zoom)))
+  // A remounted calendar may not deliver the old drag-stop callback.
+  useLayoutEffect(()=>{
+    setDragging(undefined)
+    origin.current=undefined
+  },[date,hour])
   return <div className="calendar">
     <div className="calendar-grid" ref={container}
     onDoubleClick={e => {
@@ -89,7 +110,8 @@ export function DayCalendar({ locate, editing, date, events, zoom, selected, set
       const touch = e.changedTouches[0]
       origin.current = gestureOrigin(e.currentTarget,e.target,touch.clientX,touch.clientY)
     }} style={{ '--hour': hour + 'px' } as React.CSSProperties}>
-    {height > 0 && <FullCalendar key={date + ':' + hour}
+    {height > 0 && <DragFrame key={date + ':' + hour} rows={displayed} dragging={dragging}>
+    <FullCalendar
       plugins={plugins} initialView="timeGridDay" initialDate={date} timeZone="UTC" now={()=>localClock()}
       headerToolbar={false} dayHeaders={false} allDaySlot={false}
       height="100%" scrollTime="08:00" nowIndicator
@@ -104,11 +126,13 @@ export function DayCalendar({ locate, editing, date, events, zoom, selected, set
       }}
       eventClick={({event}) => setSelected(event.id)}
       eventResizeStop={clearSaved}
-      eventDragStop={clearSaved}
+      eventDragStart={({event})=>setDragging(event.id)}
+      eventDragStop={()=>{setDragging(undefined);clearSaved()}}
       eventReceive={change => {
         // A mid-drag refresh can replace FullCalendar's receiving context.
         // This single grid never accepts transfers. Restore the controlled rows.
         origin.current = undefined
+        dragProbe('context-replaced')
         change.revert()
         setPreviews(current => new Map(current))
       }}
@@ -164,7 +188,7 @@ export function DayCalendar({ locate, editing, date, events, zoom, selected, set
           <strong><b><i/>{event.title}</b></strong><RepeatIcon item={item}/><NoteIcon notes={item.notes}/><time>{eventTime(item,date)}</time>{preview}
         </div>
       }}
-    />}
+    /></DragFrame>}
     {height > 0 && <CalendarEdges date={date} key={'edges:'+date+':'+hour} grid={container} locate={locate}
       events={displayed} select={setSelected} editing={editing}/>}
     </div>
