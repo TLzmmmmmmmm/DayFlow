@@ -1,6 +1,61 @@
 # DayFlow Phase B-1 开发与验证报告
 
-**等待 ChatGPT Independent Review**。本阶段只涉及单实例和普通记录写入保护。未发布、未合并 main、未创建标签，未操作正式安装、个人数据库或历史备份。Schema 5、版本号 0.1.6 和依赖锁保持原状，v0.1.7 留待 Phase B 完成后统一发布。未进入 B-2。
+## B-1-R1 · 定向修复与复审
+
+首次独立审查结论为 **CONDITIONAL PASS**。B1-01 和 B1-02 核心存储保护已通过。本轮仅调整标题冲突返回值、共用编辑组件和 Goal、Step 删除前的本地写入处理，等待 **Independent Re-review**。
+
+- 基线为 `b0d672b8a29398a3d4697a638b1b968ce78ba267`，开发前已核对本地、GitHub 和指定分支。被测源码为 [7a8562a](https://github.com/TLzmmmmmmmm/DayFlow/commit/7a8562a352e39cad829c3204a7595c937de52752)，[查看本轮差异](https://github.com/TLzmmmmmmmm/DayFlow/compare/b0d672b8a29398a3d4697a638b1b968ce78ba267...codex/v0.1.7-engineering)。
+- 未修改单实例入口、存储仓库、迁移或依赖。原有测试断言全部保留，单实例测试另增加 Windows 前台交接检查。版本仍为 0.1.6，Schema 5。未部署、未合并 main、未创建标签、未进入 B-2。所有验证使用隔离 Profile 和合成数据。
+
+### R01 · 冲突重试
+
+主进程在捕获 TitleConflict 时，用同一个 current 值生成英文提示和 IPC 的 currentTitle 字段。Task、Goal、Step 共用的 TitleField 单独保留冲突时的标题。失败草稿再次聚焦或列表刷新时，重试仍以该值为依据。用户按 Enter 后若又有变更，新的冲突答复更新提示和预期值，草稿保留。普通失焦不提交失败草稿，Esc 放弃并显示列表最新值，只清除该记录的标题错误。输入法组合保护及普通连续改名沿用原路径。
+
+### R02 · 连续操作后删除
+
+Step 删除点击和 Goal 确认框打开时分别截取相关的待确认写入。确认框存有当时的删除操作，所以先收到回执再点确认也能正确验证。按提交顺序等待，任何一次失败均停止删除。仅继承本地提交成功的标题，勾选仅使用对应 Step 已确认的完成时间，并核对完成状态。进度由保留的子项快照重新计算。其他字段、子项集合、顺序和父子身份继续使用操作开始时的快照，由原 SQLite 写事务完整比较。未增加确认弹窗。
+
+### 负对照与复现
+
+先构建基线，运行新增测试，再修改业务代码。测试通过实际 IPC 执行 SQLite 写入，延迟第一次回执。外部更新来自测试进程在同一合成库上的另一连接。首轮共 12 项，9 项失败、3 项原有保护通过。修复后同组 12/12 通过。增加 4 项后专项 16/16 通过。
+
+| 场景 | 基线证据 | 修复后 |
+|---|---|---|
+| Task、Goal、Step 首次提示 B，重聚焦时列表为 C | 三条路径针对 B 重试后的数据库值均为 Draft | 全部保留 C，显示 C 并保留草稿。针对 C 再试才写入 Draft，延迟的旧列表响应不会反转结果 |
+| Step 改名、勾选、连续改名后立即删除 | 3 项均留下本应删除的 Step | 等待相关成功回执后删除 |
+| 改名或勾选 Step 后立即确认删除 Goal，或确认前已收到改名回执 | 3 项均留下本应删除的 Goal | 3 项均成功删除 |
+| 回执含外部完成时间、外部 Goal 标题，或本地改名失败 | 3 项保护原本通过 | 保持拒删并保留外部数据 |
+| 补充的 4 项 | 未计入首轮 | 三类标题在 B 已展示后通过其他写入刷新到 C，验证输入法、普通失焦、二次冲突、Esc 恢复 D。另测等待删除时外部改名，保留 Concurrent |
+
+复查时以新增的 tests/e2e/b1-r1.spec.ts 为入口。私有包的 runs/negative.spec.ts.txt 保留初始测试文本，red 对应基线、green 对应开发复测、direct 对应扩展专项。首败保留独立日志、截图、Trace 和错误上下文。对照日志中的 after retry against B 可直接核验数据库标题。
+
+### R1 验证记录
+
+应用提交 7a8562a 的完整源码 E2E 先通过 221/221。Windows x64 解包版首次专项和第一次完整复跑均为 58/59，R1 新增 16 项在两轮均通过。唯一失败位于旧版 instance.spec.ts 第 51 行。主窗口最小化后 Electron 仍报告有焦点，等待 5 秒未出现预期的失焦，尚未执行三次并发启动。独立复测三轮均在同一处失败。保持显示器唤醒和另一次原测试复跑也未消除该现象。异常退出重启均通过。首败和重复失败未被后续通过结果覆盖。
+
+**Windows 前台验证**。用隔离探针对照 Electron 事件与 Windows 当前前台窗口。后台测试进程发起重复启动时，两个独立进程都可能报告 isFocused() 为真，Windows 前台却不属于主窗口。最小化后缺少 blur，三次并发启动仍能恢复窗口并让 Windows 前台回到主窗口。改由真实前台的另一个隔离窗口发起重复启动后，观察到前台从第二个测试窗口移至主窗口，最小化后移回第二个窗口，再次启动又回到主窗口。该结果仅说明启动方和桌面条件会影响焦点转移，不保证任意后台进程都能取得 Windows 前台权限。
+
+[d5327dd](https://github.com/TLzmmmmmmmm/DayFlow/commit/d5327ddfa88ad8678380fc99982b4dafec975829) 只为 Windows 测试增加 31 行。先验证主窗口和另一窗口实际切换焦点，再由有焦点的隔离窗口发起一次重复启动，要求两侧同时满足获得焦点和失去焦点的断言。之后完整执行原有写锁、后台重复启动、最小化、并发唤醒、选择和草稿检查。没有手工制造失焦、改返回值、延长超时或删减断言。独立打包版三轮 6/6 通过。单实例运行逻辑保持原状。
+
+| 验证项 | 最终结果 |
+|---|---|
+| TypeScript、ESLint、electron-vite Build | 通过 |
+| 单元测试 | 16 个文件，53/53 |
+| 源码完整回归 | 7a8562a 初轮 221/221，d5327dd 增强测试后 221/221 |
+| Windows x64 解包版 | 同一未签名程序，增强测试后 59/59，含 R1 的 16 项 |
+
+各轮不累计计数。2026-12-29 在 Windows x64、Pacific Standard Time、Node 26.13.1、npm 11.20.0、Electron 45.7.0、Playwright 1.66.0 环境执行。以 npm run build 构建，使用 npm run test:e2e 和不同的 --output 目录运行。源码轮清空 DAYFLOW_TEST_EXE，打包轮仅指向隔离的 --win --dir --x64 --publish never 构建。打包筛选包含 b1-r1、b1、instance、persistence、editor-race、goal-delete、rollover、native-db、launch 和 keyboard 的 spec 文件。两次打包测试间未重新构建程序。
+
+| 文件 | SHA-256 |
+|---|---|
+| DayFlow.exe | 6694a04ce704a185962c3b3b94fb48d223f4ca4e2ab92d1f3f1c04a922e1cc97 |
+| resources/app.asar | d996142a884547bb6d44b8afeaa0c9f4a6a1e8d5864946fdf782df4d2e907a24 |
+
+[Evidence Manifest](../acceptance/evidence-manifest.json) 追加 Phase B-1-R1 记录，708 项私有证据另附 index.json。双份 ZIP 位于同一物理磁盘，均已独立解压并验证 CRC、文件集合、成员和整包 SHA-256。归档 SHA-256 为 `4573724f27a36756d6e370b04b6c31d2496312f31b9bacdd2bf3fd08c0d9b45b`。runs.txt 记录基线、运行参数及首败、诊断和复跑。package 与 package-retry 保留原失败，launch.log 记录前台交接探针，package-final 与 full-final 为最终结果。未上传日志、私人路径或数据库。未对正式环境或安装器进行测试。
+
+## B-1 初次送审记录
+
+以下为首次送审时的实现及验证记录。本阶段只涉及单实例和普通记录写入保护。未发布、未合并 main、未创建标签，未操作正式安装、个人数据库或历史备份。Schema 5、版本号 0.1.6 和依赖锁保持原状，v0.1.7 留待 Phase B 完成后统一发布。未进入 B-2。
 
 ## 版本及范围
 
@@ -86,4 +141,4 @@
 
 [证据清单](../acceptance/evidence-manifest.json) 的 Phase B-1 项收录 692 个成员，另有 index.json。两份 ZIP 均已通过 CRC、独立解压、文件集合、原件及解压成员 SHA-256 校验。归档 SHA-256 为 `ecfa4da1b236040b63906a2149218012408e547d52b8e7d54b297269d8442d6a`。两份位于同一物理磁盘。原始 Profile、SQLite 文件和程序包未入 ZIP，私人路径及日志未提交 Git。早期负对照与开发诊断位于工作树内被忽略的专用目录，正式两轮全套与打包测试输出位于仓库外，均未覆盖历史证据。
 
-下一步为 ChatGPT Independent Review，发布与后续阶段等待单独决策。
+首次独立审查的结论及后续修复见本报告开头。

@@ -2,7 +2,7 @@
 
 ## Phase B-1 · 数据完整性与单实例
 
-Owner 已批准开发。实现与验证见[实施记录](reports/phase-b-1.md)，等待 ChatGPT Independent Review。开发基线为 v0.1.6、Schema 5，Phase B 完成后统一发布 v0.1.7。
+Owner 已批准开发。实现与验证见[实施记录](reports/phase-b-1.md)，首次独立审查结论为 CONDITIONAL PASS。R1 已修复标题重试快照和 Step 连续修改后删除问题，等待 Independent Re-review。开发基线为 v0.1.6、Schema 5，Phase B 完成后统一发布 v0.1.7。
 
 | 编号 | 当前范围 | 状态 |
 |---|---|---|
