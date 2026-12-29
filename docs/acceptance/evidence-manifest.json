@@ -760,6 +760,23 @@
       "sourceBytes": 113225222,
       "created": "2026-12-29T09:16:55.554336-08:00",
       "verificationSummary": "Both same-disk copies passed CRC, independent extraction, file set and SHA-256 checks. Excludes Chromium profiles and databases."
+    },
+    {
+      "milestone": "Phase B-2.1",
+      "scope": "Recurring drag identity and per-step persistence negative controls, source and unpacked Windows tests. No production deployment.",
+      "applicationCommit": "ef620c4fad5bc23603840e865b1c5c21230e5877",
+      "testedCommitSHA": [
+        "6fe2065c6748d762f701eaae75f34adfbfb4f6dc",
+        "ef620c4fad5bc23603840e865b1c5c21230e5877"
+      ],
+      "archiveFilename": "DayFlow-B21-ef620c4.zip",
+      "archiveLocation": "v0.1.7/DayFlow-B21-ef620c4.zip",
+      "sha256": "356fbda6d8e08fe398dba15751479f63fc7af5e356d0f17bef634a4a7c0ca17b",
+      "archiveSizeBytes": 78167491,
+      "fileCount": 748,
+      "sourceBytes": 94837676,
+      "created": "2026-12-29T15:26:02.181239-08:00",
+      "verificationSummary": "Both same-disk copies passed CRC, independent extraction, file set and SHA-256 checks. Excludes Chromium profiles and databases."
     }
   ]
 }
