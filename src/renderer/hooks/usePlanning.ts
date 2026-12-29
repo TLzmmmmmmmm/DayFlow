@@ -26,7 +26,6 @@ const goalSaved:Commit<Goal> = (data,goal) => ({...data,goals:upsert(data.goals,
 export function usePlanning(date: DateTime<true>) {
   const api = window.dayflow
   const [data,setData] = useState<Snapshot>()
-  const [rollError,setRollError]=useState('')
   const [failedDay,setFailedDay] = useState<string>()
   const [pendingWrites,setPendingWrites] = useState(0)
   const [lastWrite,setLastWrite] = useState('')
@@ -39,7 +38,7 @@ export function usePlanning(date: DateTime<true>) {
   const acknowledgements = useRef(Promise.resolve())
   const day = date.toISODate()
 
-  const refresh = useCallback(() => requests.run(async () => {
+  const refresh = useCallback((canApply?:()=>boolean) => requests.run(async () => {
     const selectedDate = current.current
     const day = selectedDate.toISODate()
     const {startMin,endMin} = bounds(day)
@@ -51,6 +50,7 @@ export function usePlanning(date: DateTime<true>) {
     if (!tasks.ok || !events.ok || !goals.ok) throw new Error()
     return {fullyLoaded:true,day,tasks:tasks.data,events:events.data,goals:goals.data}
   }, snapshot => {
+    if(canApply&&!canApply())return
     setFailedDay(undefined)
     setData(snapshot)
   }, () => {
@@ -99,18 +99,17 @@ export function usePlanning(date: DateTime<true>) {
 
   // Goal confirmations can exist before the first successful full read.
   const visible = data?.fullyLoaded && data.day === day ? data : undefined
-  async function rollover(){
-    const result=await api['tasks:rollover']().catch(()=>({ok:false as const}))
-    if(!result.ok){
-      setRollError('Could not carry over tasks. Reload to retry.')
-      return result
-    }
-    setRollError('')
-    if(result.data.moved)await refresh()
-    return result
+  async function refreshAfterRollover(canApply:()=>boolean){
+    // Editing can start while the snapshot is in flight. Defer only the read,
+    // never repeat a committed write on a read failure.
+    let deferred=false
+    await refresh(()=>{
+      deferred=!canApply()
+      return !deferred
+    })
+    return !deferred
   }
   function reload() {
-    if(rollError)window.dispatchEvent(new Event('dayflow-resume'))
     setFailedDay(undefined)
     return refresh()
   }
@@ -270,10 +269,10 @@ export function usePlanning(date: DateTime<true>) {
     })
   }
   return {
-    refresh:reload,rollover,writing:pendingWrites>0,
+    refresh:reload,refreshAfterRollover,writing:pendingWrites>0,
     status:pendingWrites ? 'Saving…' : lastWrite,
-    error:(visible && rollError) || error?.message || timeError || (visible && readError ? 'Could not refresh local data. Reload to check the latest state.' : ''),
-    dismiss:() => { setRollError(''); setError(undefined); setTimeError(''); if (visible) setFailedDay(undefined) },
+    error:error?.message || timeError || (visible && readError ? 'Could not refresh local data. Reload to check the latest state.' : ''),
+    dismiss:() => { setError(undefined); setTimeError(''); if (visible) setFailedDay(undefined) },
     series,saveEvent,deleteEvent,
     calendar: {
       complete:(event:ScheduleEvent,done:boolean)=>event.repeat?series({action:'complete',seed:event,done}):save(api['events:update'](event.id,{completed:done},{completed:!done}),eventSaved),

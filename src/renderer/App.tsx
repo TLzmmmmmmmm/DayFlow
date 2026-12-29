@@ -21,7 +21,7 @@ export function App() {
     setGoalEntry(goal)
     navigate('tasks')
   }
-  useRollover({date,select},planning)
+  const {recovery,retry}=useRollover({date,select},planning)
   const [tool,open]=useState<'input'|Purpose|HTMLElement>()
   const [ends,manage]=useState(false)
   const [receipt,notify]=useState('')
@@ -37,11 +37,17 @@ export function App() {
     <button className="tool-action" aria-haspopup="dialog" onClick={e=>open(e.currentTarget)}>
       <b aria-hidden="true">⧉</b> Copy Context <small aria-hidden="true">▾</small></button>
   </>
+  const carryError=recovery==='exhausted'||(recovery==='retrying'&&planning.checklist.ready)
   return <main>
-    {planning.error && <div role="alert" className="storage-error">
-      {planning.error}
-      <button onClick={() => { planning.dismiss(); void planning.refresh() }}>Reload</button>
-      <button aria-label="Dismiss" onClick={planning.dismiss}>×</button>
+    {(carryError||planning.error) && <div role="alert" className="storage-error">
+      {carryError && (recovery==='exhausted'
+        ? <>Could not carry over unfinished tasks. Please retry. <button onClick={retry}>Retry</button></>
+        : 'Could not carry over unfinished tasks. Retrying…')}
+      {planning.error && <>
+        {planning.error}
+        <button onClick={() => { planning.dismiss(); void planning.refresh() }}>Reload</button>
+        <button aria-label="Dismiss" onClick={planning.dismiss}>×</button>
+      </>}
     </div>}
     <aside>
       <h1><img src={logo} alt=""/>DayFlow</h1>
