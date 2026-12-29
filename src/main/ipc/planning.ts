@@ -10,6 +10,7 @@ import { ipcMain, type BrowserWindow } from 'electron'
 import type Database from 'better-sqlite3'
 import { z } from 'zod'
 import { recurringTask,seriesCommand,dateRange, eventRange, taskDraft, eventDraft, patchFields, title, day, id } from '../../shared/schemas'
+import { TitleConflict } from '../db/rows'
 import { GoalConflict } from '../db/goal-repository'
 import { EventConflict } from '../db/event-repository'
 import { TaskConflict, OrderConflict } from '../db/task-repository'
@@ -102,6 +103,10 @@ export function registerPlanning(win:BrowserWindow, trusted:string, db:Database.
         return {ok:true,data:await Reflect.apply(run,undefined,args)}
       } catch (error) {
         if(error instanceof RangeCapacity)return {ok:false,error:{code:'CAPACITY',message:'More than 20,000 events or tasks. Use a smaller range.'}}
+        if (error instanceof TitleConflict) {
+          return {ok:false,error:{code:'TITLE_CONFLICT',
+            message:'Title changed to “'+error.current+'”. Review it, then press Enter to retry or Esc to discard.'}}
+        }
         if (error instanceof TaskConflict) {
           return {ok:false,error:{code:'TASK_CONFLICT',message:'Task changed or was removed. Review the list and try again.'}}
         }

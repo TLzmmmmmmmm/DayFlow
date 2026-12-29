@@ -47,11 +47,13 @@ export function TitleField({ label, title, rename }: TitleProps) {
   const revision = useRef(0)
   const submitted = pending ?? title
   const original = useRef(submitted)
+  // Focus may return before React paints the preceding blur.
+  const inFlight = useRef<string | undefined>(undefined)
   const [failed,setFailed] = useState(false)
   const enter = useRef(false)
   return <input {...ime.handlers} className="item-title" aria-label={label} title={title}
     aria-invalid={failed || undefined} value={draft ?? submitted}
-    onFocus={() => { original.current = submitted }}
+    onFocus={() => { original.current = inFlight.current ?? submitted }}
     onChange={e => setDraft(e.currentTarget.value)}
     onBlur={e => {
       const value = e.currentTarget.value.trim()
@@ -61,13 +63,15 @@ export function TitleField({ label, title, rename }: TitleProps) {
       if (failed && !retry) return
       setDraft(undefined)
       setFailed(false)
-      if (!value || value === original.current || value === submitted) return
+      if (!value || value === original.current) return
       const ticket = ++revision.current
+      inFlight.current = value
       setPending(value)
       void rename(value,original.current).then(result => {
         if (ticket !== revision.current) return
+        inFlight.current = undefined
         setPending(undefined)
-        if (!result.ok) {
+        if (!result.ok && result.error.code==='TITLE_CONFLICT') {
           setDraft(current => current ?? value)
           setFailed(true)
         }
@@ -76,7 +80,7 @@ export function TitleField({ label, title, rename }: TitleProps) {
     onKeyDown={e => {
       if (ime.composing(e.nativeEvent)) return
       if (e.key === 'Escape') {
-        e.currentTarget.value = submitted
+        e.currentTarget.value = original.current
         setDraft(undefined)
         setFailed(false)
       }

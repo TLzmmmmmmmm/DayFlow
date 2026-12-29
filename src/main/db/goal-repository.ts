@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import type { Goal, GoalStep } from '../../shared/types'
 import { id, title } from '../../shared/schemas'
 import { percent } from '../../shared/progress'
-import { Repository } from './rows'
+import { Repository, TitleConflict } from './rows'
 
 export class GoalConflict extends Error {}
 
@@ -42,7 +42,7 @@ export class Goals extends Repository {
   }
   rename(key:string,name:string,expected:string) {
     const current=this.get(key).title
-    if(current!==expected && current!==name)throw new GoalConflict()
+    if(current!==expected && current!==name)throw new TitleConflict(current)
     this.change('UPDATE goals SET title=? WHERE id=?',title.parse(name),id.parse(key))
     return this.get(key)
   }
@@ -54,7 +54,7 @@ export class Goals extends Repository {
   }
   renameStep(goal:string,key:string,name:string,expected:string) {
     const current=this.step(goal,key).title
-    if(current!==expected && current!==name)throw new GoalConflict()
+    if(current!==expected && current!==name)throw new TitleConflict(current)
     this.change('UPDATE goal_steps SET title=? WHERE goal_id=? AND id=?',title.parse(name),id.parse(goal),id.parse(key))
     return this.get(goal)
   }

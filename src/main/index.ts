@@ -75,14 +75,15 @@ if (!app.requestSingleInstanceLock()) {
   app.once('before-quit', () => { quitting = true })
   app.on('window-all-closed', () => app.quit())
   app.whenReady().then(() => {
+    if (quitting) return
     try {
       const db = openDatabase(join(app.getPath('userData'), 'dayflow-v2.sqlite'))
       app.once('will-quit', () => db.close())
       window = createWindow(db)
       window.once('ready-to-show', () => {
-      ready = true
-      if (activate) wake()
-    })
+        ready = true
+        if (activate) wake()
+      })
     } catch {
       dialog.showErrorBox('DayFlow', 'Unable to open dayflow-v2.sqlite. Keep the file and its sidecars. Check permissions, database version and backups before retrying.')
       app.quit()

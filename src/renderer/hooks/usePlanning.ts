@@ -31,7 +31,7 @@ export function usePlanning(date: DateTime<true>) {
   const [lastWrite,setLastWrite] = useState('')
   const feedbackEpoch = useRef(0)
   const [timeError,setTimeError] = useState('')
-  const [error,setError] = useState('')
+  const [error,setError] = useState<{message:string,titleId?:string}>()
   const [selected,setSelected] = useState<string>()
   const current = useRef(date)
   const [requests] = useState(() => latestOnly<Snapshot>())
@@ -66,7 +66,7 @@ export function usePlanning(date: DateTime<true>) {
 
   // Dispatch immediately, consume acknowledgements in submission order. An unrelated
   // refresh can be superseded without losing the entity confirmed by SQLite.
-  const save = useCallback(<T,>(request:Promise<Result<T>>, commit:Commit<T>, draft?:string) => {
+  const save = useCallback(<T,>(request:Promise<Result<T>>, commit:Commit<T>, draft?:{id:string,name:string}) => {
     requests.cancel()
     const epoch = feedbackEpoch.current
     setPendingWrites(n => n+1)
@@ -81,9 +81,11 @@ export function usePlanning(date: DateTime<true>) {
       requests.cancel()
       if (!result.ok) {
         // The refreshed list may no longer contain the input (rollover or removal).
-        setError(draft ? result.error.message+' Unsaved title “'+draft+'”.' : result.error.message)
-      }
-      else {
+        setError({titleId:draft?.id,message:draft
+          ? result.error.message+' Unsaved title “'+draft.name+'”.'
+          : result.error.message})
+      } else {
+        if(draft)setError(previous=>previous?.titleId===draft.id ? undefined : previous)
         const activeDay = current.current.toISODate()
         setData(previous => commit(previous ?? {fullyLoaded:false,day:activeDay,tasks:[],events:[],goals:[]},result.data))
       }
@@ -182,7 +184,7 @@ export function usePlanning(date: DateTime<true>) {
   function onRangeChange(original:ScheduleEvent,startMin:number,endMin:number) {
     setSelected(original.id)
     setTimeError('')
-    setError(previous => previous === rangeConflict ? '' : previous)
+    setError(previous => previous?.message === rangeConflict ? undefined : previous)
     if(original.repeat){
       const draft={title:original.title,notes:original.notes,startMin,endMin}
       return series({action:'edit',seed:original,draft}).then(result=>{
@@ -218,8 +220,8 @@ export function usePlanning(date: DateTime<true>) {
   return {
     refresh:reload,rollover,writing:pendingWrites>0,
     status:pendingWrites ? 'Saving…' : lastWrite,
-    error:(visible && rollError) || error || timeError || (visible && readError ? 'Could not refresh local data. Reload to check the latest state.' : ''),
-    dismiss:() => { setRollError(''); setError(''); setTimeError(''); if (visible) setFailedDay(undefined) },
+    error:(visible && rollError) || error?.message || timeError || (visible && readError ? 'Could not refresh local data. Reload to check the latest state.' : ''),
+    dismiss:() => { setRollError(''); setError(undefined); setTimeError(''); if (visible) setFailedDay(undefined) },
     series,saveEvent,deleteEvent,
     calendar: {
       complete:(event:ScheduleEvent,done:boolean)=>event.repeat?series({action:'complete',seed:event,done}):save(api['events:update'](event.id,{completed:done},{completed:!done}),eventSaved),
@@ -237,7 +239,7 @@ export function usePlanning(date: DateTime<true>) {
         : Promise.resolve({ok:false as const,error:{code:'NOT_READY',message:'Load tasks first.'}}),
       rename:(task:Task,name:string,title:string) => track(task,{
         patch:{title:name},
-        result:save(api['tasks:update'](task.id,{title:name},{title,planDate:task.planDate}),taskSaved,name)
+        result:save(api['tasks:update'](task.id,{title:name},{title,planDate:task.planDate}),taskSaved,{id:task.id,name})
       }),
       remove:removeTask,
       check:(task:Task,value:boolean) => track(task,{
@@ -251,9 +253,9 @@ export function usePlanning(date: DateTime<true>) {
       remove:(goal:Goal) => save(api['goals:delete'](goal.id,goal),view =>
         ({...view,goals:view.goals.filter(item => item.id !== goal.id)})),
       create:(name:string) => save(api['goals:create'](name),goalSaved),
-      rename:(key:string,name:string,expected:string) => save(api['goals:rename'](key,name,expected),goalSaved,name),
+      rename:(key:string,name:string,expected:string) => save(api['goals:rename'](key,name,expected),goalSaved,{id:key,name}),
       addStep:(g:string,name:string) => save(api['goals:addStep'](g,name),goalSaved),
-      renameStep:(g:string,k:string,name:string,expected:string) => save(api['goals:renameStep'](g,k,name,expected),goalSaved,name),
+      renameStep:(g:string,k:string,name:string,expected:string) => save(api['goals:renameStep'](g,k,name,expected),goalSaved,{id:k,name}),
       removeStep:(g:string,step:GoalStep) => save(api['goals:removeStep'](g,step.id,step),goalSaved),
       check:(g:string,k:string,value:boolean) => save(api['goals:setStepCompleted'](g,k,value,!value),goalSaved)
     }

@@ -64,6 +64,7 @@ for(const mode of ['rename','check','missing']){
       }
       await expect(p.getByRole('alert')).toContainText(/changed|removed/)
       if(mode==='rename'){
+        await expect(p.getByRole('alert')).toContainText('External')
         await expect(field).toHaveValue('My draft')
         await expect(field).toHaveAttribute('title','External')
         await field.focus()
@@ -71,6 +72,7 @@ for(const mode of ['rename','check','missing']){
         await expect(field).toHaveValue('My draft')
         await field.press('Enter')
         await expect(field).toHaveAttribute('title','My draft')
+        await expect(p.getByRole('alert')).toHaveCount(0)
       }else if(mode==='check')await expect(p.getByRole('checkbox',{name:'First'})).toBeChecked()
       else await expect(field).toHaveCount(0)
     }finally{await app.close()}
@@ -186,5 +188,21 @@ test('guarded IPC rejects missing expectations, wrong identity and stale goal ed
     })
     expect(results).toMatchObject({valid:[true,true,true],invalid:Array(6).fill(false),
       goals:{data:[{title:'Other',progress:100,steps:[{title:'Updated'}]}]},events:{data:[{title:'Event',notes:''}]}})
+  }finally{await app.close()}
+})
+
+test('missing row leaves a recoverable rename draft after refresh',async({},info)=>{
+  const app=await launchDayFlow(info.outputPath('missing'))
+  try{
+    const p=await app.firstWindow()
+    const add=p.getByPlaceholder('Add a task…')
+    await add.fill('First')
+    await add.press('Enter')
+    const field=p.getByLabel('Task name',{exact:true})
+    await field.fill('Unsent title')
+    await testSQL(app,'DELETE FROM tasks')
+    await field.press('Enter')
+    await expect(field).toHaveCount(0)
+    await expect(p.getByRole('alert')).toContainText('Unsent title')
   }finally{await app.close()}
 })

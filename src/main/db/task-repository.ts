@@ -2,7 +2,7 @@ import {preservesGroups} from '../../shared/task-order'
 import { randomUUID } from 'node:crypto'
 import type { Task } from '../../shared/types'
 import { taskDraft, dateRange, day, id } from '../../shared/schemas'
-import { Repository } from './rows'
+import { Repository, TitleConflict } from './rows'
 
 const columns = 'SELECT id,title,original_date AS originalDate,plan_date AS planDate,sort_order AS sortOrder,completed FROM tasks'
 type Draft = Pick<Task,'title'|'planDate'>
@@ -184,8 +184,8 @@ export class Tasks extends Repository {
   }
   update(key:string, patch:Pick<Draft,'title'>, expected:Draft) {
     const current=this.get(key)
-    if(current.planDate!==expected.planDate ||
-       (current.title!==expected.title && current.title!==patch.title))throw new TaskConflict()
+    if(current.planDate!==expected.planDate)throw new TaskConflict()
+    if(current.title!==expected.title && current.title!==patch.title)throw new TitleConflict(current.title)
     const name=taskDraft.pick({title:true}).parse(patch)
     this.change('UPDATE tasks SET title=? WHERE id=?',name.title,id.parse(key))
     return this.get(key)

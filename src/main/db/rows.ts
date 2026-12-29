@@ -1,5 +1,9 @@
 import type Database from 'better-sqlite3'
 
+export class TitleConflict extends Error {
+  constructor(readonly current:string) { super() }
+}
+
 export class Repository {
   constructor(protected db: Database.Database) {}
 
