@@ -1,6 +1,6 @@
 # Phase B-2.1 拖动可靠性实施记录
 
-B-1 的 Independent Review 和 Project Owner Approval 已在 36cfd13 记录。批准基线为 `6fe2065c6748d762f701eaae75f34adfbfb4f6dc`。分支 `codex/v0.1.7-engineering`，冻结被测提交 `ef620c4fad5bc23603840e865b1c5c21230e5877`。版本 0.1.6，Schema 5。等待独立审查和人工验收。未触碰正式安装、个人数据库、main 或标签，未进入 B-2.2。
+B-1 的 Independent Review 和 Project Owner Approval 已在 36cfd13 记录。批准基线为 `6fe2065c6748d762f701eaae75f34adfbfb4f6dc`。分支 `codex/v0.1.7-engineering`，冻结被测提交 `ef620c4fad5bc23603840e865b1c5c21230e5877`。版本 0.1.6，Schema 5。Independent Review 为 APPROVED WITH KNOWN RISKS，Project Owner Acceptance 为 PASSED，Project Owner Approval 为 APPROVED。批准基线 bfd4e7c。A02、B08 均为 CLOSED。B09 为 ACCEPTED LIMITATION，保持现有交互。B12 为 ACCEPTED RISK，保留诊断能力。未触碰正式安装、个人数据库、main 或标签，未进入 B-2.2。
 
 ## A02 · 已复现的应用缺陷
 
@@ -37,7 +37,7 @@ B-1 的 Independent Review 和 Project Owner Approval 已在 36cfd13 记录。�
 | 1200×810 / 1.5 / +3 | 0 | 6 | 14 | 21 | 25 | 41 | 6 |
 | 1421×941 / 1.25 / +7 | 2 | 20 | 38 | 60 | 81 | 125 | 20 |
 
-矩阵 80 个组合中 72 个可命中，8 个实测零高度，未向邻近卡片发送点击。+7 的 1 分钟卡片可拖动，但上下手柄高度均为 0。Fit day 的 5 分钟卡片也没有可用手柄。现有交互保持不变。可用右栏编辑时间。候选方案一是给短片段增加最小可视高度，需要另外处理相邻卡片遮挡。方案二是仅选中后提供卡片外的独立手柄，需要评估与相邻事件的命中冲突。两者均待 Owner 决策。
+矩阵 80 个组合中 72 个可命中，8 个实测零高度，未向邻近卡片发送点击。+7 的 1 分钟卡片可拖动，但上下手柄高度均为 0。Fit day 的 5 分钟卡片也没有可用手柄。现有交互保持不变。可用右栏编辑时间。候选方案一是给短片段增加最小可视高度，需要另外处理相邻卡片遮挡。方案二是仅选中后提供卡片外的独立手柄，需要评估与相邻事件的命中冲突。Owner 已决定维持现有交互。
 
 另测 09:10–09:40、09:07–10:23、22:30–次日 01:00、跨日尾段、1556 分钟事件、部分滚动裁剪、自动滚动与上下 Resize。抓取点轮换上、中、下和格边界，按实际命中选点。主体以 15 分钟位移保留偏移和完整时长，09:07–10:23 下移一格为 09:22–10:38。初版测试将跨午夜记录的全长当作可见时长，并在上手柄靠近滚动区边缘时继续向外拖。已改为检查可见分钟数和允许不可命中的明确组合，独立 Resize 前将目标移回可操作区，保留原时间断言。
 
@@ -75,7 +75,7 @@ Windows x64 10.0.26300，Pacific Standard Time，Node 26.13.1，npm 11.20.0，El
 1. 用冻结提交执行 npm run typecheck、npm run lint、npm test 和 npm run build。源码轮不设置 DAYFLOW_TEST_EXE。每轮为 npm run test:e2e -- --output=<全新独立路径> 分配唯一目录。压力轮追加 b21-series.spec --repeat-each=2。
 2. 负对照用批准基线构建应用并配合冻结测试。运行 b21-series.spec，复现原始 14 项时排除新增的 future、fast 和 resize-moving。B08 仅在专门的负对照进程内设置 DAYFLOW_B08_CONTROL=1，运行 drag-r2.spec -g opposites。保留预期失败，正常回归移除此变量。
 3. Windows 解包轮将 DAYFLOW_TEST_EXE 指向独立构建的 win-unpacked/DayFlow.exe。过滤参数为 b21 drag-r2.spec drag-preview.spec resize- range-race.spec cross-day.spec manage series.spec b1.spec b1-r1.spec instance.spec stabilization.spec db-review.spec native-db.spec store.spec。完整命令、PID、隔离路径和首败见各轮私有日志。
-4. 直接启动 %USERPROFILE%/DayFlowPreview/B21-ef620c4/App/DayFlow Preview.exe。userData 与 sessionData 均为 App 旁的 UserData。未建快捷方式。哈希与解包版一致。样例从 2026-12-29 起每日重复，含 09:07–10:23 Morning workshop、12:00–13:15 Reading、14:00–14:05 Check-in 和 22:30–次日 01:00 Night shift。请 Owner 连续移动同一实例，交替移动和 Resize，核对右栏、重启、次日、颜色及备注，并评估短事件命中与拖动手感。Preview 未注入延迟或采集输入。人工验收尚未执行。
+4. 直接启动 %USERPROFILE%/DayFlowPreview/B21-ef620c4/App/DayFlow Preview.exe。userData 与 sessionData 均为 App 旁的 UserData。未建快捷方式。哈希与解包版一致。样例从 2026-12-29 起每日重复，含 09:07–10:23 Morning workshop、12:00–13:15 Reading、14:00–14:05 Check-in 和 22:30–次日 01:00 Night shift。请 Owner 连续移动同一实例，交替移动和 Resize，核对右栏、重启、次日、颜色及备注，并评估短事件命中与拖动手感。Preview 未注入延迟或采集输入。人工验收已通过。
 
 ### 私有归档
 
