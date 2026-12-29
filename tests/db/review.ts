@@ -43,7 +43,7 @@ function run(name:string, profile:string) {
       assert.deepEqual(list(),original)
     } else if (name === 'R03-task') {
       const original = Array.from('ABCD',title => add(a,title))
-      a.write(s => s.tasks.delete(original[3].id))
+      a.write(s => s.tasks.delete(original[3].id,original[3]))
       const e = add(b,'E')
       assert.equal(e.sortOrder,3)
       const current = list()
@@ -53,21 +53,21 @@ function run(name:string, profile:string) {
       const goal = a.write(s => s.goals.create('Goal'))
       for (const title of 'ABCD') a.write(s => s.goals.addStep(goal.id,title))
       const last = a.lists.goals.list()[0].steps[3]
-      const original = a.write(s => s.goals.setStepCompleted(goal.id,last.id,true))
-      a.write(s => s.goals.removeStep(goal.id,last.id))
+      const original = a.write(s => s.goals.setStepCompleted(goal.id,last.id,true,false))
+      a.write(s => s.goals.removeStep(goal.id,last.id,original.steps[3]))
       const current = b.write(s => s.goals.addStep(goal.id,'E'))
       assert.equal(current.steps[3].sortOrder,3)
-      assert.throws(() => a.write(s=>s.goals.delete(goal.id,original.steps.map(t=>t.id))))
+      assert.throws(() => a.write(s=>s.goals.delete(goal.id,original)))
       assert.deepEqual(a.lists.goals.list(),[current])
     } else if (name === 'R03-multi') {
       const original = Array.from('ABCD',title => add(a,title))
       a.write(s => {
-        s.tasks.delete(original[3].id)
-        s.tasks.setCompleted(original[0].id,true)
+        s.tasks.delete(original[3].id,original[3])
+        s.tasks.setCompleted(original[0].id,true,original[0])
       })
       add(b,'E')
       const current = list()
-      assert.throws(() => a.write(s=>{s.tasks.setCompleted(original[0].id,false); s.tasks.delete(original[3].id)}))
+      assert.throws(() => a.write(s=>{s.tasks.setCompleted(original[0].id,false,current[0]); s.tasks.delete(original[3].id,original[3])}))
       assert.deepEqual(list(),current)
     } else if (name.startsWith('R04-')) {
       add(a,'sentinel')
@@ -88,12 +88,12 @@ function run(name:string, profile:string) {
       Date.now = () => event.updatedAtMs + 5000
       try {
         for (const patch of [{},draft,{title:' Review '},{notes:''}]) {
-          assert.deepEqual(a.write(s => s.events.update(event.id,patch)),event)
+          assert.deepEqual(a.write(s => s.events.update(event.id,patch,draft)),event)
         }
-        const changed = a.write(s => s.events.update(event.id,{notes:'note'}))
+        const changed = a.write(s => s.events.update(event.id,{notes:'note'},{notes:event.notes}))
         assert.equal(changed.updatedAtMs,Date.now())
         assert.deepEqual(a.lists.events.list(0,3),[changed])
-        a.write(s=>s.events.delete(event.id))
+        a.write(s=>s.events.delete(event.id,changed))
         assert.deepEqual(a.lists.events.list(0,3),[])
       } finally {Date.now=clock}
     } else throw Error('Unknown case')

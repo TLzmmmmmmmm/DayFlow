@@ -45,7 +45,7 @@ function GoalDetail({goal, actions}: {goal: Goal, actions: Props['actions']}) {
     setDeleting(false)
   }
   return <section className="goal-detail panel">
-    <TitleField label="Goal name" title={goal.title} rename={title => actions.rename(id,title)}/>
+    <TitleField label="Goal name" title={goal.title} rename={(title,expected) => actions.rename(id,title,expected)}/>
     <div className="progress-summary">
       <span>{steps.filter(step => step.completedAtMs !== null).length} of {steps.length} steps</span>
       <strong>{percent}%</strong>
@@ -54,9 +54,9 @@ function GoalDetail({goal, actions}: {goal: Goal, actions: Props['actions']}) {
     {steps.map(step => <div className="entry" key={step.id}>
       <Completion name={step.title} done={step.completedAtMs !== null} save={v => actions.check(id,step.id,v)}/>
       <TitleField label="Step name" title={step.title}
-        rename={title => actions.renameStep(id,step.id,title)}/>
+        rename={(title,expected) => actions.renameStep(id,step.id,title,expected)}/>
       <button className="remove" aria-label="Delete step"
-        onClick={() => actions.removeStep(id,step.id)}>×</button>
+        onClick={() => actions.removeStep(id,step)}>×</button>
     </div>)}
     <AddTitle label="Add step" add={title => actions.addStep(id,title)}/>
     <button className="delete-goal" onClick={() => {

@@ -7,7 +7,7 @@ import { Repository } from './rows'
 const columns = 'SELECT id,title,original_date AS originalDate,plan_date AS planDate,sort_order AS sortOrder,completed FROM tasks'
 type Draft = Pick<Task,'title'|'planDate'>
 function task(row: unknown): Task {
-  if (!row) throw new Error('Missing task')
+  if (!row) throw new TaskConflict()
   const item = row as Task
   return {...item,completed:Boolean(item.completed)}
 }
@@ -113,7 +113,7 @@ export class Tasks extends Repository {
       if(seed&&(seed.repeat||date<c.date||!c.days.includes(weekday(n))))throw new OrderConflict()
       const key=randomUUID()
       const stop=endBoundary(c.endDate??null,firstMatch(n,c.days))
-      if(seed)this.delete(seed.id)
+      if(seed)this.delete(seed.id,seed)
       this.change('INSERT INTO task_series VALUES(?,?,?,?,0,NULL)',key,n,seed?.originalDate??date,stop)
       this.change('INSERT INTO task_rules VALUES(?,?,?,?)',key,n,JSON.stringify(c.days),c.title)
       if(seed?.completed)this.change("INSERT INTO task_state VALUES(?,?,'done',NULL,NULL)",key,n)
@@ -182,17 +182,23 @@ export class Tasks extends Repository {
     this.change('INSERT INTO tasks VALUES (?,?,?,?,?,0)',key,title,planDate,planDate,this.position(planDate))
     return this.get(key)
   }
-  update(key:string, patch:Pick<Draft,'title'>) {
+  update(key:string, patch:Pick<Draft,'title'>, expected:Draft) {
+    const current=this.get(key)
+    if(current.planDate!==expected.planDate ||
+       (current.title!==expected.title && current.title!==patch.title))throw new TaskConflict()
     const name=taskDraft.pick({title:true}).parse(patch)
     this.change('UPDATE tasks SET title=? WHERE id=?',name.title,id.parse(key))
     return this.get(key)
   }
-  setCompleted(key:string, done:boolean) {
+  setCompleted(key:string, done:boolean, expected:Pick<Task,'completed'|'planDate'>) {
+    const current=this.get(key)
+    if(current.planDate!==expected.planDate || current.completed!==expected.completed)throw new TaskConflict()
     if (typeof done !== 'boolean') throw new TypeError()
     this.change('UPDATE tasks SET completed=? WHERE id=?',Number(done),id.parse(key))
     return this.get(key)
   }
-  delete(key:string) {
+  delete(key:string,seed:Task) {
+    if(!isDeepStrictEqual(this.get(key),seed))throw new TaskConflict()
     this.change('DELETE FROM tasks WHERE id=?',id.parse(key))
   }
   // Caller holds PlanningService's IMMEDIATE transaction. Recheck every move.
@@ -227,4 +233,5 @@ export class Tasks extends Repository {
   }
 }
 
+export class TaskConflict extends Error {}
 export class OrderConflict extends Error {}

@@ -49,7 +49,9 @@ export function verifyTasks(dir:string){
   assert.equal(row(10).title,'Sun')
   write('following',{seed:row(10),days,title:'Back'})
   assert.equal(row(12),undefined)
-  const seed=s.write(x=>x.tasks.setCompleted(regular.id,true))
+  assert.throws(()=>s.write(x=>x.tasks.setCompleted(regular.id,true,regular)))
+  const carried=list(9).find(t=>t.id===regular.id)!
+  const seed=s.write(x=>x.tasks.setCompleted(regular.id,true,carried))
   db.exec("CREATE TRIGGER bad BEFORE INSERT ON task_rules BEGIN SELECT RAISE(ABORT,'bad'); END")
   assert.throws(()=>write('convert',{seed,title,days}),/bad/)
   assert.equal(list(9)[0].id,seed.id)

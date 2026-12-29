@@ -1,5 +1,5 @@
 import {EndDates} from '../db/end-dates'
-import {seriesKey,seriesEnd} from '../../shared/schemas'
+import {ordinaryTask,ordinaryEvent,goalSnapshot,stepSnapshot,seriesKey,seriesEnd} from '../../shared/schemas'
 import {clipboard} from 'electron'
 import {Contexts} from '../services/contexts'
 import {calendarPrompt} from '../../shared/context'
@@ -12,7 +12,7 @@ import { z } from 'zod'
 import { recurringTask,seriesCommand,dateRange, eventRange, taskDraft, eventDraft, patchFields, title, day, id } from '../../shared/schemas'
 import { GoalConflict } from '../db/goal-repository'
 import { EventConflict } from '../db/event-repository'
-import { OrderConflict } from '../db/task-repository'
+import { TaskConflict, OrderConflict } from '../db/task-repository'
 import { PlanningService } from '../services/planning-service'
 
 function validated<A extends unknown[], T>(schema: z.ZodType<A>, run: (...args:A) => T) {
@@ -52,9 +52,9 @@ function handlers(db: Database.Database) {
     'tasks:recurring':validated(z.tuple([recurringTask]),cmd=>service.write(s=>s.tasks.recurring(cmd))),
     'tasks:list': validated(dateRange,(a,b) => service.lists.tasks.list(a,b)),
     'tasks:create': validated(z.tuple([taskDraft]),draft => service.write(s => s.tasks.create(draft))),
-    'tasks:update': validated(z.tuple([id,taskDraft.pick({title:true})]),(k,p) => service.write(s => s.tasks.update(k,p))),
-    'tasks:delete': validated(z.tuple([id]),k => service.write(s => s.tasks.delete(k))),
-    'tasks:setCompleted': validated(z.tuple([id,z.boolean()]),(k,v) => service.write(s => s.tasks.setCompleted(k,v))),
+    'tasks:update': validated(z.tuple([id,taskDraft.pick({title:true}),taskDraft]),(k,p,e) => service.write(s => s.tasks.update(k,p,e))),
+    'tasks:delete': validated(z.tuple([id,ordinaryTask]),(k,e) => service.write(s => s.tasks.delete(k,e))),
+    'tasks:setCompleted': validated(z.tuple([id,z.boolean(),ordinaryTask.pick({planDate:true,completed:true})]),(k,v,e) => service.write(s => s.tasks.setCompleted(k,v,e))),
     'tasks:reorder': validated(z.tuple([day,z.array(id),z.array(id)]),
       (d,ids,expected) => service.write(s => s.tasks.reorder(d,ids,expected))),
     'ends:delete':validated(z.tuple([seriesEnd]),seed=>ends.remove(seed)),
@@ -69,19 +69,16 @@ function handlers(db: Database.Database) {
     })),
     'events:list': validated(eventRange,(a,b) => service.lists.events.list(a,b)),
     'events:create': validated(z.tuple([eventDraft]),d => service.write(s => s.events.create(d))),
-    'events:update': validated(z.union([
-      z.tuple([id,patchFields]),
-      z.tuple([id,patchFields,patchFields])
-    ]),(...args) => service.write(s => s.events.update(args[0],args[1],args[2]))),
-    'events:delete': validated(z.tuple([id]),k => service.write(s => s.events.delete(k))),
+    'events:update': validated(z.tuple([id,patchFields,patchFields]),(...args) => service.write(s => s.events.update(args[0],args[1],args[2]))),
+    'events:delete': validated(z.tuple([id,ordinaryEvent]),(k,e) => service.write(s => s.events.delete(k,e))),
     'goals:list': validated(z.tuple([]),() => service.lists.goals.list()),
     'goals:create': validated(z.tuple([title]),name => service.write(s => s.goals.create(name))),
-    'goals:delete': validated(z.tuple([id,z.array(id)]),(k,steps) => service.write(s => s.goals.delete(k,steps))),
-    'goals:rename': validated(z.tuple([id,title]),(k,name) => service.write(s => s.goals.rename(k,name))),
+    'goals:delete': validated(z.tuple([id,goalSnapshot]),(k,e) => service.write(s => s.goals.delete(k,e))),
+    'goals:rename': validated(z.tuple([id,title,title]),(k,name,e) => service.write(s => s.goals.rename(k,name,e))),
     'goals:addStep': validated(z.tuple([id,title]),(g,name) => service.write(s => s.goals.addStep(g,name))),
-    'goals:renameStep': validated(z.tuple([id,id,title]),(g,k,name) => service.write(s => s.goals.renameStep(g,k,name))),
-    'goals:removeStep': validated(z.tuple([id,id]),(g,k) => service.write(s => s.goals.removeStep(g,k))),
-    'goals:setStepCompleted': validated(z.tuple([id,id,z.boolean()]),(g,k,v) => service.write(s => s.goals.setStepCompleted(g,k,v))),
+    'goals:renameStep': validated(z.tuple([id,id,title,title]),(g,k,name,e) => service.write(s => s.goals.renameStep(g,k,name,e))),
+    'goals:removeStep': validated(z.tuple([id,id,stepSnapshot]),(g,k,e) => service.write(s => s.goals.removeStep(g,k,e))),
+    'goals:setStepCompleted': validated(z.tuple([id,id,z.boolean(),z.boolean()]),(g,k,v,e) => service.write(s => s.goals.setStepCompleted(g,k,v,e))),
     'settings:get': validated(z.tuple([key]),k => {
       const value = db.prepare('SELECT value_json FROM settings WHERE key=?').pluck().get(k)
       return value ? format.parse(JSON.parse(String(value))) : null
@@ -105,11 +102,14 @@ export function registerPlanning(win:BrowserWindow, trusted:string, db:Database.
         return {ok:true,data:await Reflect.apply(run,undefined,args)}
       } catch (error) {
         if(error instanceof RangeCapacity)return {ok:false,error:{code:'CAPACITY',message:'More than 20,000 events or tasks. Use a smaller range.'}}
+        if (error instanceof TaskConflict) {
+          return {ok:false,error:{code:'TASK_CONFLICT',message:'Task changed or was removed. Review the list and try again.'}}
+        }
         if (error instanceof GoalConflict) {
-          return {ok:false,error:{code:'GOAL_CONFLICT',message:'Goal steps changed. Review the updated list before deleting.'}}
+          return {ok:false,error:{code:'GOAL_CONFLICT',message:'Goal or steps changed or were removed. Review the latest values and try again.'}}
         }
         if (error instanceof EventConflict) {
-          return {ok:false,error:{code:'EVENT_CONFLICT',message:'This field changed. Copy your draft and reopen the event to review the latest values.'}}
+          return {ok:false,error:{code:'EVENT_CONFLICT',message:'Event changed or was removed. Copy your draft and reopen the event to review the latest values.'}}
         }
         if (error instanceof OrderConflict) {
           return {ok:false,error:{code:'ORDER_CONFLICT',message:'The list changed. Check its order and try again.'}}

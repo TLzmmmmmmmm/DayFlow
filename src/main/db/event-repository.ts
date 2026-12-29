@@ -1,10 +1,11 @@
+import { isDeepStrictEqual } from 'node:util'
 import { randomUUID } from 'node:crypto'
 import type { ScheduleEvent } from '../../shared/schedule'
 import { eventDraft, eventRange, id } from '../../shared/schemas'
 import { Repository } from './rows'
 
 import {EventConflict,SeriesStore,RangeCapacity} from './series'
-import type {SeriesCommand} from '../../shared/schemas'
+import type {SeriesCommand,OrdinaryEvent} from '../../shared/schemas'
 
 const columns = `SELECT id,title,color_key AS colorKey,completed,notes,start_min AS startMin,end_min AS endMin,
   created_at_ms AS createdAtMs,updated_at_ms AS updatedAtMs FROM events`
@@ -31,7 +32,7 @@ export class Events extends Repository {
   }
   private get(key:string) {
     const row = this.db.prepare(columns+' WHERE id=?').get(id.parse(key))
-    if (!row) throw new Error('Missing event')
+    if (!row) throw new EventConflict()
     return decode(row)
   }
   private assignColor(start:number,end:number){
@@ -64,20 +65,20 @@ export class Events extends Repository {
       key,e.title,e.startMin,e.endMin,this.assignColor(e.startMin,e.endMin),e.notes,now,now)
     return this.get(key)
   }
-  update(key:string,patch:Patch,expected?:Patch) {
-    if (patch.completed!==undefined && typeof expected?.completed!=='boolean') throw new TypeError('Expected previous completion')
+  update(key:string,patch:Patch,expected:Patch) {
+    for (const field of Object.keys(patch) as (keyof Patch)[]) {
+      if (expected[field] === undefined || patch[field] === undefined) throw new EventConflict()
+    }
     const current = this.get(key)
     // Only compare the fields the editor changed, in the same transaction as the merge.
-    if (expected) {
-      // A gesture is relative to the entire original range. Even a concurrent
-      // change to one endpoint that happens to equal the target invalidates it.
-      if (expected.startMin !== undefined && expected.endMin !== undefined &&
-          (expected.startMin !== current.startMin || expected.endMin !== current.endMin)) {
-        throw new EventConflict()
-      }
-      for (const field of Object.keys(expected) as (keyof Patch)[]) {
-        if (expected[field] !== current[field] && patch[field] !== current[field]) throw new EventConflict()
-      }
+    // A gesture is relative to the entire original range. Even a concurrent
+    // change to one endpoint that happens to equal the target invalidates it.
+    if (expected.startMin !== undefined && expected.endMin !== undefined &&
+        (expected.startMin !== current.startMin || expected.endMin !== current.endMin)) {
+      throw new EventConflict()
+    }
+    for (const field of Object.keys(expected) as (keyof Patch)[]) {
+      if (expected[field] !== current[field] && patch[field] !== current[field]) throw new EventConflict()
     }
     const {title,startMin,endMin,notes} = current
     const {completed=current.completed,...changes}=patch
@@ -89,7 +90,8 @@ export class Events extends Repository {
       e.title,e.startMin,e.endMin,Number(completed),e.notes,Date.now(),key)
     return this.get(key)
   }
-  delete(key:string) {
+  delete(key:string,seed:OrdinaryEvent) {
+    if (!isDeepStrictEqual(this.get(key),seed)) throw new EventConflict()
     this.change('DELETE FROM events WHERE id=?',id.parse(key))
   }
 }

@@ -128,7 +128,9 @@ export function EventEditor({seed,planning,close}:Props) {
       close()
     } else {
       planning.dismiss()
-      setStorageError(result.error.message)
+      setStorageError(remove && !item?.repeat && result.error.code==='EVENT_CONFLICT'
+        ? 'Event changed or was removed. Copy your draft and reopen to review before deleting.'
+        : result.error.message)
       input.current?.focus()
     }
   }

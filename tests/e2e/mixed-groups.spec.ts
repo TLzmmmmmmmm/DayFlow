@@ -119,7 +119,7 @@ test('F115 ordinary drag rejects stale cross-group moves without persisting them
        ids.push(r.data.id)
      }
      const [a,b,c]=ids
-     if(!(await api['tasks:setCompleted'](b,true)).ok)throw Error()
+     if(!(await api['tasks:setCompleted'](b,true,{planDate:date,completed:false})).ok)throw Error()
      const read=()=>api['tasks:list'](date,next)
      const before=await read()
      const cross=await api['tasks:reorder'](date,[b,a,c],ids)

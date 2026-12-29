@@ -27,7 +27,7 @@ async function seed(p:Page){
       if(!r.ok)throw Error()
       ids.push(r.data.id)
     }
-    await api['tasks:setCompleted'](ids[3],true)
+    await api['tasks:setCompleted'](ids[3],true,{planDate:'2036-12-16',completed:false})
     const g=await api['goals:create']('Keep')
     if(!g.ok)throw Error()
     await api['goals:addStep'](g.data.id,'First')

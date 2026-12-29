@@ -53,15 +53,40 @@ function createWindow(db:ReturnType<typeof openDatabase>): BrowserWindow {
   return win
 }
 
-app.whenReady().then(() => {
-  try {
-    const db = openDatabase(join(app.getPath('userData'), 'dayflow-v2.sqlite'))
-    app.once('will-quit', () => db.close())
-    createWindow(db)
-  } catch {
-    dialog.showErrorBox('DayFlow', 'Unable to open dayflow-v2.sqlite. Keep the file and its sidecars. Check permissions, database version and backups before retrying.')
-    app.quit()
-    return
+// Electron scopes the lock to userData. Resolve Preview and CLI profiles first.
+if (!app.requestSingleInstanceLock()) {
+  app.quit()
+} else {
+  let window: BrowserWindow | undefined
+  let quitting = false
+  let ready = false
+  let activate = false
+  function wake() {
+    if (quitting || window?.isDestroyed()) return
+    if (!window || !ready) {
+      activate = true
+      return
+    }
+    if (window.isMinimized()) window.restore()
+    window.show()
+    window.focus()
   }
-})
-app.on('window-all-closed', () => app.quit())
+  app.on('second-instance', wake)
+  app.once('before-quit', () => { quitting = true })
+  app.on('window-all-closed', () => app.quit())
+  app.whenReady().then(() => {
+    try {
+      const db = openDatabase(join(app.getPath('userData'), 'dayflow-v2.sqlite'))
+      app.once('will-quit', () => db.close())
+      window = createWindow(db)
+      window.once('ready-to-show', () => {
+      ready = true
+      if (activate) wake()
+    })
+    } catch {
+      dialog.showErrorBox('DayFlow', 'Unable to open dayflow-v2.sqlite. Keep the file and its sidecars. Check permissions, database version and backups before retrying.')
+      app.quit()
+      return
+    }
+  })
+}

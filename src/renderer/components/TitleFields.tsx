@@ -38,7 +38,7 @@ export function AddTitle({label, add, disabled = false,children}: {children?:Rea
   </div>
 }
 
-type TitleProps = { label: string, title: string, rename: (title: string) => Promise<Result<unknown>> }
+type TitleProps = { label: string, title: string, rename: (title: string,expected:string) => Promise<Result<unknown>> }
 
 export function TitleField({ label, title, rename }: TitleProps) {
   const ime = useComposition()
@@ -46,20 +46,41 @@ export function TitleField({ label, title, rename }: TitleProps) {
   const [pending,setPending] = useState<string>()
   const revision = useRef(0)
   const submitted = pending ?? title
-  return <input {...ime.handlers} className="item-title" aria-label={label} title={title} value={draft ?? submitted} onChange={e => setDraft(e.currentTarget.value)}
+  const original = useRef(submitted)
+  const [failed,setFailed] = useState(false)
+  const enter = useRef(false)
+  return <input {...ime.handlers} className="item-title" aria-label={label} title={title}
+    aria-invalid={failed || undefined} value={draft ?? submitted}
+    onFocus={() => { original.current = submitted }}
+    onChange={e => setDraft(e.currentTarget.value)}
     onBlur={e => {
       const value = e.currentTarget.value.trim()
+      const retry = enter.current
+      enter.current = false
+      // A failed draft must not overwrite a refreshed title on incidental blur.
+      if (failed && !retry) return
       setDraft(undefined)
-      if (!value || value === submitted) return
+      setFailed(false)
+      if (!value || value === original.current || value === submitted) return
       const ticket = ++revision.current
       setPending(value)
-      void rename(value).finally(() => {
-        if (ticket === revision.current) setPending(undefined)
+      void rename(value,original.current).then(result => {
+        if (ticket !== revision.current) return
+        setPending(undefined)
+        if (!result.ok) {
+          setDraft(current => current ?? value)
+          setFailed(true)
+        }
       })
     }}
     onKeyDown={e => {
       if (ime.composing(e.nativeEvent)) return
-      if (e.key === 'Escape') e.currentTarget.value = submitted
+      if (e.key === 'Escape') {
+        e.currentTarget.value = submitted
+        setDraft(undefined)
+        setFailed(false)
+      }
+      if (e.key === 'Enter') enter.current = true
       if (e.key === 'Escape' || e.key === 'Enter') e.currentTarget.blur()
     }}/>
 }

@@ -235,6 +235,7 @@ footer { color:var(--muted); font-size:.9rem; border-top:1px solid var(--line); 
 .calendar-grid .event[data-detail="bar"] strong { visibility:hidden }
 
 .storage-error {
+  max-height:40vh; overflow:auto; overflow-wrap:anywhere; user-select:text;
   position:fixed; bottom:16px; left:50%; transform:translateX(-50%); z-index:100;
   background:#392439; border:1px solid #b66589; border-radius:12px; padding:.7rem 1rem;
   display:flex; align-items:center; gap:1rem; box-shadow:0 4px 22px #0006

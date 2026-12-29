@@ -45,7 +45,7 @@ for (const kind of ['body','start','end']) {
       await page.setViewportSize({width:1421,height:941})
       await views(page,'09:00 – 11:00')
       const old=await stored(page)
-      const prior=await page.evaluate(key=>window.dayflow['events:update'](key,{notes:'marker'}),id)
+      const prior=await page.evaluate(key=>window.dayflow['events:update'](key,{notes:'marker'},{notes:''}),id)
       expect(prior.ok).toBe(true)
       await expectGridLayout(page)
       await observe(app,page)

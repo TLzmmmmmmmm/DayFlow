@@ -47,13 +47,13 @@ export function TaskList({ ready,loadFailed,reload,tasks,add,rename,check,remove
               e.dataTransfer.effectAllowed = 'move'
               e.dataTransfer.setData('application/x-dayflow-task', task.id)
             }} onDragEnd={clearDrag}>⠿</span>
-          <Completion name={task.title} done={task.completed} save={v => task.repeat?recurring({action:'complete',date:today(),seed:task,done:v}):check(task.id,v)}/>
+          <Completion name={task.title} done={task.completed} save={v => task.repeat?recurring({action:'complete',date:today(),seed:task,done:v}):check(task,v)}/>
           {task.repeat?<button className="item-title task-instance" onClick={()=>edit({task})}>{task.title}</button>:
-            <TitleField label="Task name" title={task.title} rename={title => rename(task.id,title)}/>}
+            <TitleField label="Task name" title={task.title} rename={(title,expected) => rename(task,title,expected)}/>}
           {task.originalDate<task.planDate && <Carry task={task}/>}
           {(task.repeat||date>=today())&&<TaskRepeatButton task={task} open={()=>edit({task})}/>}
           <button aria-label={task.repeat?'Delete this task':'Delete task'} className="remove"
-            onClick={() => task.repeat?edit({task,remove:true}):remove(task.id)}>×</button>
+            onClick={() => task.repeat?edit({task,remove:true}):remove(task)}>×</button>
         </div>
       )}
     </div>

@@ -26,9 +26,9 @@ test('fresh profile is empty and exposes only validated planning operations', as
         api['events:create']({...draft,endMin:NaN}),
         api['events:create']({...draft,endMin:1}),
         api['events:create']({...draft,startMin:1.25}),
-        api['events:update'](crypto.randomUUID(),{title:'missing'}),
-        api['goals:delete']('invalid',[]),
-        api['goals:delete'](crypto.randomUUID(),['invalid']),
+        api['events:update'](crypto.randomUUID(),{title:'missing'},{title:'old'}),
+        api['goals:delete']('invalid',[] as never),
+        api['goals:delete'](crypto.randomUUID(),['invalid'] as never),
         api['settings:set']('../file' as 'timeFormat','24h'),
         api['import:inspect']('NO_EVENTS'),
         api['import:commit']('2027-01-05\n09:00-10:00 X','bad',{2:{action:'overwrite' as 'skip',basis:'invalid'}}),
@@ -75,7 +75,7 @@ test('committed tasks, overnight event, steps and progress survive a full proces
       if (!results.every(r => r.ok)) throw Error()
       const last = await api['goals:list']()
       if (!last.ok) throw Error()
-      await Promise.all(last.data[0].steps.slice(0,3).map(s => api['goals:setStepCompleted'](id,s.id,true)))
+      await Promise.all(last.data[0].steps.slice(0,3).map(s => api['goals:setStepCompleted'](id,s.id,true,false)))
     },bounds)
     const snapshot = () => page.evaluate(async ({date,next,start,end}) => {
       const api = window.dayflow
@@ -158,7 +158,7 @@ test('rapid edits preserve independent fields and never mix selected dates',asyn
       const id = task.data.id
       return Promise.all([
         ...Array.from({length:20},(_,i) => api['tasks:create']({planDate,title:'T'+i})),
-        api['tasks:update'](id,{title:'Renamed'}),api['tasks:setCompleted'](id,true),
+        api['tasks:update'](id,{title:'Renamed'},{title:task.data.title,planDate}),api['tasks:setCompleted'](id,true,{planDate,completed:false}),
         api['tasks:reorder'](planDate,[id],[id])
       ])
     },date!)
@@ -292,9 +292,9 @@ test('event CRUD crosses dates without leaking an old row and preserves ID until
       const created = await api['events:create']({title:'Day one',notes:'Keep',startMin:start,endMin:start+60})
       if (!created.ok) throw Error()
       const id = created.data.id
-      const updated = await api['events:update'](id,{title:'Day two',startMin:+moved,endMin:+moved+60})
+      const updated = await api['events:update'](id,{title:'Day two',startMin:+moved,endMin:+moved+60},{title:created.data.title,startMin:start,endMin:start+60})
       if (!updated.ok) throw Error()
-      return {id,start,moved:+moved,notes:updated.data.notes}
+      return {id,start,moved:+moved,seed:updated.data,notes:updated.data.notes}
     })
     expect(times.notes).toBe('Keep')
     const next = page.getByLabel('Next day')
@@ -310,7 +310,7 @@ test('event CRUD crosses dates without leaking an old row and preserves ID until
     await expect(block).toHaveAttribute('data-id',times.id)
     await expect(row).toHaveAttribute('data-start-min',String(times.moved))
     await expect(row).toContainText('Day two')
-    expect(await page.evaluate(async id => (await window.dayflow['events:delete'](id)).ok,times.id)).toBe(true)
+    expect(await page.evaluate(async seed => (await window.dayflow['events:delete'](seed.id,seed)).ok,times.seed)).toBe(true)
     await page.getByLabel('Previous day').click()
     await next.click()
     await expect(row).toHaveCount(0)

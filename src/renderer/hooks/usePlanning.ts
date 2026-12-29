@@ -1,7 +1,7 @@
 import type {SeriesCommand,TaskCommand} from '../../shared/schemas'
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import type { DateTime } from 'luxon'
-import type { Goal, Task, Result } from '../../shared/types'
+import type { Goal, GoalStep, Task, Result } from '../../shared/types'
 import type { EventDraft, ScheduleEvent } from '../../shared/schedule'
 import { bounds, today } from '../../shared/civil'
 import { latestOnly } from './latest'
@@ -66,7 +66,7 @@ export function usePlanning(date: DateTime<true>) {
 
   // Dispatch immediately, consume acknowledgements in submission order. An unrelated
   // refresh can be superseded without losing the entity confirmed by SQLite.
-  const save = useCallback(<T,>(request:Promise<Result<T>>, commit:Commit<T>) => {
+  const save = useCallback(<T,>(request:Promise<Result<T>>, commit:Commit<T>, draft?:string) => {
     requests.cancel()
     const epoch = feedbackEpoch.current
     setPendingWrites(n => n+1)
@@ -79,7 +79,10 @@ export function usePlanning(date: DateTime<true>) {
       if (!result.ok) setLastWrite('Save failed')
       else if (epoch === feedbackEpoch.current) setLastWrite('Saved')
       requests.cancel()
-      if (!result.ok) setError(result.error.message)
+      if (!result.ok) {
+        // The refreshed list may no longer contain the input (rollover or removal).
+        setError(draft ? result.error.message+' Unsaved title “'+draft+'”.' : result.error.message)
+      }
       else {
         const activeDay = current.current.toISODate()
         setData(previous => commit(previous ?? {fullyLoaded:false,day:activeDay,tasks:[],events:[],goals:[]},result.data))
@@ -115,6 +118,29 @@ export function usePlanning(date: DateTime<true>) {
       window.dispatchEvent(new Event('dayflow-resume'))
     return result
   }
+  // A blur can submit a rename just before the delete click. Carry forward only
+  // fields submitted here, never unrelated changes returned in the database row.
+  type PendingTask = {patch:Partial<Pick<Task,'title'|'completed'>>, result:Promise<Result<Task>>}
+  const taskWrites=useRef(new Map<string,Set<PendingTask>>())
+  function track(task:Task,write:PendingTask) {
+    const writes=taskWrites.current.get(task.id) ?? new Set<PendingTask>()
+    taskWrites.current.set(task.id,writes)
+    writes.add(write)
+    return write.result.finally(()=>{
+      writes.delete(write)
+      if(!writes.size)taskWrites.current.delete(task.id)
+    })
+  }
+  async function removeTask(task:Task) {
+    const expected={...task}
+    for(const write of [...taskWrites.current.get(task.id) ?? []]) {
+      const result=await write.result
+      if(!result.ok)return result
+      Object.assign(expected,write.patch)
+    }
+    return save(api['tasks:delete'](task.id,expected),view =>
+      ({...view,tasks:view.tasks.filter(t => t.id !== task.id)}))
+  }
   const eventSaved:Commit<ScheduleEvent> = (view,event) => {
     const {startMin,endMin} = bounds(view.day)
     const events = upsert(view.events,event)
@@ -149,7 +175,8 @@ export function usePlanning(date: DateTime<true>) {
   }
   function deleteEvent(id:string,seed=visible?.events.find(item=>item.id===id)) {
     if(seed?.repeat)return series({action:'delete',seed})
-    return save(api['events:delete'](id),view =>
+    if(!seed)return Promise.resolve({ok:false as const,error:{code:'EVENT_CONFLICT',message:'Event changed or was removed.'}})
+    return save(api['events:delete'](id,seed),view =>
       ({...view,events:view.events.filter(event => event.id !== id)}))
   }
   function onRangeChange(original:ScheduleEvent,startMin:number,endMin:number) {
@@ -208,22 +235,27 @@ export function usePlanning(date: DateTime<true>) {
       add:(title:string) => visible && current.current.toISODate() === day
         ? saveTask(api['tasks:create']({title,planDate:day}))
         : Promise.resolve({ok:false as const,error:{code:'NOT_READY',message:'Load tasks first.'}}),
-      rename:(key:string,name:string) => save(api['tasks:update'](key,{title:name}),taskSaved),
-      remove:(key:string) => save(api['tasks:delete'](key),view =>
-        ({...view,tasks:view.tasks.filter(t => t.id !== key)})),
-      check:(key:string,value:boolean) => saveTask(api['tasks:setCompleted'](key,value)),
+      rename:(task:Task,name:string,title:string) => track(task,{
+        patch:{title:name},
+        result:save(api['tasks:update'](task.id,{title:name},{title,planDate:task.planDate}),taskSaved,name)
+      }),
+      remove:removeTask,
+      check:(task:Task,value:boolean) => track(task,{
+        patch:{completed:value},
+        result:saveTask(api['tasks:setCompleted'](task.id,value,{planDate:task.planDate,completed:!value}))
+      }),
       reorder,recurring
     },
     goals:data?.goals ?? [],
     goalActions: {
-      remove:(goal:Goal) => save(api['goals:delete'](goal.id,goal.steps.map(step => step.id)),view =>
+      remove:(goal:Goal) => save(api['goals:delete'](goal.id,goal),view =>
         ({...view,goals:view.goals.filter(item => item.id !== goal.id)})),
       create:(name:string) => save(api['goals:create'](name),goalSaved),
-      rename:(key:string,name:string) => save(api['goals:rename'](key,name),goalSaved),
+      rename:(key:string,name:string,expected:string) => save(api['goals:rename'](key,name,expected),goalSaved,name),
       addStep:(g:string,name:string) => save(api['goals:addStep'](g,name),goalSaved),
-      renameStep:(g:string,k:string,name:string) => save(api['goals:renameStep'](g,k,name),goalSaved),
-      removeStep:(g:string,k:string) => save(api['goals:removeStep'](g,k),goalSaved),
-      check:(g:string,k:string,value:boolean) => save(api['goals:setStepCompleted'](g,k,value),goalSaved)
+      renameStep:(g:string,k:string,name:string,expected:string) => save(api['goals:renameStep'](g,k,name,expected),goalSaved,name),
+      removeStep:(g:string,step:GoalStep) => save(api['goals:removeStep'](g,step.id,step),goalSaved),
+      check:(g:string,k:string,value:boolean) => save(api['goals:setStepCompleted'](g,k,value,!value),goalSaved)
     }
   }
 }

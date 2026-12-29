@@ -60,7 +60,7 @@ export function verifyManage(dir:string){
    const old=ends().read(key)
    if(row.kind==='event'){
     const writer=openDatabase(path)
-    try{new PlanningService(writer).write(s=>s.events.update(detached.id,{notes:'changed'}))}finally{writer.close()}
+    try{new PlanningService(writer).write(s=>s.events.update(detached.id,{notes:'changed'},{notes:detached.notes}))}finally{writer.close()}
     assert.throws(()=>ends().remove(old))
    }
    const seed=ends().read(key)

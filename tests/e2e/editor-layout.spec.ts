@@ -18,8 +18,8 @@ test('M4 T18 long Chinese text, three panels, zoom, editor and narrow layout', a
       const id = result.data.id
       const steps = await api['goals:addStep'](id,'设计')
       await api['goals:addStep'](id,'发布')
-      if (steps.ok) await api['goals:setStepCompleted'](id,steps.data.steps[0].id,true)
-      await api['events:update']('a0000000-0000-4000-8000-000000000001',{title,notes:'检查实验结果并补充图表'})
+      if (steps.ok) await api['goals:setStepCompleted'](id,steps.data.steps[0].id,true,false)
+      await api['events:update']('a0000000-0000-4000-8000-000000000001',{title,notes:'检查实验结果并补充图表'},{title:'Machine Learning',notes:''})
     },long)
     await page.reload()
     const item = page.locator('.event').filter({hasText:long})

@@ -25,6 +25,10 @@ const snapshot=eventFields.extend({
   id:z.string(),completed:z.boolean(),colorKey:z.int(),createdAtMs:z.int(),updatedAtMs:z.int(),
   repeat:repeatInfo.optional()
 })
+export const ordinaryEvent=snapshot.omit({repeat:true}).extend({id})
+export type OrdinaryEvent=z.output<typeof ordinaryEvent>
+export const stepSnapshot=stepDraft.extend({id,sortOrder:z.int(),completedAtMs:z.int().nullable()})
+export const goalSnapshot=goalDraft.extend({id,steps:z.array(stepSnapshot),progress:z.number()})
 export const seriesCommand=z.discriminatedUnion('action',[
   z.strictObject({action:z.literal('repeat'),endDate:day.nullable().optional(),days,draft:eventDraft,seed:snapshot.optional()}),
   z.strictObject({action:z.literal('following'),choice,date:day,days,seed:snapshot,draft:eventDraft}),
@@ -39,6 +43,7 @@ const taskSnapshot=taskDraft.extend({
  id:z.string(),originalDate:day,sortOrder:z.int(),completed:z.boolean(),
  repeat:repeatInfo.optional()
 })
+export const ordinaryTask=taskSnapshot.omit({repeat:true}).extend({id})
 const base={date:day,seed:taskSnapshot}
 export const recurringTask=z.discriminatedUnion('action',[
  z.strictObject({action:z.literal('create'),endDate:day.nullable().optional(),date:day,planDate:day,days,title}),

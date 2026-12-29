@@ -8,11 +8,13 @@ export async function launchDayFlow(profile: string) {
   expect(existsSync(executablePath || entry), 'Build the DayFlow desktop entry first').toBe(true)
   const app = await electron.launch({
     executablePath,
-    args: [`--user-data-dir=${profile}`, ...(executablePath ? [] : [entry])]
+    args: ['--disable-gpu-shader-disk-cache',`--user-data-dir=${profile}`, ...(executablePath ? [] : [entry])]
   })
   try {
-    const actual = await app.evaluate(({ app }) => app.getPath('userData'))
+    const [actual,session] = await app.evaluate(({ app }) => [app.getPath('userData'),app.getPath('sessionData')])
+    expect(resolve(session)).toBe(resolve(profile))
     expect(resolve(actual)).toBe(resolve(profile))
+    console.log('Isolated Electron',await app.evaluate(()=>process.pid),actual,session)
     return app
   } catch (error) {
     await app.close()

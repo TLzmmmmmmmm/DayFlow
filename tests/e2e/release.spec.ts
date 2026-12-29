@@ -123,7 +123,7 @@ test('M5 T24 T25: step removal and idempotent completion',async ({},info)=>{
       const list=await api['goals:list']()
       if (!list.ok) throw Error()
       const goal=list.data.find(g=>g.title==='Project')!
-      const again=await api['goals:setStepCompleted'](goal.id,goal.steps[2].id,true)
+      const again=await api['goals:setStepCompleted'](goal.id,goal.steps[2].id,true,true)
       if (!again.ok) throw Error()
       return again.data
     })

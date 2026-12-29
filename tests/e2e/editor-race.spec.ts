@@ -140,7 +140,7 @@ test('M4-R01 competing title change rejects stale edit and preserves committed t
     const page=await app.firstWindow()
     await row(page).dblclick()
     await title(page).fill('My draft')
-    const result=await page.evaluate(key=>window.dayflow['events:update'](key,{title:'Committed'}),id)
+    const result=await page.evaluate(key=>window.dayflow['events:update'](key,{title:'Committed'},{title:'Machine Learning'}),id)
     expect(result.ok).toBe(true)
     await title(page).press('Enter')
     await expect(page.locator('dialog [role=alert]')).toContainText('changed')
