@@ -235,7 +235,6 @@ export function usePlanning(date: DateTime<true>) {
       ({...view,events:view.events.filter(event => event.id !== id)}))
   }
   function onRangeChange(original:ScheduleEvent,startMin:number,endMin:number) {
-    setSelected(original.id)
     setTimeError('')
     setError(previous => previous?.message === rangeConflict ? undefined : previous)
     if(original.repeat){

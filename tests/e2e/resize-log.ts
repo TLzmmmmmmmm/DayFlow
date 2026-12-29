@@ -35,12 +35,15 @@ export async function observe(app:ElectronApplication,page:Page) {
           from:(oldEvent?.start.getTime()??0)/60000,to:(oldEvent?.end.getTime()??0)/60000}))
     }
     let down = false
-    for (const name of ['pointerdown','mousedown','mousemove','mouseup'] as const) {
+    for (const name of ['pointerdown','pointermove','pointerup','pointercancel','mousedown','mousemove','mouseup'] as const) {
       document.addEventListener(name,e => {
-        if (name === 'mousemove' && !down) return
-        down = name !== 'mouseup'
+        if(name==='pointerdown'||name==='mousedown') down=true
+        if(!down)return
+        if(name==='mouseup'||name==='pointercancel')down=false
         const el = e.target as HTMLElement
-        trace.push({time:Date.now(),name,x:e.clientX,y:e.clientY,buttons:e.buttons,target:el.className,tag:el.tagName,handle:!!el.closest('.fc-event-resizer'),
+        trace.push({time:Date.now(),stamp:e.timeStamp,name,button:e.button,pointerId:'pointerId' in e?e.pointerId:null,
+          preview:document.querySelector('.fc-event-mirror .event time')?.textContent,
+          dpr:devicePixelRatio,x:e.clientX,y:e.clientY,buttons:e.buttons,target:el.className,tag:el.tagName,handle:!!el.closest('.fc-event-resizer'),
           hour:(document.querySelector('.fc-timegrid-slots tr')?.getBoundingClientRect().height??0)*4,
           focus:document.hasFocus(),mounted:fc.isConnected,
           scroll:fc.querySelector('.fc-timegrid-slots')?.closest('.fc-scroller')?.scrollTop,

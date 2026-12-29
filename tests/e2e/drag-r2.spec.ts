@@ -1,6 +1,7 @@
 import {test,expect,type Page,type TestInfo,type ElectronApplication} from '@playwright/test'
 import {appendFileSync} from 'node:fs'
-import {launchSample} from './fixtures'
+import {log,snapshot,trace as gesture,watch,writes,label} from './b21'
+import {testSQL,launchSample} from './fixtures'
 import {launchDayFlow} from './window'
 import {observe} from './resize-log'
 import {drag,expectGridLayout} from './drag'
@@ -123,32 +124,71 @@ for(const phase of ['before','during','release','after']){
  })
 }
 
-test('R2 alternating targets and seeded random grabs',async({},info)=>{
+for(const pattern of ['alternating','net','same','opposites']){
+test(pattern==='alternating'?'R2 alternating targets and seeded random grabs':'B08 rapid '+pattern,async({},info)=>{
  const profile=info.outputPath('alternate')
  let app=await launchSample(profile)
  try{
   const p=await app.firstWindow()
   await expect(block(p)).toBeVisible()
-  await instrument(app,p)
+  await watch(app,p)
+  const day=(await p.locator('.month [aria-pressed=true]').getAttribute('data-date'))!
+  const steps=[]
+  const negative=pattern==='opposites'&&process.env.DAYFLOW_B08_CONTROL==='1'
+  // Both real writes fail. An end-only oracle still sees the initial range.
+  if(negative)await testSQL(app,"CREATE TRIGGER skip_pair BEFORE UPDATE ON events BEGIN SELECT RAISE(ABORT,'negative control'); END")
   const starts=[Number(await row(p).getAttribute('data-start-min')),Number(await row(p,b).getAttribute('data-start-min'))]
   let random=116
-  for(let n=0;n<16;n++){
+  const count=pattern==='alternating'?16:pattern==='opposites'?2:17
+  for(let n=0;n<count;n++){
    random=(random*16807)%2147483647
-   const i=n%2,delta=n%4<2?1:-1
+   const i=pattern==='same'||pattern==='opposites'?0:n%2
+   const delta=pattern==='alternating'?(n%4<2?1:-1):pattern==='net'?(n%4<2?.5:-.5):(n%2===0?1:-1)
    const target=block(p,i?b:a)
    const height=(await target.boundingBox())!.height
    await drag(p,target,delta,undefined,(random/2147483647-.5)*(height-16))
+   const before=starts[i],duration=i?90:120
    starts[i]+=delta*60
-   await trace(p,info,'alternating '+n)
+   const data=await gesture(p)
+   const up=data.events.find(e=>e.name==='mouseup')
+   const record={sequence:n+1,id:i?b:a,before,duration,minutes:delta*60,expected:starts[i],
+     preview:up?.preview,release:up,...data}
+   log(info,record)
+   steps.push(record)
   }
+  await expect.poll(async()=>(await writes(app)).length).toBe(count)
+  const calls=await writes(app)
+  const timeline=steps.map((step,i)=>({...step,request:calls[i].args,result:calls[i].ok,
+    rejection:calls[i].error??null,persisted:calls[i].persisted}))
+  log(info,{timeline})
+  if(negative){
+    const final=(await snapshot(app)).events.find(e=>e.id===a)!
+    expect(final.start_min).toBe(starts[0])
+    expect(final.end_min).toBe(starts[0]+120)
+    console.log('B08 control: end-only check passed',final.start_min,calls.map(c=>c.ok))
+  }
+  for(const step of timeline){
+    const {sequence,id,before,expected,duration}=step
+    const patch={startMin:expected,endMin:expected+duration}
+    expect(step.result,'saved step '+sequence).toBe(true)
+    expect(step.request).toEqual([id,patch,{startMin:before,endMin:before+duration}])
+    expect(step.preview).toBe(label(day,expected,expected+duration))
+    expect(step.events.find(e=>e.name==='mousedown')?.id).toBe(id)
+    expect(step.decisions.some(d=>d.reason==='matched')).toBe(true)
+    expect(step.persisted).toEqual({id,start_min:expected,end_min:expected+duration})
+  }
+  const saved=await snapshot(app)
   for(let i=0;i<2;i++){
    const active=await app.firstWindow()
    await verify(active,starts[0])
    await verify(active,starts[1],b,90)
+   expect(await snapshot(app)).toEqual(saved)
    if(i===0){await app.close();app=await launchDayFlow(profile)}
   }
  }finally{await app.close()}
 })
+
+}
 
 test('R2 scroll while pressed uses the final live grid',async({},info)=>{
  const profile=info.outputPath('scroll')
@@ -183,7 +223,7 @@ test('R2 scroll while pressed uses the final live grid',async({},info)=>{
  }finally{await app.close()}
 })
 
-test('R2 one conflicting slot before mouseup is rejected exactly',async({},info)=>{
+for(const slots of [1,3])test(slots===1?'R2 one conflicting slot before mouseup is rejected exactly':'B12 three conflicting slots',async({},info)=>{
  const app=await launchSample(info.outputPath('conflict'))
  try{
   const p=await app.firstWindow()
@@ -194,12 +234,14 @@ test('R2 one conflicting slot before mouseup is rejected exactly',async({},info)
   await drag(p,block(p),1,async()=>{
    await app.evaluate(({BrowserWindow},point)=>{
     BrowserWindow.getAllWindows()[0].webContents.sendInputEvent({type:'mouseMove',...point})
-   },{x:Math.floor(box.x+box.width/2),y:Math.floor(box.y+box.height/2+hour*.75)})
-   await expect(p.locator('.fc-event-mirror time')).toHaveText('09:45 – 11:45')
+   },{x:Math.floor(box.x+box.width/2),y:Math.floor(box.y+box.height/2+hour*(1-slots/4))})
+   await expect(p.locator('.fc-event-mirror time')).toHaveText(slots===1?'09:45 – 11:45':'09:15 – 11:15')
   })
   const decisions=await p.evaluate(()=>Reflect.get(window,'dayflowDragProbe'))
-  await trace(p,info,'one slot interference')
-  expect(decisions).toContainEqual(expect.objectContaining({reason:'delta-mismatch',expected:3600000,actual:2700000}))
+  const extra=await p.evaluate(()=>Reflect.get(window,'resizeTrace').filter((e:MouseEvent&{name:string})=>e.name==='mousemove'&&!e.buttons))
+  await trace(p,info,slots+' slot interference')
+  expect(extra.length).toBeGreaterThan(0)
+  expect(decisions).toContainEqual(expect.objectContaining({reason:'delta-mismatch',expected:3600000,actual:slots===1?2700000:900000}))
   await expect(p.getByRole('alert')).toContainText('Drop position changed')
   await verify(p,start)
   expect(await app.evaluate(({ipcMain})=>Reflect.get(ipcMain,'resizeCalls')
