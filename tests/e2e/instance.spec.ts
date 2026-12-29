@@ -35,6 +35,37 @@ test('restore and focus the same editor, isolate profiles and skip migration',as
         const [win]=BrowserWindow.getAllWindows()
         return [win.isMinimized(),win.isFocused(),BrowserWindow.getAllWindows().length]
       })
+      // A background runner cannot assume Windows will transfer foreground
+      // ownership. Two processes can even report isFocused() simultaneously.
+      // Start one duplicate from a real foreground caller and require a handoff
+      // in both directions before exercising the background launch path.
+      if(process.platform==='win32'){
+        const otherFocused=()=>other.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].isFocused())
+        for(const app of [first,other]){
+          await app.evaluate(async({BrowserWindow})=>{
+            const win=BrowserWindow.getAllWindows()[0]
+            await new Promise<void>(resolve=>{
+              win.once('minimize',()=>resolve())
+              win.minimize()
+            })
+            win.restore()
+            win.show()
+            win.focus()
+          })
+        }
+        await expect.poll(state).toEqual([false,false,1])
+        await expect.poll(otherFocused).toBe(true)
+        const result=await other.evaluate(async(_,{profile,entry})=>{
+          const {spawn}:typeof import('node:child_process')=process.mainModule!.require('node:child_process')
+          const {once}:typeof import('node:events')=process.mainModule!.require('node:events')
+          const child=spawn(process.execPath,['--user-data-dir='+profile,...entry],{stdio:'ignore',windowsHide:true})
+          return {pid:child.pid,exit:await once(child,'exit')}
+        },{profile,entry:process.env.DAYFLOW_TEST_EXE?[]:[resolve('out/main/index.js')]})
+        console.log('foreground duplicate',result.pid)
+        expect(result.exit).toEqual([0,null])
+        await expect.poll(state).toEqual([false,true,1])
+        await expect.poll(otherFocused).toBe(false)
+      }
       // Migration starts with BEGIN IMMEDIATE. A second initializer could not
       // finish until we release this write lock.
       await first.evaluate(({app})=>{
