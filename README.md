@@ -1,20 +1,22 @@
-# DayFlow · v0.1.5
+# DayFlow · v0.1.6
 
-Windows 本地日计划工具。**正式构建 U01 已获批准并部署**。从桌面或开始菜单的 DayFlow 打开。历史 Preview 已结束，验收样例使用合成数据。
+Windows 本地日计划工具。**v0.1.6 已获批准并部署**。从桌面或开始菜单的 DayFlow 打开。历史 Preview 已结束，验收样例使用合成数据。
 
 勾选后，任务自动排到未完成任务下方。取消勾选后按当前手动顺序归位。只能在同组拖动排序，不能跨组拖动。顺延箭头位于 Repeat 左侧，删除按钮在最右侧。
 
-[操作与验收样例](docs/acceptance/v0.1.5.md) · [实现报告](docs/reports/v0.1.5.md) · [证据索引](docs/acceptance/evidence-manifest.json)
+[操作与验收样例](docs/acceptance/v0.1.6.md) · [实现报告](docs/reports/v0.1.6.md) · [证据索引](docs/acceptance/evidence-manifest.json)
 
 [R2 导入与复制样例](docs/acceptance/v0.1.4-R2.md) · R3 仅调整弹窗标题和放弃草稿确认框。默认选择 Keep editing。
 
-## v0.1.6-R1 验收版
+## Manage Series
 
-[Manage Series 复验指引](docs/acceptance/v0.1.6-R1.md) · [变更说明](docs/reports/v0.1.6-R1.md)。尚未正式部署。管理列表按今天显示规则，搜索也能找到未来名称。删除前请核对类型、时段或首次计划日及同名标识。Schema 4 升级前已脱离系列且没有来源记录的普通事件，删除系列后仍会独立保留。时间轴空白处单击默认创建 60 分钟事件，可跨午夜。右栏新增仍为 30 分钟。
+左下角的 Manage Series 分组列出仍有效的重复事件和任务。管理列表按今天显示规则，搜索也能找到未来名称。删除前请核对类型、时段或首次计划日及同名标识。Schema 4 升级前已脱离系列且没有来源记录的普通事件，删除系列后仍会独立保留。时间轴空白处单击默认创建 60 分钟事件，可跨午夜。右栏新增仍为 30 分钟。
 
 ## 编辑系列与重复任务
 
-事件和任务启用重复后，可在 Repeat ends 输入 YYYY-MM-DD 或用日历按钮选日，留空表示永久重复。截止日包括当天，跨日事件保留完整时长。已有常规实例点 End date 单独调整，先保存或放弃其他编辑。左下角 Series ends 可以找回已停止或没有常规实例的系列。延长或清空会恢复原规则，包括符合条件的历史日期。独立例外和删除记录仍保留。
+事件和任务启用重复后，可在 Repeat ends 输入 YYYY-MM-DD 或用日历按钮选日，留空表示永久重复。截止日包括当天，跨日事件保留完整时长。已有常规实例点 End date 单独调整，先保存或放弃其他编辑。在 Manage Series 点击系列主体可以修改截止日。符合条件的系列可延长或清空截止日，原规则将重新生效。
+
+点击垃圾桶并确认会永久终止该系列。今天、过去和所有已完成实例保留。明天起未完成的实例及能确认归属的未完成单次修改会取消。跨日事件按实际开始日判断。此操作无法撤销。
 
 事件可多选 Mo–Su，Only once 清空星期。将普通事件转为重复时，若所选星期不含原开始日，原事件仍保留。截止日不能早于首次匹配的开始日期。[历史 R7 样例](docs/acceptance/v0.1.4-R7.md)记录了边界用例。Stop repeating 需确认，保留历史、已完成项和独立例外。
 
@@ -24,7 +26,7 @@ Windows 本地日计划工具。**正式构建 U01 已获批准并部署**。从
 
 事件和任务只有从今天起、处于有效范围内的常规实例才提供后续编辑。实际改动后选择 This and following 并保存，如果有更晚生效的规则，默认聚焦 Until next change。该选项保留下一规则及其后的变更。All following 只替换当前有效的后续规则，保留停止日期与隐藏段。取消后草稿仍在。保全实例只能单次编辑，即使已经取消完成。没有改动时保存直接关闭。
 
-v0.1.5 沿用 SQLite Schema 4。不要用旧程序打开升级后的库。
+v0.1.6 首次启动会将 Schema 4 增量升级至 Schema 5。升级前请备份完整用户目录。不要用旧程序打开升级后的库。
 
 ## Quick Input
 
@@ -91,6 +93,6 @@ git diff --check
 
 使用干净检出和隔离数据执行交付验证，按[证据规范](docs/evidence-management.md)归档输出。Electron 测试使用临时配置。独立仓储测试会启动 Electron 子进程。测试需要可交互桌面，避免同时使用鼠标。打包采用 electron-builder NSIS，使用 better-sqlite3 自带的 x64 模块。应用构建输出位于 `out`，Windows 打包产物位于 `release`。
 
-已知限制包括未签名、拖动偶发偏差（R04 根因待查）、开发工具链安全警告和物理断网安装待验。不提供 AI Agent、原生日历连接、Insights 或专注统计。参见[历史 M5 实现报告](docs/reports/M5.md)、[规格](DayFlow_Development_Spec.md)和[计划](docs/superpowers/plans/2026-12-13-dayflow.md)。
+已知限制包括未签名、极短事件和额外鼠标输入下的拖动风险（见[拖动调查](docs/reports/v0.1.6-R2.md)）、开发工具链安全警告和物理断网安装待验。不提供 AI Agent、原生日历连接、Insights 或专注统计。参见[历史 M5 实现报告](docs/reports/M5.md)、[规格](DayFlow_Development_Spec.md)和[计划](docs/superpowers/plans/2026-12-13-dayflow.md)。
 
 [后续路线](futureDev.md) · [工作区管理](docs/workspace-management.md)
