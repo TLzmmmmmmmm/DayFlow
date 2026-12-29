@@ -38,9 +38,9 @@ export function AddTitle({label, add, disabled = false,children}: {children?:Rea
   </div>
 }
 
-type TitleProps = { label: string, title: string, rename: (title: string,expected:string) => Promise<Result<unknown>> }
+type TitleProps = { discard:()=>void, label: string, title: string, rename: (title: string,expected:string) => Promise<Result<unknown>> }
 
-export function TitleField({ label, title, rename }: TitleProps) {
+export function TitleField({ label, title, rename, discard }: TitleProps) {
   const ime = useComposition()
   const [draft,setDraft] = useState<string>()
   const [pending,setPending] = useState<string>()
@@ -49,31 +49,38 @@ export function TitleField({ label, title, rename }: TitleProps) {
   const original = useRef(submitted)
   // Focus may return before React paints the preceding blur.
   const inFlight = useRef<string | undefined>(undefined)
-  const [failed,setFailed] = useState(false)
+  // Only a conflict reply can advance this snapshot. Refocusing or refreshing
+  // the list does not mean the user reviewed another title.
+  const [conflict,setConflict] = useState<string>()
+  const failed = conflict !== undefined
   const enter = useRef(false)
   return <input {...ime.handlers} className="item-title" aria-label={label} title={title}
     aria-invalid={failed || undefined} value={draft ?? submitted}
-    onFocus={() => { original.current = inFlight.current ?? submitted }}
+    onFocus={() => { if (!failed) original.current = inFlight.current ?? submitted }}
     onChange={e => setDraft(e.currentTarget.value)}
     onBlur={e => {
       const value = e.currentTarget.value.trim()
       const retry = enter.current
       enter.current = false
       // A failed draft must not overwrite a refreshed title on incidental blur.
-      if (failed && !retry) return
+      if (failed && (!retry || inFlight.current !== undefined || !value)) return
       setDraft(undefined)
-      setFailed(false)
-      if (!value || value === original.current) return
+      if (!failed && (!value || value === original.current)) return
       const ticket = ++revision.current
       inFlight.current = value
       setPending(value)
-      void rename(value,original.current).then(result => {
+      const expected = conflict ?? original.current
+      void rename(value,expected).then(result => {
         if (ticket !== revision.current) return
         inFlight.current = undefined
         setPending(undefined)
         if (!result.ok && result.error.code==='TITLE_CONFLICT') {
           setDraft(current => current ?? value)
-          setFailed(true)
+          setConflict(result.error.currentTitle ?? expected)
+        } else if (!result.ok && failed) {
+          setDraft(current => current ?? value)
+        } else {
+          setConflict(undefined)
         }
       })
     }}
@@ -82,7 +89,8 @@ export function TitleField({ label, title, rename }: TitleProps) {
       if (e.key === 'Escape') {
         e.currentTarget.value = original.current
         setDraft(undefined)
-        setFailed(false)
+        if (failed) discard()
+        setConflict(undefined)
       }
       if (e.key === 'Enter') enter.current = true
       if (e.key === 'Escape' || e.key === 'Enter') e.currentTarget.blur()

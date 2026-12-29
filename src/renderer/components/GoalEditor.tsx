@@ -35,17 +35,17 @@ export function GoalEditor({ goals, initialId, actions }: Props) {
 function GoalDetail({goal, actions}: {goal: Goal, actions: Props['actions']}) {
   const {steps, progress:percent, id} = goal
   const dialog = useRef<HTMLDialogElement>(null)
-  const [confirmation,setConfirmation] = useState<Goal>()
+  const [confirmation,setConfirmation] = useState<ReturnType<Props['actions']['prepareRemoval']>>()
   const [deleting,setDeleting] = useState(false)
   async function remove() {
     if (!confirmation || deleting) return
     setDeleting(true)
-    await actions.remove(confirmation)
+    await confirmation.remove()
     dialog.current?.close()
     setDeleting(false)
   }
   return <section className="goal-detail panel">
-    <TitleField label="Goal name" title={goal.title} rename={(title,expected) => actions.rename(id,title,expected)}/>
+    <TitleField discard={()=>actions.discardTitle(id)} label="Goal name" title={goal.title} rename={(title,expected) => actions.rename(id,title,expected)}/>
     <div className="progress-summary">
       <span>{steps.filter(step => step.completedAtMs !== null).length} of {steps.length} steps</span>
       <strong>{percent}%</strong>
@@ -53,20 +53,20 @@ function GoalDetail({goal, actions}: {goal: Goal, actions: Props['actions']}) {
     <progress aria-label="Goal progress" value={percent} max={100}/>
     {steps.map(step => <div className="entry" key={step.id}>
       <Completion name={step.title} done={step.completedAtMs !== null} save={v => actions.check(id,step.id,v)}/>
-      <TitleField label="Step name" title={step.title}
+      <TitleField discard={()=>actions.discardTitle(step.id)} label="Step name" title={step.title}
         rename={(title,expected) => actions.renameStep(id,step.id,title,expected)}/>
       <button className="remove" aria-label="Delete step"
-        onClick={() => actions.removeStep(id,step)}>×</button>
+        onClick={() => actions.removeStep(goal,step)}>×</button>
     </div>)}
     <AddTitle label="Add step" add={title => actions.addStep(id,title)}/>
     <button className="delete-goal" onClick={() => {
-      setConfirmation(goal)
+      setConfirmation(actions.prepareRemoval(goal))
       dialog.current?.showModal()
     }}>Delete goal</button>
     <dialog className="event-editor confirm-goal" ref={dialog} aria-label="Delete goal"
       onCancel={e => { if (deleting) e.preventDefault() }}>
       <h2>Delete goal?</h2>
-      {confirmation && <p>“{confirmation.title}” and its {confirmation.steps.length} {confirmation.steps.length===1?'step':'steps'} will be removed.</p>}
+      {confirmation && <p>“{confirmation.title}” and its {confirmation.count} {confirmation.count===1?'step':'steps'} will be removed.</p>}
       <div className="editor-actions">
         <button disabled={deleting} onClick={() => dialog.current?.close()}>Cancel</button>
         <button disabled={deleting} className="confirm-delete" onClick={() => void remove()}>Delete</button>

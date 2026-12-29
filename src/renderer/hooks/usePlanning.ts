@@ -1,3 +1,4 @@
+import {progressPercent} from '../../shared/progress'
 import type {SeriesCommand,TaskCommand} from '../../shared/schemas'
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import type { DateTime } from 'luxon'
@@ -143,6 +144,58 @@ export function usePlanning(date: DateTime<true>) {
     return save(api['tasks:delete'](task.id,expected),view =>
       ({...view,tasks:view.tasks.filter(t => t.id !== task.id)}))
   }
+  function discardTitle(id:string) {
+    setError(previous=>previous?.titleId===id ? undefined : previous)
+  }
+
+  type GoalWrite = {goalId:string,result:Promise<Result<Goal>>} & (
+    {stepId?:string,title:string} | {stepId:string,done:boolean}
+  )
+  const goalWrites=useRef(new Set<GoalWrite>())
+  function trackGoal(write:GoalWrite) {
+    goalWrites.current.add(write)
+    return write.result.finally(()=>goalWrites.current.delete(write))
+  }
+
+  // Freeze the pending set when the user opens the confirmation, not when
+  // they confirm it. Replies can arrive while the dialog is still open.
+  function prepareRemoval(goal:Goal,target?:GoalStep) {
+    const writes=[...goalWrites.current].filter(w=>w.goalId===goal.id &&
+      (!target || w.stepId===target.id))
+    let title=goal.title
+    for(const w of writes)if(!w.stepId && 'title' in w)title=w.title
+    async function remove() {
+      const steps=goal.steps.map(step=>({...step}))
+      for(const write of writes) {
+        const result=await write.result
+        if(!result.ok)return result
+        if(!write.stepId)continue
+        const step=steps.find(s=>s.id===write.stepId)
+        if(!step)continue // An unseen addition must still fail the full comparison.
+        if('title' in write)step.title=write.title
+        else {
+          // SQLite assigns the timestamp. Never adopt the rest of a returned
+          // Step or Goal, which can include unrelated external edits.
+          const saved=result.data.steps.find(s=>s.id===step.id)
+          if(!saved || (saved.completedAtMs!==null)!==write.done) {
+            setError({message:'Step changed or was removed. Review the list and try again.'})
+            void refresh()
+            return
+          }
+          step.completedAtMs=saved.completedAtMs
+        }
+      }
+      if(target) {
+        const expected=steps.find(s=>s.id===target.id)!
+        return save(api['goals:removeStep'](goal.id,target.id,expected),goalSaved)
+      }
+      const expected={...goal,title,steps,progress:progressPercent(steps)}
+      return save(api['goals:delete'](goal.id,expected),view =>
+        ({...view,goals:view.goals.filter(item => item.id !== goal.id)}))
+    }
+    return {title,count:goal.steps.length,remove}
+  }
+
   const eventSaved:Commit<ScheduleEvent> = (view,event) => {
     const {startMin,endMin} = bounds(view.day)
     const events = upsert(view.events,event)
@@ -246,18 +299,23 @@ export function usePlanning(date: DateTime<true>) {
         patch:{completed:value},
         result:saveTask(api['tasks:setCompleted'](task.id,value,{planDate:task.planDate,completed:!value}))
       }),
-      reorder,recurring
+      reorder,recurring,discardTitle
     },
     goals:data?.goals ?? [],
     goalActions: {
-      remove:(goal:Goal) => save(api['goals:delete'](goal.id,goal),view =>
-        ({...view,goals:view.goals.filter(item => item.id !== goal.id)})),
+      prepareRemoval,discardTitle,
       create:(name:string) => save(api['goals:create'](name),goalSaved),
-      rename:(key:string,name:string,expected:string) => save(api['goals:rename'](key,name,expected),goalSaved,{id:key,name}),
+      rename:(key:string,name:string,expected:string) => trackGoal({
+        goalId:key,title:name,result:save(api['goals:rename'](key,name,expected),goalSaved,{id:key,name})
+      }),
       addStep:(g:string,name:string) => save(api['goals:addStep'](g,name),goalSaved),
-      renameStep:(g:string,k:string,name:string,expected:string) => save(api['goals:renameStep'](g,k,name,expected),goalSaved,{id:k,name}),
-      removeStep:(g:string,step:GoalStep) => save(api['goals:removeStep'](g,step.id,step),goalSaved),
-      check:(g:string,k:string,value:boolean) => save(api['goals:setStepCompleted'](g,k,value,!value),goalSaved)
+      renameStep:(g:string,k:string,name:string,expected:string) => trackGoal({
+        goalId:g,stepId:k,title:name,result:save(api['goals:renameStep'](g,k,name,expected),goalSaved,{id:k,name})
+      }),
+      removeStep:(goal:Goal,step:GoalStep) => prepareRemoval(goal,step).remove(),
+      check:(g:string,k:string,value:boolean) => trackGoal({
+        goalId:g,stepId:k,done:value,result:save(api['goals:setStepCompleted'](g,k,value,!value),goalSaved)
+      })
     }
   }
 }

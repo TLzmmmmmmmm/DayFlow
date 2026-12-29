@@ -24,7 +24,7 @@ export interface Goal {
 }
 
 type Handlers = import('../main/ipc/planning').Handlers
-export type Result<T> = {ok:true,data:T} | {ok:false,error:{code:string,message:string}}
+export type Result<T> = {ok:true,data:T} | {ok:false,error:{code:string,message:string,currentTitle?:string}}
 export type PlanningAPI = {
   [K in keyof Handlers]: (...args:Parameters<Handlers[K]>) => Promise<Result<Awaited<ReturnType<Handlers[K]>>>>
 }

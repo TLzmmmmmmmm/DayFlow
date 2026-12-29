@@ -104,7 +104,7 @@ export function registerPlanning(win:BrowserWindow, trusted:string, db:Database.
       } catch (error) {
         if(error instanceof RangeCapacity)return {ok:false,error:{code:'CAPACITY',message:'More than 20,000 events or tasks. Use a smaller range.'}}
         if (error instanceof TitleConflict) {
-          return {ok:false,error:{code:'TITLE_CONFLICT',
+          return {ok:false,error:{code:'TITLE_CONFLICT',currentTitle:error.current,
             message:'Title changed to “'+error.current+'”. Review it, then press Enter to retry or Esc to discard.'}}
         }
         if (error instanceof TaskConflict) {

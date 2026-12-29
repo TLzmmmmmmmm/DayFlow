@@ -9,7 +9,7 @@ import { useState,useRef } from 'react'
 import type { Planning } from '../hooks/usePlanning'
 import { AddTitle, TitleField, Completion } from './TitleFields'
 
-export function TaskList({ ready,loadFailed,reload,tasks,add,rename,check,remove,reorder,date,recurring }: Planning['checklist']) {
+export function TaskList({ ready,loadFailed,reload,tasks,add,rename,discardTitle,check,remove,reorder,date,recurring }: Planning['checklist']) {
   const [editing,edit]=useState<EditTask>()
   const [pattern,set]=useState<{days:number[],end:string}>({days:[],end:''})
   const {days,end}=pattern
@@ -49,7 +49,7 @@ export function TaskList({ ready,loadFailed,reload,tasks,add,rename,check,remove
             }} onDragEnd={clearDrag}>⠿</span>
           <Completion name={task.title} done={task.completed} save={v => task.repeat?recurring({action:'complete',date:today(),seed:task,done:v}):check(task,v)}/>
           {task.repeat?<button className="item-title task-instance" onClick={()=>edit({task})}>{task.title}</button>:
-            <TitleField label="Task name" title={task.title} rename={(title,expected) => rename(task,title,expected)}/>}
+            <TitleField discard={()=>discardTitle(task.id)} label="Task name" title={task.title} rename={(title,expected) => rename(task,title,expected)}/>}
           {task.originalDate<task.planDate && <Carry task={task}/>}
           {(task.repeat||date>=today())&&<TaskRepeatButton task={task} open={()=>edit({task})}/>}
           <button aria-label={task.repeat?'Delete this task':'Delete task'} className="remove"
