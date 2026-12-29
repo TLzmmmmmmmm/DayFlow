@@ -2,12 +2,12 @@
 
 ## Phase B-1 · 数据完整性与单实例
 
-Owner 已批准开发。实现与验证见[实施记录](reports/phase-b-1.md)，首次独立审查结论为 CONDITIONAL PASS。R1 已修复标题重试快照和 Step 连续修改后删除问题，等待 Independent Re-review。开发基线为 v0.1.6、Schema 5，Phase B 完成后统一发布 v0.1.7。
+Owner 已批准开发。实现与验证见[实施记录](reports/phase-b-1.md)，首次独立审查结论为 CONDITIONAL PASS。R1 已修复标题重试快照和 Step 连续修改后删除问题，Independent Review 和 Project Owner Approval 均为 APPROVED，批准基线为 6fe2065。开发基线为 v0.1.6、Schema 5，Phase B 完成后统一发布 v0.1.7。
 
 | 编号 | 当前范围 | 状态 |
 |---|---|---|
-| B1-01 | 按 UserData 获取单实例锁，复用已有窗口，隔离 Preview 和自动化环境 | 已实现，待独立审查 |
-| B1-02 | 普通 Event、Task、Goal、Step 事务内过期写入保护，顺延、删除、冲突草稿与快速操作验证 | 已实现，待独立审查 |
+| B1-01 | 按 UserData 获取单实例锁，复用已有窗口，隔离 Preview 和自动化环境 | 已批准 |
+| B1-02 | 普通 Event、Task、Goal、Step 事务内过期写入保护，顺延、删除、冲突草稿与快速操作验证 | 已批准 |
 
 本阶段保留升级与恢复管理规范。Owner 已排除日常自动备份、轮换、备份设置、完整 Settings、自动云端及异盘备份。以下 B05、B13 仅描述恢复验证及授权保存建议。测试启动参数仅用于降低本轮缓存积累，未实施 B01 自动清理。
 

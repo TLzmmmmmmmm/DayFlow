@@ -1,8 +1,12 @@
 # DayFlow Phase B-1 开发与验证报告
 
+## B-1 正式批准
+
+Project Owner 确认 Independent Review — APPROVED，Project Owner Approval — APPROVED。批准基线为 `6fe2065c6748d762f701eaae75f34adfbfb4f6dc`。B-1 已关闭，授权进入 B-2.1。当前正式版本及数据库仍为 v0.1.6、Schema 5。
+
 ## B-1-R1 · 定向修复与复审
 
-首次独立审查结论为 **CONDITIONAL PASS**。B1-01 和 B1-02 核心存储保护已通过。本轮仅调整标题冲突返回值、共用编辑组件和 Goal、Step 删除前的本地写入处理，等待 **Independent Re-review**。
+首次独立审查结论为 **CONDITIONAL PASS**。B1-01 和 B1-02 核心存储保护已通过。本轮仅调整标题冲突返回值、共用编辑组件和 Goal、Step 删除前的本地写入处理，复审与 Owner 验收结论见上方批准记录。
 
 - 基线为 `b0d672b8a29398a3d4697a638b1b968ce78ba267`，开发前已核对本地、GitHub 和指定分支。被测源码为 [7a8562a](https://github.com/TLzmmmmmmmm/DayFlow/commit/7a8562a352e39cad829c3204a7595c937de52752)，[查看本轮差异](https://github.com/TLzmmmmmmmm/DayFlow/compare/b0d672b8a29398a3d4697a638b1b968ce78ba267...codex/v0.1.7-engineering)。
 - 未修改单实例入口、存储仓库、迁移或依赖。原有测试断言全部保留，单实例测试另增加 Windows 前台交接检查。版本仍为 0.1.6，Schema 5。未部署、未合并 main、未创建标签、未进入 B-2。所有验证使用隔离 Profile 和合成数据。
