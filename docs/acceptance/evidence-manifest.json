@@ -724,6 +724,24 @@
       "created": "2026-12-28T18:16:19.573738-08:00",
       "verificationSummary": "Original installed-app run 24/25 and repeat 25/25. Both copies independently extracted and verified by SHA-256 and CRC. Same physical disk.",
       "installerSHA256": "eb53de9c95a924a63cd016b7183491f508c76b64e6e5ec19cb4a71542282faa4"
+    },
+    {
+      "milestone": "Phase B-1",
+      "scope": "Synthetic negative controls, first failures, source and unpacked Windows tests. No production deployment.",
+      "applicationCommit": "509affaa3c7637b104a6b362becf3b35464fa045",
+      "testedCommitSHA": [
+        "bf082c6a1f8e2acc366d26c04c39f3a8a8ae2bb9",
+        "9de0ead8365a9eb11142a166477e432596ad8a0e",
+        "509affaa3c7637b104a6b362becf3b35464fa045"
+      ],
+      "archiveFilename": "DayFlow-B1-509affa.zip",
+      "archiveLocation": "v0.1.7/DayFlow-B1-509affa.zip",
+      "sha256": "ecfa4da1b236040b63906a2149218012408e547d52b8e7d54b297269d8442d6a",
+      "archiveSizeBytes": 109899354,
+      "fileCount": 692,
+      "sourceBytes": 113278196,
+      "created": "2026-12-28T23:49:42.109906-08:00",
+      "verificationSummary": "Both same-disk copies passed CRC, independent extraction, file set and SHA-256 checks. Excludes Chromium profiles and databases."
     }
   ]
 }
