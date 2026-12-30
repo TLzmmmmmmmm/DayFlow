@@ -33,14 +33,16 @@ Owner 已批准开发。实现与验证见[实施记录](reports/phase-b-1.md)�
 
 ## Phase B-3.1 · 自动化测试工作区
 
-基于 072c15c，先单独登记 B-2.2-R1 批准，再实施 B02 和 B01。首次 Independent Review 为 CONDITIONAL PASS。R1 已修复两个 P2 问题，待 Independent Re-review。见[报告](reports/phase-b-3.1.md)和 [R1 复验](reports/phase-b-3.1-r1.md)及[命令和边界](workspace-management.md)。v0.1.6 和 Schema 5 不变。仅为开发工具。B10、B11 仍为 DEFERRED BY PROJECT OWNER，历史 Resize 失败尚未解决。
+基于 072c15c，先单独登记 B-2.2-R1 批准，再实施 B02 和 B01。首次 Independent Review 为 CONDITIONAL PASS。R1 已批准，Independent Review 为 APPROVED WITH KNOWN RISKS，Project Owner Approval 为 APPROVED。批准基线 01c602d4fc5744528e10be56f74e390bbfb19090。见[报告](reports/phase-b-3.1.md)和 [R1 复验](reports/phase-b-3.1-r1.md)及[命令和边界](workspace-management.md)。v0.1.6 和 Schema 5 不变。仅为开发工具。B10、B11 仍为 DEFERRED BY PROJECT OWNER，历史 Resize 失败尚未解决。
 
 Q1 仅放行本轮成功且证据已核验的空索引。Q2 未排除故障依赖时保护整个失败 Profile。Q3 中断仅报告，另行审批。Q7 不增加产品入口。Q4 保留最近两版正式安装器、Q5 永久保留既有正式验收证据并自动核验、Q6 对重复构建、历史安装器及 Preview 自动列候选并在发布时统一审批，均已批准，仅记录，留待 B-3.2。其余候选沿用原审批边界。
 
 ### B-3.1-R1
 
-- B31-R01 · P2。按尝试登记 Playwright 输出目录。仅关联已验证的目录和清单内文件，保留启动前失败材料，按集合统计保护数量与大小。
-- B31-R02 · P2。核对整轮退出码、Reporter 清单、重试序列和最终预期结果。无法解释的矛盾整轮保护。独立成功 Profile 仍按原规则处理。
+保留 B09、B12 历史输入及拖动风险。真实符号链接验证受权限限制，空索引清理收益有限。
+
+- B31-R01 · P2 · CLOSED。按尝试登记 Playwright 输出目录。仅关联已验证的目录和清单内文件，保留启动前失败材料，按集合统计保护数量与大小。
+- B31-R02 · P2 · CLOSED。核对整轮退出码、Reporter 清单、重试序列和最终预期结果。无法解释的矛盾整轮保护。独立成功 Profile 仍按原规则处理。
 - B-3.2 调查事项。分析测试工作区整体空间增长，分别核算 Profile、数据库及伴随文件、诊断、索引、编译结果、保留现场及归档的增长来源。当前空索引收益很小。此处仅登记调查，未启动 B-3.2，未扩大白名单或授权历史清理。
 
 ## B01 — Automated Test Profile Cleanup · P1
