@@ -29,7 +29,10 @@ export function register(profile:string,direct=false){
   const base={attempt,launch,worker:info.workerIndex,profile:relative(root,profile)}
   record('launch',{...base,direct,output:relative(root,output)})
   const fresh=!existsSync(profile)
-  if(fresh)mkdirSync(profile,{recursive:true})
+  if(fresh){
+    mkdirSync(output,{recursive:true})
+    mkdirSync(profile)
+  }
   record('claim',{...base,fresh,identity:identity(profile)})
   return {base,profile}
 }

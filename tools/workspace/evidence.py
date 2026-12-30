@@ -2,7 +2,7 @@
 import json, hashlib, os, stat, time
 from collections import Counter,defaultdict
 from pathlib import Path
-from windows import opened,safe_stat,process_status
+from windows import pinned,opened,safe_stat,process_status
 
 def stamp():
     return time.strftime('%Y-%m-%dT%H:%M:%S%z')
@@ -41,7 +41,7 @@ def inventory(run,hashes=False):
     data={}
     for path,s in files(run):
         rel=path.relative_to(run).as_posix()
-        if hashes and rel in ('index.json','seal.json','report.json','cleanup.jsonl','plan.json'):
+        if hashes and rel in ('index.json','seal.json','report.json','cleanup.jsonl','plan.json','receipt.json'):
             continue
         data[rel]={'bytes':s.st_size}
         if hashes:
@@ -85,7 +85,7 @@ def summarize(folder,meta):
         profiles=sorted({e['profile'] for e in launches})
         paths=[e['output'] for e in launches]
         reasons=[]
-        if result!='passed' or end.get('errors'):
+        if result!='passed' or end.get('expected')!='passed' or end.get('errors'):
             reasons.append('failed or uncertain attempt; cache relevance unknown')
         if any(e['direct'] for e in launches):
             reasons.append('direct Electron database harness')
@@ -106,7 +106,8 @@ def summarize(folder,meta):
     return dict(attempts=attempts,errors=errors,suite=suite,interrupted=bool(incomplete))
 
 def seal(run,meta):
-    summary=summarize(run,meta)
+    with pinned(run/'ledger'):
+        summary=summarize(run,meta)
     index=inventory(run,True)
     counts=Counter()
     evidence=set()

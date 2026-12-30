@@ -1,10 +1,11 @@
 """Managed Playwright execution. Only the live supervisor can authorize B01."""
 from pathlib import Path
-import json,os,sys,subprocess,uuid,shutil,time,platform,traceback
-from windows import Job,pinned,safe_stat
-from evidence import stamp,put,read,seal,verify,interrupted
+import json,os,sys,subprocess,uuid,re,time,platform,traceback
+from windows import Job,pinned,process_status
+from cache import ROOT,cleanup,receipt,check_report
+from evidence import digest,stamp,put,read,seal,verify,interrupted
 
-ROOT=Path.home()/'DayFlowTestRuns'
+
 REPO=Path(__file__).resolve().parents[2]
 
 def emit(data):
@@ -12,7 +13,7 @@ def emit(data):
 
 def audit(action,only=None):
     reports=[]
-    if not ROOT.exists():
+    if not os.path.lexists(ROOT):
         return reports
     with pinned(ROOT):
         for run in ROOT.iterdir():
@@ -20,19 +21,36 @@ def audit(action,only=None):
                 continue
             try:
                 with pinned(run):
+                    if not re.fullmatch('[0-9a-f]{32}',run.name):
+                        reports.append(dict(run=run.name,path=str(run),state='review',error='unregistered; not traversed'))
+                        continue
+                    if not os.path.lexists(run/'report.json') and os.path.lexists(run/'run.json'):
+                        pid=read(run/'run.json')['pid']
+                        if process_status(pid)=='active or reused' and action=='before':
+                            reports.append(dict(run=run.name,state='review',error='possibly active; not scanned'))
+                            continue
                     report=read(run/'report.json')
                     if report['run']!=run.name or report['state'] not in ('complete','protected'):
                         raise ValueError('unknown or incomplete end record')
-                    if action=='interrupted':
+                    if report['state']=='complete' and read(run/'receipt.json')['report.json']!=digest(run/'report.json'):
+                        raise ValueError('missing or damaged receipt')
+                    if action in ('before','interrupted'):
                         continue
                     if action=='verify':
-                        verify(run,report['deleted'])
+                        if report['state']=='complete':
+                            check_report(run,report)
+                        else:
+                            verify(run)
                         report['verified']=True
                     reports.append(report)
             except Exception as exc:
                 try:
                     with pinned(run):
+                        if action=='verify' and os.path.lexists(run/'seal.json'):
+                            verify(run)
                         report=interrupted(run)
+                        if action=='verify' and os.path.lexists(run/'seal.json'):
+                            report['evidenceIntact']=True
                 except Exception as unsafe:
                     report={'run':run.name,'path':str(run),'reasons':[str(unsafe)]}
                 report.update(state='review',error=str(exc))
@@ -60,11 +78,11 @@ def worker(cmd,log,job):
     return code
 
 def launch(args,dry=False,probe=False):
-    if any(a.startswith(('--output','--config','--reporter','--ui','--debug','--watch','--trace','-c')) for a in args):
+    if '--' in args or any(a.startswith(('--output','--config','--reporter','--ui','--debug','--watch','--trace','-c')) for a in args):
         raise ValueError('Managed runs allocate their own fresh output and reporter')
-    for item in audit('interrupted'):
-        print('Protected prior run',item['run'],item.get('error'))
-    if not ROOT.exists():
+    for item in audit('before'):
+        print('Protected prior run',item['run'],item.get('error'),item.get('files'),item.get('bytes'))
+    if not os.path.lexists(ROOT):
         with pinned(ROOT.parent):
             ROOT.mkdir(exist_ok=True)
     with pinned(ROOT):
@@ -74,6 +92,7 @@ def launch(args,dry=False,probe=False):
             return execute(run,args,dry,probe)
 
 def execute(run,args,dry,probe):
+    start=time.monotonic()
     (run/'ledger').mkdir()
     exe=os.environ.get('DAYFLOW_TEST_EXE')
     cmd=[os.environ['DAYFLOW_NODE'],str(REPO/'node_modules/@playwright/test/cli.js'),'test',*args,
@@ -91,10 +110,12 @@ def execute(run,args,dry,probe):
         with (run/'playwright.log').open('xb',buffering=0) as log:
             code=worker(cmd,log,job)
         meta.update(end=stamp(),exit=code,active=job.count())
-        put(run/'finished.json',meta)
-        report=dict(run=run.name,runs=1,path=str(run),state='review',testExit=code,
+
+        report=dict(passed=None,failed=None,retries=None,interrupted=1,protectedFiles=None,protectedBytes=None,
+                    freeDelta=None,cleanupSeconds=None,dry=dry,testSeconds=round(time.monotonic()-start,3),run=run.name,runs=1,path=str(run),state='review',testExit=code,
                     candidates=0,deleted=[],deletedDirectories=0,logicalBytes=0,errors=[],skips=[])
         try:
+            put(run/'finished.json',meta)
             if meta['active']:
                 raise ValueError('active job descendants')
             data=seal(run,meta)
@@ -106,14 +127,22 @@ def execute(run,args,dry,probe):
             if data['interrupted'] or code not in (0,1):
                 report['skips'].append('incomplete results or interruption')
             else:
-                report['state']='protected'
-                report['skips'].append('B02 retention only')
+                cleanup(run,data,job,report)
         except Exception as exc:
             traceback.print_exc()
             report['errors'].append(str(exc))
             report['state']='review'
-        put(run/'report.json',report)
-        emit(report)
+        report.update(deletedFiles=len(report['deleted']),skipped=len(report['skips']),
+                      totalSeconds=round(time.monotonic()-start,3))
+        try:
+            put(run/'report.json',report)
+            if report['state']=='complete':
+                put(run/'receipt.json',receipt(run))
+        except Exception as exc:
+            report['state']='review'
+            report['errors'].append(str(exc))
+        print('Workspace',report['state'],report['deletedFiles'],'files removed,',report['skipped'],'skipped')
+        emit({k:v for k,v in report.items() if k not in ('deleted','skips')})
         return code
     finally:
         job.close()
@@ -124,6 +153,15 @@ def main(argv):
         if sys.stdin.buffer.readline()!=b'go\n':
             return 2
         return subprocess.call(args,stdin=subprocess.DEVNULL)
+    if action=='selftest':
+        import unittest,checks
+        return int(not unittest.TextTestRunner(verbosity=2).run(
+            unittest.defaultTestLoader.loadTestsFromModule(checks)).wasSuccessful())
+    if action=='clean' and len(args)==1 and re.fullmatch('[0-9a-f]{32}',args[0]):
+        reports=audit('verify',args[0])
+        emit(dict(run=args[0],deletedFiles=0,state='closed or unknown; no replay',
+                  verified=bool(reports and reports[0].get('verified'))))
+        return int(not reports or not reports[0].get('verified'))
     if action in ('run','dry-run','probe','clean'):
         return launch(args,action=='dry-run',action=='probe')
     if action not in ('scan','verify','interrupted'):
