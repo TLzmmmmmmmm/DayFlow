@@ -40,6 +40,28 @@ node tools/workspace.mts probe -g "flaky|twice" --retries=2
 - 清理时先核对本轮注册、实际 Profile、尝试结果、进程树、共享依赖和证据哈希。仅当前监督进程有一次授权。文件清单、目录身份、内容或锁异常时跳过或中止。只允许自动处理符合[报告](reports/phase-b-3.1.md)全部条件的 4 个空索引，不删目录、数据库及其伴随文件、图形缓存、未知文件、历史目录、安装环境、Preview、个人资料或归档。
 - 中断后保留原路径，运行 interrupted 查看文件数量、逻辑字节、可疑数据库与证据、可查询的 PID 和异常。进程状态可能未知或 PID 已复用，盘点遇到不安全对象会提前停止，计数仅为已读部分。检查最后一对 begin/done、回执及清单，未封存的现场先人工核实。未经 Owner 另行批准不得清理，复测分配新 ID。
 
+## B-3.2 只读命令
+
+从仓库根在 Windows 本地 NTFS 卷运行。使用与 B-3.1 相同的 Node 和 Python 配置，本轮实测 Python 3.14。运行器独立于 Playwright。默认输出到 %USERPROFILE%/DayFlowAudits 下的新 UUID 目录，不将该输出根纳入被审计集合。禁用历史删除、移动、改名与自动修复。合成专项只写本次独立目录。
+
+~~~powershell
+npm run release:audit -- size
+npm run release:audit -- size runs
+npm run release:audit -- size repo archive primary mirror
+npm run release:audit -- compare <旧快照ID> <新快照ID>
+npm run release:audit -- quick
+npm run release:audit -- full
+npm run release:audit -- restore
+npm run release:audit -- candidates
+npm run release:audit -- test
+~~~
+
+- size 省略参数时盘点全体，参数为已登记别名，另有 installed、personal、preview、deploy115、deploy116、recovery、lab、updater、labUpdater。只在已知临时根直接列举符合项目命名规则的条目。不得传任意系统或私人目录。compare 使用终端打印的两个 size 或 candidates 目录名，尖括号整体替换。应使用相同范围与分类版本，结果为新减旧。
+- 每轮控制台末行及 public.json 为摘要。sizes.json 提供分类、物理去重、目录、运行样本及估算。private.json.gz 保存完整文件身份、跳过原因、登记与受控重复项。只读目录记录通过卷号与 NTFS 文件 ID 去重，分配长度为系统报告值，目录、文件系统开销、额外流、压缩与同时写入均可能影响真实占用。扫描不冻结工作区。遇到重解析点、卷变化和访问错误时检查跳过项，不能把部分盘点当作完整授权。
+- candidates 重新全量盘点和验证 Evidence，另写 candidates.json。四类按文件分配，按逻辑字节去重汇总。KEEP 保留，BLOCKED 禁止，REVIEW 待查，CANDIDATE 仅提交审批。执行授权恒为 false。文件内容重复仅核对登记安装器、已知开发解包构建与受控归档材料，禁止为全盘查重读取个人库。
+- 当前仅三组已登记的生成目录可进行精确树比对。保留其中最新一份。新版本、不同文件清单、独有数据、链接、活动程序、恢复不足等均不能自动成为候选。正式发布时重新生成清单，逐项比对候选及保留副本的路径、文件 ID、大小、哈希、锁、进程、快捷方式与回放依赖。旧清单失效或仍有疑问就暂停并重新审批。没有删除子命令。
+- 当前保留 v0.1.6 与 v0.1.5-U01 的正式安装器。仅在 v0.1.7 正式批准并完成部署验证后，更新身份登记和目标为 v0.1.7 与 v0.1.6。独立回退依赖及唯一资源继续保护，不按数量淘汰。生成报告本身也占空间，避免无必要重复全扫。
+
 ## 正式发布
 
 - 冻结构建提交、批准快照及安装器完整 SHA-256，核对已验收原包。同名同版本也须区分修订。已批准长期保留最新及上一正式版本安装器，自动化留待 B-3.2。历史程序源码、标签、部署记录及必要恢复材料独立保留。

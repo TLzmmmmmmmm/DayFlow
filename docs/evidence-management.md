@@ -17,6 +17,15 @@ M4 合并前开始执行，M5 及后续阶段沿用。每次发布先冻结被�
 
 归档按运行分层保留日志、尝试索引、用例附件和可用轨迹。数据库与 Chromium Profile 留在原受管现场，按索引核验，不进入 Git 或常规 ZIP。Q5 已批准永久保留既有正式验收证据并自动核验，本阶段未实施历史档案自动处理。
 
+## B-3.2 历史核验
+
+现有正式验收证据永久保留。命令和私有目录见[工作区规范](workspace-management.md)。发布时必须先完成双份归档及完整验证，再进入候选审批。普通 E2E 启动不触发任何历史核验。
+
+- quick 适合开发。比对批准基线与 HEAD 中的历史前缀、阶段及提交、独立文件身份、归档长度与整包 SHA-256，检查索引、成员清单和资源上限。B-3.2 起追加的归档即使在 quick 下也逐成员核验。由于仍需读取两份 ZIP，快速模式也有磁盘开销。
+- full 在此基础上逐成员流式核验两份 CRC 和 SHA-256。restore 再为每份抽取一个成员，独立生成文件名并复算哈希，核对 U01 的迁移对象及 Git 文本。两者都不以历史 source 路径作为提取目标。verification.json 给出每条身份和错误，catalog.json 是私有成员清单。review 是 Git 历史中归档首次登记提交，不代表补签人工批准。首版、修订、部署分别查验。
+- 支持裸数组、files 包装和历史 workspace、approvedCommit、applicationCommit、snapshotCommit 等字段。历史成员数不含 index.json。每份普通归档上限为 2 GiB，中央目录与索引各 32 MiB，至多 20,000 项，单项 512 MiB，展开合计 2 GiB，超过 1 MiB 的成员限制压缩比。超限需人工评估，禁止绕开检查。Phase 0 的 RunMaterials 单独按已验证的 41 个对象读取。
+- 失败时查看 CLI 退出码和本轮私有 error.json 或 verification.json。先保护两份原件、映射及 Git 历史，分别复查另一副本和批准记录。缺少磁盘、路径权限、对应提交或快照身份时先补齐调查。工具不覆盖、重建或移除历史材料。新增记录须保持旧数组前缀和原索引，归档入库前另做双份独立完整解压比对。
+
 ## 查找和恢复
 
 [清单](acceptance/evidence-manifest.json) 中的 archiveLocation 分别相对于 locationBase 和 backupBase。先在 Windows 展开环境变量，再拼接相对路径。两份均在本机不同目录，尚无跨盘容灾。路径与 Git、安装目录、业务数据库分离。校验 ZIP 的 SHA-256 后在短路径临时目录解压，不要覆盖工作树。

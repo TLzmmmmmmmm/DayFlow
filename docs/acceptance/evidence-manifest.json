@@ -846,6 +846,22 @@
       "sourceBytes": 89909901,
       "created": "2026-12-30T11:21:11.918705-08:00",
       "verificationSummary": "Both same-disk copies passed CRC, independent extraction, file set and SHA-256 checks. Excludes Chromium profiles and databases."
+    },
+    {
+      "milestone": "Phase B-3.2",
+      "scope": "Read-only workspace snapshots, dual archive verification, recovery samples and approval inventory. No release cleanup.",
+      "applicationCommit": "f590ff77c9077d3196bff1254f79acdd2c767bb4",
+      "testedCommitSHA": [
+        "f590ff77c9077d3196bff1254f79acdd2c767bb4"
+      ],
+      "archiveFilename": "DayFlow-B32-f590ff7.zip",
+      "archiveLocation": "v0.1.7/DayFlow-B32-f590ff7.zip",
+      "sha256": "39648a2108d13a531d21a2241454057d47f532153a93f4c661a9780ae6df784c",
+      "archiveSizeBytes": 296171,
+      "fileCount": 156,
+      "sourceBytes": 932115,
+      "created": "2026-12-30T13:04:12.960131-08:00",
+      "verificationSummary": "Both same-disk copies passed CRC, independent extraction, file set and SHA-256 checks. Excludes Chromium profiles and databases."
     }
   ]
 }
