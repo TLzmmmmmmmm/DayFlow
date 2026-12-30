@@ -84,4 +84,4 @@ Windows 解包 package 首轮 **148/148**。筛选参数为 `a05.spec rollover.s
 
 ## 交付状态
 
-历史 Preview、安装器、部署备份和验收证据原样保留。未操作正式环境及个人库，未创建新 Preview、合并 main、创建 Tag 或启动 B-3.2。等待 Independent Review。
+历史 Preview、安装器、部署备份和验收证据原样保留。未操作正式环境及个人库，未创建新 Preview、合并 main、创建 Tag 或启动 B-3.2。首次 Independent Review 为 CONDITIONAL PASS。两项 P2 修复及冻结验证见 [B-3.1-R1](phase-b-3.1-r1.md)。
