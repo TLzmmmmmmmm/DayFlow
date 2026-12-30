@@ -1,4 +1,4 @@
-import {expect,test} from '@playwright/test'
+import {expect,test} from '../managed'
 import {launchDayFlow} from './window'
 
 test('F115 mixed groups, persisted slots, motion and carry layout',async({},info)=>{

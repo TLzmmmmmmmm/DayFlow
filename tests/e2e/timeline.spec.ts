@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { test, expect } from '../managed'
 import { launchSample } from './fixtures'
 
 test('fit, zoom and scroll retain six timed events', async ({}, info) => {

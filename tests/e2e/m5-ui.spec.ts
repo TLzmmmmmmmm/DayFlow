@@ -1,4 +1,4 @@
-import {test,expect,type Locator} from '@playwright/test'
+import {test,expect,type Locator} from '../managed'
 import {launchSample} from './fixtures'
 
 test.use({trace:'retain-on-failure'})

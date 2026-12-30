@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test'
+import {test,expect} from '../managed'
 import {launchDayFlow} from './window'
 
 test('Quick Input guards, atomic import and Q110',async({},info)=>{

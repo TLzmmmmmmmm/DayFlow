@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test'
+import {test,expect} from '../managed'
 import {launchDayFlow} from './window'
 
 test('task groups preserve manual slots across views and restart',async({},info)=>{

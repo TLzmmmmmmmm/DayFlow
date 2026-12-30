@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from '../managed'
 import { launchSample } from './fixtures'
 
 test('Tasks and To do list share untimed entries, ordering and dates', async ({}, info) => {

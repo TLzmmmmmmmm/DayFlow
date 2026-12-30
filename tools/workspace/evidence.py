@@ -48,6 +48,120 @@ def inventory(run,hashes=False):
             data[rel]['sha256']=digest(path)
     return data
 
+def consistency(meta,suites,attempts,errors):
+    issues=[]
+    if errors:
+        issues.append('global reporter error')
+    if not attempts:
+        issues.append('no registered attempts')
+    if len(suites)!=1:
+        return issues+['missing or duplicate suite result']
+    suite=suites[0]
+    status=suite.get('status')
+    if status not in ('passed','failed'):
+        issues.append('unknown or interrupted suite')
+    elif meta.get('exit')!=int(status=='failed'):
+        issues.append('process exit disagrees with suite status')
+    if Counter(suite.get('attempts',[]))!=Counter(a['id'] for a in attempts):
+        issues.append('reporter attempt roster mismatch')
+    groups=defaultdict(list)
+    for a in attempts:
+        start=a['start']
+        if start:
+            groups[start['test'],start['repeat']].append(a)
+    if Counter(map(tuple,suite.get('tests',[])))!=Counter(groups.keys()):
+        issues.append('planned test roster mismatch')
+    unexpected=False
+    for group in groups.values():
+        group.sort(key=lambda a:a['start']['retry'])
+        if [a['start']['retry'] for a in group]!=list(range(len(group))):
+            issues.append('incomplete retry sequence')
+        for a in group:
+            end=a['end']
+            result=end.get('status')
+            expected=end.get('expected')
+            if expected not in ('passed','failed','skipped') or (result=='passed' and end.get('errors')):
+                issues.append('invalid attempt outcome: '+a['id'])
+            if a is group[-1]:
+                unexpected |= result!=expected
+    if status=='failed' and not unexpected and not errors:
+        issues.append('failed suite without unexpected final outcome')
+    if status=='passed' and unexpected:
+        issues.append('passed suite with unexpected final outcome')
+    return issues
+
+
+def associate(run,summary,index):
+    # Never open, resolve or stat a reported path. Match only against the
+    # inventory already obtained by the handle-pinned, non-following walk.
+    outputs=defaultdict(set)
+    for name in index:
+        parts=name.split('/')
+        if parts[0]=='out' and len(parts)>=3:
+            outputs[parts[1]].add(name)
+    owners=defaultdict(set)
+    logs=defaultdict(set)
+    for a in summary['attempts']:
+        a['associationIssues']=[]
+        for raw in a['outputs']:
+            p=Path(raw)
+            if (not isinstance(raw,str) or str(p)!=raw or len(p.parts)!=2 or
+                p.parts[0]!='out' or p.name=='..' or os.path.isreserved(p.name)):
+                a['associationIssues'].append('unsafe output claim')
+                continue
+            owners[p.name.casefold()].add(a['id'])
+        for event in a['launches']:
+            logs[event['launch']].add(a['id'])
+
+    assigned=set()
+    for a in summary['attempts']:
+        issues=a['associationIssues']
+        owned=set()
+        if len(a['outputs'])!=1 or not a['workerMatch']:
+            if a['end'].get('status')!='skipped':
+                issues.append('missing, inconsistent or ambiguous output registration')
+        else:
+            name=Path(a['outputs'][0]).name
+            if owners[name.casefold()]=={a['id']} and not issues:
+                owned.update(outputs.get(name,()))
+            else:
+                issues.append('unverified or shared output')
+        lookup={str(run/p):p for p in owned}
+        a['attachmentFiles']=[]
+        a['attachmentKinds']=[]
+        for attachment in a['end'].get('attachments',[]):
+            raw=attachment.get('path')
+            if raw is None:
+                if 'inlineBase64' not in attachment:
+                    issues.append('attachment without a file path or inline data')
+                continue
+            matched=lookup.get(raw.replace('/','\\')) if isinstance(raw,str) else None
+            if not matched:
+                issues.append('attachment outside verified output or absent from inventory')
+            else:
+                a['attachmentFiles'].append(matched)
+                if attachment.get('name')=='trace':
+                    a['attachmentKinds'].append('trace')
+                if attachment.get('contentType','').startswith('image/'):
+                    a['attachmentKinds'].append('screenshot')
+        assigned.update(owned)
+        owned.update(e['record'] for e in a['records'])
+        for e in a['launches']:
+            name='ledger/'+e['launch']+'.jsonl'
+            if len(logs[e['launch']])!=1:
+                issues.append('shared launch id')
+            elif name in index:
+                owned.add(name)
+        a['files']=sorted(owned)
+        if issues:
+            a['protected'].append('unverified evidence ownership')
+            summary['issues'].append(a['id']+': '+', '.join(issues))
+    summary['unassignedFiles']=sorted(set().union(*outputs.values())-assigned)
+    if summary['unassignedFiles']:
+        summary['issues'].append('unassigned attempt files retained')
+    summary['interrupted']=bool(summary['issues'])
+
+
 def summarize(folder,meta):
     by_id=defaultdict(list)
     suite=[]
@@ -63,7 +177,7 @@ def summarize(folder,meta):
             errors.append(entry)
         else:
             by_id[entry['attempt']].append(entry)
-    incomplete=len(suite)!=1 or suite[0]['status'] not in ('passed','failed') or bool(errors) or not by_id
+    issues=[]
     attempts=[]
     for key,events in by_id.items():
         kinds=defaultdict(list)
@@ -73,17 +187,24 @@ def summarize(folder,meta):
         start=kinds['begin'][0] if kinds['begin'] else {}
         result=end.get('status','unknown')
         messages=json.dumps(end.get('errors',[]))
-        if (len(kinds['begin'])!=1 or len(kinds['end'])!=1 or result not in ('passed','failed','timedOut')
-            or ('worker process exited' in messages.lower() or 'worker process crashed' in messages.lower()) or any(e['worker']!=start.get('worker') for e in events)):
-            incomplete=True
+        worker_match=all(e.get('worker')==start.get('worker') for e in events)
+        if len(kinds['begin'])!=1 or len(kinds['end'])!=1 or not worker_match:
+            issues.append('missing, duplicate or mismatched attempt records: '+key)
+        if result not in ('passed','failed','timedOut','skipped'):
+            issues.append('incomplete attempt: '+key)
+        if 'worker process exited' in messages.lower() or 'worker process crashed' in messages.lower():
+            issues.append('worker crash: '+key)
         if start:
             raw=json.dumps([meta['run'],start['test'],start['retry'],start['repeat']],separators=(',',':'))
             if hashlib.sha256(raw.encode()).hexdigest()!=key or any(
                 start[k]!=end.get(k) for k in ('test','retry','repeat','worker','parallel','location')):
-                incomplete=True
+                worker_match=False
+                issues.append('attempt identity mismatch: '+key)
         launches=kinds['launch']
         profiles=sorted({e['profile'] for e in launches})
-        paths=[e['output'] for e in launches]
+        paths=[e['output'] for e in launches+kinds['output']]
+        if not kinds['output'] and result=='passed':
+            issues.append('missing output registration: '+key)
         reasons=[]
         if result!='passed' or end.get('expected')!='passed' or end.get('errors'):
             reasons.append('failed or uncertain attempt; cache relevance unknown')
@@ -99,30 +220,31 @@ def summarize(folder,meta):
             if any(e['profile']!=launch['profile'] for e in related) or len({
                 e['pid'] for e in related if 'pid' in e})!=1:
                 reasons.append('profile or process mismatch')
+        if result=='passed' and launches and not any(e['direct'] for e in launches) and any(
+            reason.startswith(('missing ','profile or process mismatch')) for reason in reasons):
+            issues.append('incomplete launch records: '+key)
         if not launches:
             reasons.append('no managed launch')
-        attempts.append(dict(records=[{'record':e['record']} for e in events],id=key,start=start,end=end,profiles=profiles,outputs=sorted(set(paths)),
+        attempts.append(dict(workerMatch=worker_match,records=[{'record':e['record']} for e in events],id=key,start=start,end=end,profiles=profiles,outputs=sorted(set(paths)),
              launches=launches,claims=kinds['claim'],opened=kinds['opened'],exits=kinds['exit'],protected=reasons))
-    return dict(attempts=attempts,errors=errors,suite=suite,interrupted=bool(incomplete))
+    issues.extend(consistency(meta,suite,attempts,errors))
+    return dict(attempts=attempts,errors=errors,suite=suite,issues=issues,interrupted=bool(issues))
 
 def seal(run,meta):
     with pinned(run/'ledger'):
         summary=summarize(run,meta)
     index=inventory(run,True)
+    associate(run,summary,index)
     counts=Counter()
     evidence=set()
     for a in summary['attempts']:
         end=a['end']
         counts[end.get('status','unknown')]+=1
         counts['retries']+=int(end.get('retry',0)>0)
-        locations=[p.replace('\\','/')+'/' for p in a['outputs']]
-        locations.extend(e['record'] for e in a['records'])
-        locations.extend('ledger/'+e['launch']+'.jsonl' for e in a['launches'])
-        artifacts=[p for p in index if p.startswith(tuple(locations))]
-        a['files']=artifacts
+        artifacts=a['files']
         if a['protected']:
             evidence.update(artifacts)
-            evidence.update(['run.json','finished.json','playwright.log'])
+            evidence.update(index.keys() & {'run.json','finished.json','playwright.log'})
         a['missing']={}
         a['inputSource']=a['start'].get('location','worker did not start')
         for kind,suffix,why in [('trace',('.zip',),'no trace emitted or process ended before flush'),
@@ -130,8 +252,10 @@ def seal(run,meta):
             ('video',('.webm','.mp4'),'not requested by this test'),
             ('database',('.sqlite','.db'),'no database created or launch incomplete'),
             ('diagnostics',('.jsonl',),'no instrumented window or output')]:
-            if not any(p.endswith(suffix) for p in artifacts):
+            if kind not in a['attachmentKinds'] and not any(p.lower().endswith(suffix) for p in artifacts):
                 a['missing'][kind]=why
+    if summary['interrupted']:
+        evidence.update(index)
     payload=dict(meta=meta,files=index,counts=counts,protectedFiles=len(evidence),
                  protectedBytes=sum(index[p]['bytes'] for p in evidence),**summary)
     put(run/'index.json',payload)

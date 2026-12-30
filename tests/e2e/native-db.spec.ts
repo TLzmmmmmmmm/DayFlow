@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
-import { expect, test } from '@playwright/test'
+import { expect, test } from '../managed'
 import { launchDayFlow } from './window'
 
 // These statements run via the test driver, never as part of normal app startup.

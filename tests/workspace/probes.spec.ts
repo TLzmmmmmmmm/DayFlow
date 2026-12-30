@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test'
+import {test,expect} from '../managed'
 import {launchDayFlow} from '../e2e/window'
 import {writeFileSync,mkdirSync,statSync} from 'node:fs'
 
@@ -40,3 +40,30 @@ for(const name of ['pass','regenerate','flaky','twice','always','teardown','time
     })
   })
 }
+
+async function earlyFailure(info:import('@playwright/test').TestInfo){
+  writeFileSync(info.outputPath('input.json'),JSON.stringify({test:info.testId,retry:info.retry,worker:info.workerIndex}))
+  // A synthetic 1px image, not a capture of an Electron window.
+  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=','base64')
+  const path=info.outputPath('synthetic.png')
+  writeFileSync(path,png)
+  await info.attach('synthetic screenshot',{path,contentType:'image/png'})
+  throw Error('synthetic pre-launch failure')
+}
+
+test.describe('early setup',()=>{
+  test.beforeEach(async({},info)=>earlyFailure(info))
+  test('preparation',()=>{})
+})
+const broken=test.extend<{broken:boolean}>({
+  broken:async({},use,info)=>{
+    await earlyFailure(info)
+    await use(true)
+  }
+})
+broken('early fixture',async({broken})=>{expect(broken).toBe(true)})
+test('early body',async({},info)=>earlyFailure(info))
+test('declared failure',async()=>{
+  test.fail()
+  throw Error('intentional expected failure')
+})

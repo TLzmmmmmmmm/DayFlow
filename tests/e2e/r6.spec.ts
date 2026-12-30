@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test'
+import {test,expect} from '../managed'
 import {launchDayFlow} from './window'
 test('R6 end date management remains accessible without an occurrence',async({},info)=>{
  const app=await launchDayFlow(info.outputPath('profile'))

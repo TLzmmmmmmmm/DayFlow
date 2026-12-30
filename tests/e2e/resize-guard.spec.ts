@@ -1,4 +1,4 @@
-import {expect,test} from '@playwright/test'
+import {expect,test} from '../managed'
 import {launchSample,testSQL} from './fixtures'
 import {observe} from './resize-log'
 import {drag} from './drag'

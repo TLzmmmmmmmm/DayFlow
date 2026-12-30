@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test'
+import {test,expect} from '../managed'
 import {launchDayFlow} from './window'
 import {testSQL} from './fixtures'
 test('U01–04 shared navigation metrics and Import Schedule disclosure',async({},info)=>{

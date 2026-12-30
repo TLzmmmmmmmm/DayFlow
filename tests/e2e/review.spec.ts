@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from '../managed'
 import { launchSample, seed } from './fixtures'
 import { drag } from './drag'
 

@@ -1,4 +1,4 @@
-import {test,expect,type ElectronApplication,type Page,type TestInfo} from '@playwright/test'
+import {test,expect,type ElectronApplication,type Page,type TestInfo} from '../managed'
 import {appendFileSync} from 'node:fs'
 import {launchDayFlow} from './window'
 import {snapshot} from './b21'

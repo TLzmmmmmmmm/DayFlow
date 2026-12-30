@@ -1,5 +1,5 @@
 import {register,root} from '../../tools/workspace/records'
-import { test } from '@playwright/test'
+import { test } from '../managed'
 import { execFileSync } from 'node:child_process'
 import { resolve } from 'node:path'
 import electron from 'electron'

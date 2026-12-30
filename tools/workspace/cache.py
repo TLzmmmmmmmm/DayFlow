@@ -126,7 +126,7 @@ def cleanup(run,data,job,report):
     require(run.parent==ROOT and re.fullmatch('[0-9a-f]{32}',run.name) and
             run.name==data['meta']['run'] and not job.count(),'unauthorized run')
     free=shutil.disk_usage(run).free
-    require(not data['interrupted'] and not data['meta']['active'],'incomplete')
+    require(not data['interrupted'] and not data['issues'] and not data['meta']['active'],'incomplete')
     items=plans(run,data,report['skips'])
     put(run/'plan.json',items)
     report['candidates']=sum(len(i['snapshot']['files']) for i in items)

@@ -1,5 +1,5 @@
 import {randomUUID} from 'node:crypto'
-import {test,expect} from '@playwright/test'
+import {test,expect} from '../managed'
 import {launchDayFlow} from './window'
 import {testSQL} from './fixtures'
 import {today,bounds} from '../../src/shared/civil'

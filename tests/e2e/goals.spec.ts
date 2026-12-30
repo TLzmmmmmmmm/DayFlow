@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from '../managed'
 import { launchSample } from './fixtures'
 
 test('equal goal steps stay synchronized and independent of ordinary tasks', async ({}, info) => {

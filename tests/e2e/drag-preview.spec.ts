@@ -1,5 +1,5 @@
 import { observe, record } from './resize-log'
-import { expect, test, type ElectronApplication, type TestInfo } from '@playwright/test'
+import { expect, test, type ElectronApplication, type TestInfo } from '../managed'
 import { launchSample } from './fixtures'
 import {holdReads,pending,release} from './read-gate'
 import { drag } from './drag'

@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test'
+import {test,expect} from '../managed'
 import {launchDayFlow} from './window'
 import {prompt} from '../../src/shared/context'
 import {rangeFor} from '../../src/shared/context'

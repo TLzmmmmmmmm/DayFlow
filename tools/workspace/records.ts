@@ -1,7 +1,7 @@
 import { appendFileSync, writeFileSync, statSync, mkdirSync, existsSync } from 'node:fs'
 import { join,relative,dirname,resolve } from 'node:path'
 import { createHash,randomUUID } from 'node:crypto'
-import { test,type ElectronApplication,type Page } from '@playwright/test'
+import { test,type ElectronApplication,type Page,type TestInfo } from '@playwright/test'
 
 export const root=process.env.DAYFLOW_RUN
 const id=process.env.DAYFLOW_RUN_ID
@@ -11,6 +11,14 @@ export const key=(testId:string,retry:number,repeat:number)=>
 export function record(kind:string,fields:object){
   if(root)writeFileSync(join(root,'ledger',randomUUID()+'.json'),
     JSON.stringify({run:id,time:new Date().toISOString(),kind,...fields}),{flag:'wx'})
+}
+
+export function recordOutput(info:TestInfo){
+  if(!root)return
+  const output=resolve(info.outputDir)
+  if(dirname(output)!==join(root,'out'))throw Error('Invalid managed output')
+  record('output',{attempt:key(info.testId,info.retry,info.repeatEachIndex),
+    worker:info.workerIndex,output:relative(root,output)})
 }
 
 function identity(path:string){

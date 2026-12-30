@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test'
+import {test,expect} from '../managed'
 import {launchSample,testSQL} from './fixtures'
 import {launchDayFlow} from './window'
 

@@ -1,4 +1,4 @@
-import {expect,test,type ElectronApplication} from '@playwright/test'
+import {expect,test,type ElectronApplication} from '../managed'
 import {launchDayFlow} from './window'
 
 const date='2027-01-06'

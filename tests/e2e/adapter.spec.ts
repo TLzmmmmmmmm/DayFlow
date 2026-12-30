@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test'
+import {test,expect} from '../managed'
 import {launchDayFlow} from './window'
 
 test('UTC layout adapter: 96 slots across both DST boundaries',async({},info)=>{

@@ -1,6 +1,6 @@
 import {testSQL} from './fixtures'
 import {holdReads,pending,release} from './read-gate'
-import {test,expect,type Page,type ElectronApplication} from '@playwright/test'
+import {test,expect,type Page,type ElectronApplication} from '../managed'
 import {writeFileSync} from 'node:fs'
 import {launchDayFlow} from './window'
 import {observe,capture} from './resize-log'

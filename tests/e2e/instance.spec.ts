@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test'
+import {test,expect} from '../managed'
 import {spawn} from 'node:child_process'
 import {once} from 'node:events'
 import {resolve} from 'node:path'

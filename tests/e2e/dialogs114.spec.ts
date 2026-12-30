@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test'
+import {test,expect} from '../managed'
 import {launchDayFlow} from './window'
 
 test('V114 U06 U07 dialog geometry, safe focus and retained choices',async({},info)=>{

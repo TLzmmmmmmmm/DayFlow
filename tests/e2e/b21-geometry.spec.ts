@@ -1,4 +1,4 @@
-import {test,expect,type Page} from '@playwright/test'
+import {test,expect,type Page} from '../managed'
 import {launchDayFlow} from './window'
 import {block,log,seed,watch,writes,trace,verify,snapshot,scroll,label} from './b21'
 import {expectGridLayout,drag} from './drag'

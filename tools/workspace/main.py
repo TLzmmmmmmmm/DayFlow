@@ -124,8 +124,9 @@ def execute(run,args,dry,probe):
             report.update(passed=counts.get('passed',0),failed=sum(counts.get(k,0) for k in ('failed','timedOut')),
                           retries=counts['retries'],interrupted=int(data['interrupted']),
                           protectedFiles=data['protectedFiles'],protectedBytes=data['protectedBytes'])
-            if data['interrupted'] or code not in (0,1):
-                report['skips'].append('incomplete results or interruption')
+            if data['interrupted']:
+                report['issues']=data['issues']
+                report['skips'].extend(data['issues'])
             else:
                 cleanup(run,data,job,report)
         except Exception as exc:
@@ -154,9 +155,10 @@ def main(argv):
             return 2
         return subprocess.call(args,stdin=subprocess.DEVNULL)
     if action=='selftest':
-        import unittest,checks
-        return int(not unittest.TextTestRunner(verbosity=2).run(
-            unittest.defaultTestLoader.loadTestsFromModule(checks)).wasSuccessful())
+        import unittest,checks,review_checks
+        suite=unittest.TestSuite(unittest.defaultTestLoader.loadTestsFromModule(module)
+                                 for module in (checks,review_checks))
+        return int(not unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful())
     if action=='clean' and len(args)==1 and re.fullmatch('[0-9a-f]{32}',args[0]):
         reports=audit('verify',args[0])
         emit(dict(run=args[0],deletedFiles=0,state='closed or unknown; no replay',

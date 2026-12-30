@@ -1,5 +1,5 @@
-import {register,root} from '../../tools/workspace/records'
-import {test,expect,type TestInfo} from '@playwright/test'
+import {register,root,recordOutput} from '../../tools/workspace/records'
+import {test,expect,type TestInfo} from '../managed'
 import {execFileSync,spawnSync} from 'node:child_process'
 import {writeFileSync} from 'node:fs'
 import {resolve} from 'node:path'
@@ -7,7 +7,8 @@ import electron from 'electron'
 
 const build=root?resolve('test-results/store',process.env.DAYFLOW_RUN_ID!,process.env.TEST_WORKER_INDEX??'discovery'):resolve('test-results/store')
 
-test.beforeAll(() => {
+test.beforeAll(({},info) => {
+  recordOutput(info)
   execFileSync(process.execPath,[resolve('node_modules/typescript/bin/tsc'),'-p','tests/db','--outDir',build],{stdio:'inherit'})
 })
 

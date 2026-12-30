@@ -1,4 +1,4 @@
-import {expect,test} from '@playwright/test'
+import {expect,test} from '../managed'
 import {launchSample} from './fixtures'
 
 test('M4 T18 long Chinese text, three panels, zoom, editor and narrow layout', async ({},info) => {

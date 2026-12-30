@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test'
+import {test,expect} from '../managed'
 import {launchDayFlow} from './window'
 
 test('R4 E04 following scope uses original start date and cancel writes nothing',async({},info)=>{

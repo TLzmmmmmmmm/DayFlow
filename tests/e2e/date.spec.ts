@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { test, expect } from '../managed'
 import { launchSample, seed } from './fixtures'
 
 test('calendar and header share the selected local date', async ({}, info) => {

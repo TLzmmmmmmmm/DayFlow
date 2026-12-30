@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { test, expect } from '../managed'
 import { launchDayFlow } from './window'
 
 test('DayFlow opens an isolated local window with no renderer Node access', async ({}, info) => {

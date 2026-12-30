@@ -1,4 +1,4 @@
-import {expect,test,type ElectronApplication,type Page} from '@playwright/test'
+import {expect,test,type ElectronApplication,type Page} from '../managed'
 import {launchDayFlow} from './window'
 import {testSQL} from './fixtures'
 import {holdReads,pending,release} from './read-gate'

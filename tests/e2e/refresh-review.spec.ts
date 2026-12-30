@@ -1,5 +1,5 @@
 import {holdReads,pending,release} from './read-gate'
-import {expect,test,type Page} from '@playwright/test'
+import {expect,test,type Page} from '../managed'
 import {launchDayFlow} from './window'
 
 async function add(page:Page,label:string,title:string) {
