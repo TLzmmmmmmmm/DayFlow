@@ -305,3 +305,167 @@ test('A05 page exit cancels pending recovery',async({},info)=>{
     expect((await record(app,p,info)).calls.map(c=>c.ok)).toEqual([false])
   }finally{await app.close()}
 })
+
+const past='2036-12-19'
+async function history(app:ElectronApplication){
+  const p=await start(app)
+  await p.clock.setSystemTime(new Date(day+'T12:00'))
+  const id=await p.evaluate(async planDate=>{
+    const api=window.dayflow
+    const task=await api['tasks:create']({planDate,title:'Reopen'})
+    if(!task.ok||!(await api['tasks:setCompleted'](task.data.id,true,{planDate,completed:false})).ok)throw Error()
+    return task.data.id
+  },past)
+  await browse(p,past)
+  await expect(p.locator('[data-task-id="'+id+'"] input[type=checkbox]')).toBeChecked()
+  return p
+}
+
+// Hold only the first real handler's reply. Other requests, including the
+// list refresh from saving a new task, remain free to complete.
+async function holdFirst(app:ElectronApplication,p:Page,channel:string){
+  await app.evaluate(({ipcMain},channel)=>{
+    const handlers=Reflect.get(ipcMain,'_invokeHandlers')
+    const run=handlers.get(channel)
+    handlers.set(channel,async(...args:unknown[])=>{
+      handlers.set(channel,run)
+      const result=await run(...args)
+      if(!result.ok)throw Error('Gate requires a successful transaction or read')
+      return new Promise(resolve=>Reflect.set(ipcMain,'releaseR01',()=>resolve(result)))
+    })
+  },channel)
+  await p.evaluate(()=>window.dispatchEvent(new Event('focus')))
+  await expect.poll(()=>app.evaluate(({ipcMain})=>Reflect.has(ipcMain,'releaseR01'))).toBe(true)
+  expect((await calls(app)).map(c=>c.moved)).toEqual([0])
+  return async()=>{
+    await app.evaluate(({ipcMain})=>Reflect.get(ipcMain,'releaseR01')())
+    await rows(p)
+  }
+}
+async function addPast(p:Page,title:string){
+  const input=p.getByPlaceholder('Add a task…')
+  await input.focus()
+  await p.keyboard.insertText(title)
+  await input.press('Enter')
+  await expect.poll(async()=>(await rows(p)).some(r=>r.title===title)).toBe(true)
+}
+
+for(const mode of ['idle','ready','writing','committed','reading','reopen','burst']){
+  test('B22-R01 historical save during '+mode,async({},info)=>{
+    const profile=info.outputPath('history')
+    let app=await launchDayFlow(profile)
+    try{
+      const p=await history(app)
+      const original=await rows(p)
+      const input=p.getByPlaceholder('Add a task…')
+      const channel=mode==='reading'?'tasks:list':mode==='reopen'?'events:list':mode==='burst'?'goals:list':'tasks:rollover'
+      const gated=mode!=='idle'&&mode!=='ready'
+      const release=gated?await holdFirst(app,p,channel):undefined
+      if(mode==='ready'||mode==='committed'){
+        await input.focus()
+        await p.keyboard.insertText('Late')
+        if(mode==='committed')await release!()
+        else await wake(p)
+        await advance(p,2000)
+        await expect(input).toHaveValue('Late')
+        await input.press('Enter')
+      }else if(mode==='reopen'){
+        await p.getByRole('checkbox',{name:'Reopen'}).evaluate(el=>(el as HTMLElement).click())
+      }else await addPast(p,'Late')
+      const titles=mode==='burst'?['Late','Next','Last']:mode==='reopen'?['Reopen']:['Late']
+      for(const title of titles.slice(1))await addPast(p,title)
+      await expect.poll(async()=>(await rows(p)).filter(r=>titles.includes(r.title)&&!r.completed).length).toBe(titles.length)
+      const pending=await record(app,p,info)
+      const ids=titles.map(title=>pending.rows.find(t=>t.title===title)!.id)
+      if(gated){
+        await wake(p)
+        await advance(p,2000)
+        if(mode!=='committed'){
+          expect(await calls(app)).toHaveLength(1)
+          await release!()
+        }
+      }
+      for(const ms of [1000,1000,1000,57000])await advance(p,ms)
+      const saved=await record(app,p,info)
+      expect(saved.view.selected).toBe(past)
+      expect(saved.calls.map(c=>c.moved)).toEqual(gated?[0,titles.length]:[titles.length])
+      expect(saved.rows.filter(t=>ids.includes(t.id)).map(t=>[t.id,t.planDate,t.originalDate,t.completed]))
+        .toEqual(ids.map(id=>[id,day,past,false]))
+      expect(saved.rows.filter(t=>!ids.includes(t.id))).toEqual(original.filter(t=>!ids.includes(t.id)))
+      await expect(p.locator('[data-task-id]')).toHaveCount(mode==='reopen'?0:1)
+      await browse(p,day)
+      await expect(p.locator('.carry')).toHaveCount(titles.length)
+      await app.close()
+      app=await launchDayFlow(profile)
+      expect(await rows(await app.firstWindow())).toEqual(saved.rows)
+      await snapshot(app)
+    }finally{await app.close()}
+  })
+}
+
+test('B22-R01 historical work during backoff and exhaustion waits for manual recovery',async({},info)=>{
+  const profile=info.outputPath('manual')
+  let app=await launchDayFlow(profile)
+  try{
+    const p=await history(app)
+    await block(app)
+    await date(app,next)
+    await p.clock.setSystemTime(new Date(next+'T12:00'))
+    await advance(p,1000)
+    const titles=['First','Second','Third','Exhausted']
+    for(const [i,delay] of [1000,3000,10000,60000].entries()){
+      await expect(p.getByRole('alert')).toContainText(i===3?'Please retry':'Retrying')
+      await addPast(p,titles[i])
+      await wake(p)
+      await advance(p,delay-1)
+      const state=await record(app,p,info)
+      expect(state.calls.map(c=>c.ok)).toEqual(Array(i+1).fill(false))
+      expect(state.rows.filter(t=>!t.completed&&t.planDate===past).map(t=>t.title)).toEqual(titles.slice(0,i+1))
+      await advance(p,1)
+    }
+    await unblock(app)
+    await date(app,later)
+    await p.clock.setSystemTime(new Date(later+'T12:00'))
+    await wake(p)
+    await advance(p,5000)
+    expect(await calls(app)).toHaveLength(4)
+    await p.getByRole('button',{name:'Retry',exact:true}).evaluate(el=>{
+      for(let n=0;n<10;n++)(el as HTMLElement).click()
+    })
+    await expect(p.getByRole('alert')).toHaveCount(0)
+    await advance(p,60000)
+    const saved=await record(app,p,info)
+    expect(saved.calls.map(c=>c.ok)).toEqual([false,false,false,false,true])
+    expect(saved.calls.at(-1)).toMatchObject({date:later,moved:6})
+    expect(saved.view.selected).toBe(past)
+    expect(saved.rows.filter(t=>t.planDate===later).map(t=>[t.title,t.originalDate]))
+      .toEqual([...titles.map(title=>[title,past]),['One',day],['Two',day]])
+    expect(saved.rows.filter(t=>t.completed).map(t=>[t.title,t.planDate])).toEqual([['Reopen',past],['Done',day]])
+    await app.close()
+    app=await launchDayFlow(profile)
+    expect(await rows(await app.firstWindow())).toEqual(saved.rows)
+    await snapshot(app)
+  }finally{await app.close()}
+})
+
+test('B22-R01 consecutive saves after completion with no empty follow-up writes',async({},info)=>{
+  const app=await launchDayFlow(info.outputPath('after'))
+  try{
+    const p=await history(app)
+    const release=await holdFirst(app,p,'goals:list')
+    await release()
+    await advance(p,1000)
+    const titles=['Apple','Pear','Plum']
+    for(const title of titles)await addPast(p,title)
+    for(const delay of [1000,1000,1000,60000])await advance(p,delay)
+    const saved=await record(app,p,info)
+    const moves=saved.calls.map(c=>c.moved!)
+    expect(moves[0]).toBe(0)
+    expect(moves.slice(1).every(n=>n>0)).toBe(true)
+    expect(moves.reduce((a,b)=>a+b,0)).toBe(3)
+    expect(saved.rows.filter(r=>r.originalDate===past&&!r.completed).map(r=>[r.title,r.planDate]))
+      .toEqual(titles.map(title=>[title,day]))
+    expect(saved.view.selected).toBe(past)
+    await expect(p.locator('[data-task-id]')).toHaveCount(1)
+  }finally{await app.close()}
+})

@@ -37,7 +37,7 @@ export function useRollover({date,select}:DateSelection,planning:Planning){
       }
     })
     retry.current=controller.retry
-    const request=controller.request
+    const request=()=>controller.request()
     const begin=()=>{pressed=true}
     const end=()=>{pressed=false}
     const startIme=()=>{composing=true}
@@ -47,7 +47,8 @@ export function useRollover({date,select}:DateSelection,planning:Planning){
     const listeners:Record<string,()=>void>={
       focus:request,pointerdown:begin,pointerup:end,pointercancel:end,
       compositionstart:startIme,compositionend:endIme,dragstart:startDrag,dragend:endDrag,
-      blur:endDrag,'dayflow-resume':request,pagehide:controller.stop
+      blur:endDrag,'dayflow-resume':request,pagehide:controller.stop,
+      'dayflow-overdue-task':()=>controller.request('task')
     }
     for(const [name,fn] of Object.entries(listeners))window.addEventListener(name,fn)
     return ()=>{

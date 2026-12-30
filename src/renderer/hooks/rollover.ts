@@ -15,6 +15,9 @@ export function startRollover({today,busy,write,refresh,status}:Options){
   let phase:'idle'|'ready'|'writing'|'waiting'|'exhausted'|'committed'|'reading'='ready'
   let previous=today()
   let committed=previous
+  // A confirmed historical task saved after dispatch may have missed that
+  // transaction. Collapse such saves until the next write is actually sent.
+  let pendingTask=false
   let failures=0
   let stopped=false
   let retryTimer:ReturnType<typeof setTimeout>|undefined
@@ -25,6 +28,7 @@ export function startRollover({today,busy,write,refresh,status}:Options){
     if(phase==='ready'){
       if(busy())return
       phase='writing'
+      pendingTask=false
       const startedOn=today()
       const date=await write()
       if(stopped)return
@@ -64,15 +68,21 @@ export function startRollover({today,busy,write,refresh,status}:Options){
       return
     }
     previous=committed
-    phase='idle'
+    phase=pendingTask?'ready':'idle'
   }
   const timer=setInterval(tick,1000)
   void tick()
   return {
-    request(){
-      if(stopped||phase!=='idle')return
+    request(source:'wake'|'task'='wake'){
+      if(stopped)return
+      if(source==='task')pendingTask=true
+      // A ready, scheduled or manual retry already covers these saves.
+      // Never advance a deadline or start a fresh budget here.
+      if(phase!=='idle')return
       phase='ready'
-      void tick()
+      // Batch synchronous confirmations before establishing the write boundary.
+      if(source==='task')queueMicrotask(tick)
+      else void tick()
     },
     retry(){
       if(stopped||phase!=='exhausted')return

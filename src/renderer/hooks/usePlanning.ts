@@ -117,7 +117,7 @@ export function usePlanning(date: DateTime<true>) {
   async function saveTask(request:Promise<Result<Task>>){
     const result=await save(request,taskSaved)
     if(result.ok && !result.data.completed && result.data.planDate<today())
-      window.dispatchEvent(new Event('dayflow-resume'))
+      window.dispatchEvent(new Event('dayflow-overdue-task'))
     return result
   }
   // A blur can submit a rename just before the delete click. Carry forward only
