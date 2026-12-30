@@ -2,7 +2,7 @@
 
 本轮仅处理 A05。B-2.1 批准基线为 `bfd4e7cda7034ed2e754df3c6abfd519bb82c08a`。本地和 GitHub 工程分支一致后，先以 bd3cafa 记录上一阶段的审查、验收与批准结论。B10、B11 均为 DEFERRED BY PROJECT OWNER，保留历史失败，未调查或修改业务逻辑。B09 保留现有交互，B12 保留诊断。
 
-冻结提交为 `69c6195b213732d9d1eff60bbe6265ce1cb14555`，分支 codex/v0.1.7-engineering，版本 0.1.6，Schema 5。等待独立审查。未修改 main、标签、正式安装、个人库、备份、Settings、历史 Preview 或依赖。未启动 B-3。
+冻结提交为 `69c6195b213732d9d1eff60bbe6265ce1cb14555`，分支 codex/v0.1.7-engineering，版本 0.1.6，Schema 5。首次 Independent Review 为 CONDITIONAL PASS。原 A05 重试策略通过独立逻辑验证，B22-R01 的负对照和定向修复见 [R1 实施记录](phase-b-2.2-r1.md)。未修改 main、标签、正式安装、个人库、备份、Settings、历史 Preview 或依赖。未启动 B-3。
 
 ## 负对照
 
