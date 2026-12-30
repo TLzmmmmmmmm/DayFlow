@@ -9,5 +9,5 @@
     "jsx": "react-jsx",
     "types": ["node", "vite/client"]
   },
-  "include": ["src", "tests", "*.config.ts", "*.config.mts"]
+  "include": ["src", "tests", "tools", "*.config.ts", "*.config.mts"]
 }

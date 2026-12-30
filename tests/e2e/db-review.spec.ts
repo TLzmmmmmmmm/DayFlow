@@ -1,17 +1,21 @@
+import {register,root} from '../../tools/workspace/records'
 import {test,expect,type TestInfo} from '@playwright/test'
 import {execFileSync,spawnSync} from 'node:child_process'
 import {writeFileSync} from 'node:fs'
 import {resolve} from 'node:path'
 import electron from 'electron'
 
+const build=root?resolve('test-results/store',process.env.DAYFLOW_RUN_ID!,process.env.TEST_WORKER_INDEX??'discovery'):resolve('test-results/store')
+
 test.beforeAll(() => {
-  execFileSync(process.execPath,[resolve('node_modules/typescript/bin/tsc'),'-p','tests/db'],{stdio:'inherit'})
+  execFileSync(process.execPath,[resolve('node_modules/typescript/bin/tsc'),'-p','tests/db','--outDir',build],{stdio:'inherit'})
 })
 
 function runChild(name:string,info:TestInfo){
   const profile=info.outputPath('isolated')
+  register(profile,true)
   const result=spawnSync(electron as unknown as string,[
-    '--user-data-dir='+profile,resolve('test-results/store/tests/db/review.js'),name,profile
+    '--user-data-dir='+profile,resolve(build,'tests/db/review.js'),name,profile
   ],{encoding:'utf8',timeout:15000})
   const stdout=result.stdout??'',stderr=result.stderr??''
   const lastStage=stdout.split(/\r?\n/).findLast(line=>line.startsWith('[sqlite-stage] '))??'no stage reported'

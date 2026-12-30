@@ -6,7 +6,7 @@ export default [
   js.configs.recommended,
   ...ts.configs.recommended,
   {
-    files: ['tests/e2e/**/*.spec.ts'],
+    files: ['tests/e2e/**/*.spec.ts', 'tests/workspace/**/*.spec.ts'],
     rules: { 'no-empty-pattern': ['error', { allowObjectPatternsAsParameters: true }] }
   }
 ]
