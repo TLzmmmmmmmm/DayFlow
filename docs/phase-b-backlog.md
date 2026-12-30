@@ -24,12 +24,12 @@ Owner 已批准开发。实现与验证见[实施记录](reports/phase-b-1.md)�
 
 ## Phase B-2.2 · 自动顺延失败恢复
 
-批准基线 bfd4e7c。仅处理 A05，冻结被测提交 69c6195。见[实施报告与负对照](reports/phase-b-2.2.md)。首次 Independent Review 为 CONDITIONAL PASS。新增问题见 [R1 实施记录](reports/phase-b-2.2-r1.md)，等待 Independent Re-review，未发布。
+批准基线 bfd4e7c。仅处理 A05，冻结被测提交 69c6195。见[实施报告与负对照](reports/phase-b-2.2.md)。首次 Independent Review 为 CONDITIONAL PASS。新增问题见 [R1 实施记录](reports/phase-b-2.2-r1.md)。Independent Review 为 APPROVED WITH KNOWN RISKS，Project Owner Approval 为 APPROVED。批准基线 072c15c，历史 Resize 间歇性失败仍为已知风险。未发布。
 
 | 编号 | 实施结果 | 状态 |
 |---|---|---|
 | A05 | 自动顺延失败后依次等待 1、3、10 秒，最多四次。耗尽后仅由 Retry 开启新一轮。成功后刷新，即使 moved 为 0。读取失败保留独立 Reload | 原重试策略通过独立逻辑验证 |
-| B22-R01 | 区分环境唤醒与历史任务保存。保留当前事务可能未覆盖的新请求，合并补充顺延，沿用重试与手动恢复限制 | 已修复，待复审 |
+| B22-R01 | 区分环境唤醒与历史任务保存。保留当前事务可能未覆盖的新请求，合并补充顺延，沿用重试与手动恢复限制 | 已批准，保留已知风险 |
 
 ## 工作区管理候选事项
 

@@ -1,6 +1,6 @@
 # Phase B-2.2-R1 · 待处理的顺延请求
 
-首次 Independent Review 为 CONDITIONAL PASS。A05 的自动重试策略通过独立逻辑验证。此次只处理 B22-R01，等待 Independent Re-review。
+首次 Independent Review 为 CONDITIONAL PASS。A05 的自动重试策略通过独立逻辑验证。此次只处理 B22-R01。Independent Review 为 APPROVED WITH KNOWN RISKS，Project Owner Approval 为 APPROVED。批准基线 072c15c，历史 Resize 间歇性失败仍为已知风险。
 
 | 项目 | 记录 |
 |---|---|
@@ -86,4 +86,4 @@ red、first、expanded、full、package、focused 分别独立检查 7、7、9�
 
 [Evidence Manifest](../acceptance/evidence-manifest.json) 追加 DayFlow-B22R1-bd95ba9.zip。522 个原始文件及 index.json，SHA-256 为 e1426783780186de86f5dcf62d02fd5971eedb3c03216260a1af42beb2bc6586。两份同盘副本通过 CRC、独立解压、成员集合及逐文件 SHA-256 核验，不能防范整盘故障。负对照、开发验证、冻结回归、脚本及日志分别由 baseline、development、tested 和 runs 定位。数据库、Chromium Profile 和程序包未入 ZIP。仅提交代码、测试及公开摘要。
 
-未操作正式安装、个人数据库、main、标签或历史 Preview。未进入 Phase B-3。等待 ChatGPT Independent Re-review。
+未操作正式安装、个人数据库、main、标签或历史 Preview。未进入 Phase B-3。独立复审及 Owner 批准结果见开头。
