@@ -811,6 +811,24 @@
       "sourceBytes": 69085910,
       "created": "2026-12-29T16:58:45.085355-08:00",
       "verificationSummary": "Both same-disk copies passed CRC, independent extraction, file set and SHA-256 checks. Excludes Chromium profiles and databases."
+    },
+    {
+      "milestone": "Phase B-3.1",
+      "scope": "Managed test retention, Windows safety, fault injection and isolated source and unpacked regressions. No deployment.",
+      "applicationCommit": "6e199c43eade21a7e5646eb99703dc32d14cc47a",
+      "testedCommitSHA": [
+        "072c15c569f154dba41156263eb349d9d4118004",
+        "07cfe16fced7791b1ce56019d875648d4de3d774",
+        "6e199c43eade21a7e5646eb99703dc32d14cc47a"
+      ],
+      "archiveFilename": "DayFlow-B31-6e199c4.zip",
+      "archiveLocation": "v0.1.7/DayFlow-B31-6e199c4.zip",
+      "sha256": "6bcf98856b6ada38f0d91beb58416bf44170479582badcf83b3f69c24bcafd23",
+      "archiveSizeBytes": 75053274,
+      "fileCount": 5229,
+      "sourceBytes": 95138805,
+      "created": "2026-12-29T23:34:19.878029-08:00",
+      "verificationSummary": "Both same-disk copies passed CRC, independent extraction, file set and SHA-256 checks. Excludes Chromium profiles and databases."
     }
   ]
 }

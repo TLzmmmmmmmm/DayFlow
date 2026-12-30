@@ -1,6 +1,6 @@
 # DayFlow 工作区管理规范
 
-本规范适用于开发、验收和发布。当前按人工流程执行。[Phase B 工程改进清单](phase-b-backlog.md)中的自动化尚未实现。规范本身不授予删除权限。
+本规范适用于开发、验收和发布。除下述 B-3.1 已批准的受管测试空索引外，仍按人工授权流程执行。详见 [Phase B 工程改进清单](phase-b-backlog.md)。
 
 ## Git 与开发环境
 
@@ -18,9 +18,31 @@
 2. 成功后等所有相关进程退出，核对缓存身份和文件清单，再处理可重建缓存。失败或重试保留首个失败和后续结果、日志、Trace、截图、脱敏输入、环境与复现步骤。图形缓存损坏或特定状态参与复现时单独保全。默认不长期保存整个 Chromium Profile。
 3. 中断后标记未完成，下一轮先只读盘点残留，确认进程、归属、数据库伴随文件及现场价值。无结果不得当作成功。路径越界、联接、未识别内容、锁占用或清单变化均跳过并记录。不得只按扩展名或目录名删除。
 
+### B-3.1 受管测试命令
+
+Windows 本地卷，使用仓库 Node、已安装的依赖和 64 位 CPython 3.13+。可设置 DAYFLOW_PYTHON 指向解释器。默认检查 MSYS2 UCRT64 Python，再回退到 PATH 的 python。先运行 npm run build。下列命令在仓库根运行。
+
+~~~powershell
+npm run test:e2e
+npm run workspace -- dry-run native-db.spec
+npm run workspace -- clean native-db.spec
+npm run workspace -- scan
+npm run workspace -- interrupted
+npm run workspace -- verify <RunID>
+npm run workspace -- clean <RunID>
+npm run workspace -- selftest
+node tools/workspace.mts probe -g "flaky|twice" --retries=2
+~~~
+
+- 将尖括号整体替换为实际 32 位小写十六进制 Run ID。test:e2e 等同 workspace run，接受用例筛选、--workers、--repeat-each 和 --retries。clean 加用例筛选会启动全新运行。dry-run 同样会执行新测试、写入新证据，删除数始终为零。不要重用旧 --output 参数。DAYFLOW_TEST_EXE 只能指向隔离解包版，源码测试时不设置。
+- scan、interrupted 和 verify 可限定 Run ID，省略时读受管根。scan 列报告，interrupted 盘点需检查的目录，verify 重算证据及收据。clean 加已结束 Run ID 只复核，不重放旧计划。未知或未完成运行无清理入口。selftest 产生专用合成边界样本，原样留下供复核。probe 使用独立配置，包含故意失败用例。直接调用 playwright 不启用管理，不产生可清理授权。
+- 运行目录为 %USERPROFILE%/DayFlowTestRuns/<RunID>，独立于仓库和 Evidence。私有输出包含绝对路径。命令末行 JSON 便于采集，report.json 提供完整跳过原因与删除明细。testExit 只反映 Playwright，state 为 review 时另行检查 errors、skips、index.json 和 cleanup.jsonl。freeDelta 为观察期间卷可用空间差值，logicalBytes 为文件长度合计。
+- 清理时先核对本轮注册、实际 Profile、尝试结果、进程树、共享依赖和证据哈希。仅当前监督进程有一次授权。文件清单、目录身份、内容或锁异常时跳过或中止。只允许自动处理符合[报告](reports/phase-b-3.1.md)全部条件的 4 个空索引，不删目录、数据库及其伴随文件、图形缓存、未知文件、历史目录、安装环境、Preview、个人资料或归档。
+- 中断后保留原路径，运行 interrupted 查看文件数量、逻辑字节、可疑数据库与证据、可查询的 PID 和异常。进程状态可能未知或 PID 已复用，盘点遇到不安全对象会提前停止，计数仅为已读部分。检查最后一对 begin/done、回执及清单，未封存的现场先人工核实。未经 Owner 另行批准不得清理，复测分配新 ID。
+
 ## 正式发布
 
-- 冻结构建提交、批准快照及安装器完整 SHA-256，核对已验收原包。同名同版本也须区分修订。默认仅长期保留最新批准安装器。历史程序源码、标签、部署记录及必要恢复材料独立保留。
+- 冻结构建提交、批准快照及安装器完整 SHA-256，核对已验收原包。同名同版本也须区分修订。已批准长期保留最新及上一正式版本安装器，自动化留待 B-3.2。历史程序源码、标签、部署记录及必要恢复材料独立保留。
 - 升级前正常退出应用，备份安装信息、程序、完整用户目录与数据库侧文件。校验文件集合及哈希。隔离恢复并核对 SQLite 完整性、外键和业务摘要。涉及迁移时预演升级和失败回退。无法验证时暂停部署。
 - 发布后复核程序身份、快捷方式、重启和持久化。对照发布前清单统计逻辑空间与磁盘可用空间变化，排除父子路径、硬链接和重复引用。核实恢复能力后再提报旧产物清单。
 

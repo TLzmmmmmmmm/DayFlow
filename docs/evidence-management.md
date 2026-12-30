@@ -9,6 +9,14 @@ M4 合并前开始执行，M5 及后续阶段沿用。每次发布先冻结被�
 - 测试直接输出到仓库外。归档完整 stdout、stderr、退出码、版本和时区、重复轮次、故障和成功、鼠标轨迹、IPC 与 SQLite 诊断、Trace ZIP、批量截图及中间构建记录。不要把用户截图、业务数据库、凭据或安装包混入。原始日志可能带本机路径，保持私有，外发先获授权并另行脱敏。
 - 摘要列出实际被测 SHA、运行环境、通过/失败/未测数量、失败原因和未决风险、复现步骤、关键图、归档索引。专项不与全套累加。不得用复测覆盖历史失败，不得代填人工验收。
 
+## B-3.1 失败材料定位
+
+通过私有日志中的 Managed run 或 workspace scan 定位 Run ID。run.json 和 finished.json 记录提交、环境、执行参数和起止结果。ledger 保存 Playwright 尝试、窗口和进程记录。按 index.json 中 attempts 的 test、retry、repeat、worker 与 id 查找 end.errors、reproduce、files、missing、protected 和对应输出目录。合成输入可以来自被测提交中的用例、fixture 或单独输入文件。未录制视频、启动失败、窗口提前关闭及 Worker 崩溃时按实际材料核对，不能推断已有截图或完整 Trace。
+
+先以 workspace verify 加 Run ID 校验本地现场。index.json 为清理前内容与哈希，seal.json 固定索引，plan.json、cleanup.jsonl、report.json 与 receipt.json 记录一次清理及复核。重试成功不替换前次记录。任何未确定的失败依赖均保留。校验失败和中断保留现场，只读盘点。哈希用于检测损坏，不能对抗具有本机写权限的整体重签。
+
+归档按运行分层保留日志、尝试索引、用例附件和可用轨迹。数据库与 Chromium Profile 留在原受管现场，按索引核验，不进入 Git 或常规 ZIP。Q5 已批准永久保留既有正式验收证据并自动核验，本阶段未实施历史档案自动处理。
+
 ## 查找和恢复
 
 [清单](acceptance/evidence-manifest.json) 中的 archiveLocation 分别相对于 locationBase 和 backupBase。先在 Windows 展开环境变量，再拼接相对路径。两份均在本机不同目录，尚无跨盘容灾。路径与 Git、安装目录、业务数据库分离。校验 ZIP 的 SHA-256 后在短路径临时目录解压，不要覆盖工作树。
