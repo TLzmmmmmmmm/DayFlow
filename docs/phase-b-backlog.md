@@ -142,3 +142,7 @@ B10、B11 保留历史失败，未解决。本阶段不调查、不修改相关�
 ### Phase B-4.2-R1 · 等待 Independent Re-review
 
 B42-R01 隔离并验证两种审计范围，B42-R02 拒绝自相矛盾的报告。保留 Electron 45.8.3。打包版窗口焦点及四项间歇失败均有通过记录，两轮均未单轮全绿，提交复审。Owner 保留 tar 构建链风险，v0.1.7 发布前复查上游及运行时。B12 延期，未启动 B-4.3。见[本轮报告](reports/phase-b-4.2-r1.md)。
+
+### B-4.2-R1 正式批准
+
+基线 e6dea51e4acde64c7f7c24813d08a1c16c8bec52。Independent Review APPROVED WITH KNOWN RISKS，Project Owner APPROVED。B42-R01、B42-R02 CLOSED。保留 Electron 45.8.3、better-sqlite3 13.2.0、应用 0.1.6。构建链风险、打包版间歇失败记录继续保留，B12 DEFERRED BY PROJECT OWNER。
