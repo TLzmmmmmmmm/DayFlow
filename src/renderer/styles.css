@@ -393,6 +393,9 @@ footer .selected-time { display:block; overflow:hidden; white-space:nowrap; text
 aside .series-entry { color:#d5ccf6; margin-top:auto }
 aside .series-entry + .settings { margin-top:0 }
 .series-entry :is(b,svg) { width:1.15rem; text-align:center; flex:none }
+@media (max-width:960px) {
+  aside .series-entry { gap:.7rem; padding-inline:.7rem; white-space:nowrap }
+}
 .event-editor.history { width:min(28rem,94vw) }
 .history p { line-height:1.45; color:#cdc8e9; margin:.85rem 0 }
 .history .counts { font-variant-numeric:tabular-nums; color:#f4f3ff; font-weight:600 }

@@ -148,6 +148,25 @@ test('long segment, both directions of detach, pin, active task order and future
   db.close()
 })
 
+test('a removed short pin still masks a long slot, a new historical series has its own boundary',()=>{
+  const db=openDatabase(':memory:'),events=new Events(db),h=new History(db)
+  const start=cut-D+60
+  db.prepare("INSERT INTO series VALUES(?,?,3000,?,'Long','',0,1,NULL,1,NULL,NULL)").run(key,start,JSON.stringify(days))
+  db.prepare("INSERT INTO occurrence_state VALUES(?,?,'done',1)").run(key,start)
+  db.prepare("INSERT INTO event_pins VALUES(?,?,15,?,'Short','')").run(key,start,JSON.stringify(days))
+  const future=events.series({action:'repeat',days,draft:draft(cut+D,cut+D+30,'Future')})!
+  const before=events.list(cut,cut+3*D)
+  expect(h.commit(date,h.preview(date).token)).toEqual({events:1,tasks:0})
+  expect(events.list(cut-D,cut+3*D)).toEqual(before)
+  expect(db.prepare('SELECT count(*) FROM event_pins').pluck().get()).toBe(0)
+  expect(db.prepare('SELECT status FROM occurrence_state').pluck().get()).toBe('excluded')
+  events.series({action:'stop',seed:future,date})
+  events.series({action:'repeat',days,draft:draft(cut-D,cut-D+45,'Created later')})
+  new Tasks(db).recurring({action:'create',date,planDate:day(-1),days,title:'Created later'})
+  expect(h.preview(date)).toMatchObject({events:1,tasks:1})
+  db.close()
+})
+
 test('stopped and deleted roots protect carry-in and suffix, no 20k cap or per-day exclusions',()=>{
   const db=openDatabase(':memory:'),h=new History(db)
   db.prepare("INSERT INTO series VALUES(?,?,60,?,'Past','',0,1,?,1,?,NULL)").run(key,cut-25000*D,JSON.stringify(days),cut-D,day(-2))
