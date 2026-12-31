@@ -2,7 +2,7 @@ import {endBoundary} from '../../shared/end-date'
 import {sameEvent} from '../../shared/following'
 import {randomUUID,createHash} from 'node:crypto'
 import {isDeepStrictEqual} from 'node:util'
-import {bounds,today,minute} from '../../shared/civil'
+import {bounds,today,minute,firstMinute} from '../../shared/civil'
 import {earlierStop,occurrences,firstMatch,occurrence,type Rule} from '../../shared/recurrence'
 import type {ScheduleEvent} from '../../shared/schedule'
 import {seriesCommand,id,type SeriesCommand} from '../../shared/schemas'
@@ -11,7 +11,7 @@ import {Repository} from './rows'
 export class RangeCapacity extends Error {}
 export const toolCapacity=20000
 export class EventConflict extends Error {}
-type Series={deleted_on:string|null} & Rule & Pick<ScheduleEvent,'title'|'notes'|'colorKey'|'createdAtMs'> & {stop:number|null,revision:number}
+type Series={deleted_on:string|null,cleared_before:number|null} & Rule & Pick<ScheduleEvent,'title'|'notes'|'colorKey'|'createdAtMs'> & {stop:number|null,revision:number}
 interface State {pinned?:number|null,start:number,status:'excluded'|'open'|'done',stamp:number}
 function decode(row:unknown):Series {
   const value=row as Omit<Series,'days'> & {days:string}
@@ -29,7 +29,16 @@ export class SeriesStore extends Repository {
     const rows=this.db.prepare('SELECT * FROM event_rules WHERE series_id=? ORDER BY since').all(root.id)
     return [root,...rows.map(r=>decode({...root,...r as object}))]
   }
-  private expand(root:Series,a:number,b:number,append:(e:ScheduleEvent)=>void){
+  countBefore(boundary:number){
+    let count=0
+    for(const row of this.db.prepare('SELECT * FROM series WHERE first<? AND (cleared_before IS NULL OR cleared_before<?)').iterate(boundary,boundary)){
+      this.expand(decode(row),firstMinute,boundary,e=>{if(e.endMin<=boundary)count++},true)
+    }
+    return count
+  }
+  private expand(root:Series,a:number,b:number,append:(e:ScheduleEvent)=>void,counting=false){
+    // All three paths compare the actual end against a. Never clip carry-in.
+    a=Math.max(a,root.cleared_before??firstMinute)
     const rules=this.rules(root)
     const cutoff=Math.min(b,root.stop??b)
     const states=this.db.prepare('SELECT o.*,p.start AS pinned FROM occurrence_state o LEFT JOIN event_pins p USING(series_id,start) WHERE o.series_id=? AND o.start>=? AND o.start<?')
@@ -56,9 +65,10 @@ export class SeriesStore extends Repository {
         const e=instance(s,item.startMin,state)
         if(e){
           const next=boundaries[i]
-          if(next!==undefined){
+          if(next!==undefined&&!counting){
             guard??=createHash('sha256').update(JSON.stringify([rules,this.db.prepare(
-              'SELECT * FROM occurrence_state WHERE series_id=? ORDER BY start').all(root.id)])).digest('hex')
+              'SELECT * FROM occurrence_state WHERE series_id=? ORDER BY start').all(root.id)],
+              (key,value)=>key==='cleared_before'&&value===null?undefined:value)).digest('hex')
             e.repeat!.next=next
             e.repeat!.guard=guard
           }
@@ -117,7 +127,7 @@ export class SeriesStore extends Repository {
         else this.change('UPDATE events SET title=?,notes=?,start_min=?,end_min=?,updated_at_ms=? WHERE id=?',
           draft.title,draft.notes,draft.startMin,draft.endMin,Math.max(now,seed.updatedAtMs+1),seed.id)
       }
-      this.change('INSERT INTO series VALUES (?,?,?,?,?,?,?,?,?,0,NULL)',key,first,duration,JSON.stringify(days),
+      this.change('INSERT INTO series(id,first,duration,days,title,notes,colorKey,createdAtMs,stop) VALUES (?,?,?,?,?,?,?,?,?)',key,first,duration,JSON.stringify(days),
         draft.title,draft.notes,seed?.colorKey??color(first,item.endMin),now,stop)
       if(seed?.completed&&first===draft.startMin)this.record(key,first,'done',now)
       return this.get(item.id)

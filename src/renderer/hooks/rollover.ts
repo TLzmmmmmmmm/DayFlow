@@ -73,6 +73,7 @@ export function startRollover({today,busy,write,refresh,status}:Options){
   const timer=setInterval(tick,1000)
   void tick()
   return {
+    canClear:()=>phase==='idle'&&today()===previous&&!pendingTask,
     request(source:'wake'|'task'='wake'){
       if(stopped)return
       if(source==='task')pendingTask=true

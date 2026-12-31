@@ -112,6 +112,8 @@ const v4=schema+extra+four
 // SQLite preserves the existing DDL and appends the column before the closing parenthesis.
 const v5=v4.replaceAll('revision INTEGER NOT NULL DEFAULT 0\n)', 'revision INTEGER NOT NULL DEFAULT 0\n, deleted_on TEXT)')+origins
 
+const v6=v5.replaceAll(', deleted_on TEXT)',', deleted_on TEXT, cleared_before INTEGER)')
+
 export function migrate(db:Database.Database) {
   db.transaction(()=>{
     const version=db.pragma('user_version',{simple:true})
@@ -125,16 +127,21 @@ export function migrate(db:Database.Database) {
       validate(db,v4)
     }else if(version===5){
       validate(db,v5)
+    }else if(version===6){
+      validate(db,v6)
       return
     }else throw Error('Unexpected database')
-    if(version!==4){
+    if(version<4){
       if(version!==3)db.exec(extra)
       db.exec(four)
     }
-    db.exec('ALTER TABLE series ADD COLUMN deleted_on TEXT; ALTER TABLE task_series ADD COLUMN deleted_on TEXT;')
-    db.exec(origins)
-    db.pragma('user_version = 5')
-    validate(db,v5)
+    if(version<5){
+      db.exec('ALTER TABLE series ADD COLUMN deleted_on TEXT; ALTER TABLE task_series ADD COLUMN deleted_on TEXT;')
+      db.exec(origins)
+    }
+    db.exec('ALTER TABLE series ADD COLUMN cleared_before INTEGER; ALTER TABLE task_series ADD COLUMN cleared_before INTEGER;')
+    validate(db,v6)
+    db.pragma('user_version = 6')
   }).immediate()
 }
 

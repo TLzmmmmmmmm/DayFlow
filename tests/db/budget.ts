@@ -8,7 +8,7 @@ import {Imports} from '../../src/main/services/imports'
 export function verifyBudget(){
  const db=openDatabase(':memory:')
  const start=bounds('2027-01-05').startMin+540
- db.prepare("INSERT INTO series VALUES ('s',?,1560,'[1,2,3,4,5,6,7]','Lab','',1,0,NULL,1,NULL)").run(start)
+ db.prepare("INSERT INTO series(id,first,duration,days,title,notes,colorKey,createdAtMs,stop,revision,deleted_on) VALUES ('s',?,1560,'[1,2,3,4,5,6,7]','Lab','',1,0,NULL,1,NULL)").run(start)
  const state=new SeriesStore(db),c=new Contexts(db),i=new Imports(db)
  const end=(n:number)=>new Date((start+(n-1)*1440)*60000).toISOString().slice(0,10)
  const ctx={from:'2027-01-05',to:end(20000),purpose:'planning' as const,notes:false}

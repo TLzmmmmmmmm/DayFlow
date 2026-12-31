@@ -1,4 +1,5 @@
 import './tools.css'
+import {ClearHistory} from './components/ClearHistory'
 import {SeriesEnds} from './components/SeriesEnds'
 import {CopyMenu,CopyContext} from './components/CopyContext'
 import type {Purpose} from '../shared/context'
@@ -21,7 +22,20 @@ export function App() {
     setGoalEntry(goal)
     navigate('tasks')
   }
-  const {recovery,retry}=useRollover({date,select},planning)
+  const {recovery,retry,canClear}=useRollover({date,select},planning)
+  const [history,showHistory]=useState(false)
+  function openHistory(){
+    const inputs=document.querySelectorAll<HTMLInputElement>('.add-title input,input.item-title')
+    if([...inputs].some(el=>el.matches('[aria-invalid=true]')||el.value!==(el.matches('.item-title')?el.title:''))){
+      notify('Finish editing before clearing history.')
+      return
+    }
+    if(!canClear()||planning.writing||!planning.checklist.ready||planning.error){
+      notify('Wait for changes to finish and resolve any errors first.')
+      return
+    }
+    showHistory(true)
+  }
   const [tool,open]=useState<'input'|Purpose|HTMLElement>()
   const [ends,manage]=useState(false)
   const [receipt,notify]=useState('')
@@ -61,10 +75,20 @@ export function App() {
         {actions}
       </nav>
       <DateNavigator date={date} select={select}/>
+      <button className="settings series-entry" onClick={openHistory} aria-haspopup="dialog">
+        <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor"
+          strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M3 5h14M7 5V3h6v2M5 5l1 12h8l1-12M8.5 8v6m3-6v6"/>
+        </svg>Clear History</button>
       <button className="settings series-entry" onClick={()=>manage(true)}><b aria-hidden="true">↻</b>Manage Series</button>
       <span className="settings"><b>⚙</b> Settings</span>
     </aside>
 
+    {history&&<ClearHistory close={()=>showHistory(false)} saved={async()=>{
+      showHistory(false)
+      const status=await planning.afterHistory()
+      notify(status==='applied'?'History deleted.':'History deleted. Reload to check the latest data.')
+    }}/>}
     {ends&&<SeriesEnds refresh={()=>void planning.refresh()} cancel={()=>manage(false)} saved={()=>{manage(false);void planning.refresh()}}/>}
     {tool==='input'&&<QuickInput date={date.toISODate()} close={()=>open(undefined)}
       done={s=>{open(undefined);notify(s);void planning.refresh()}}/>}

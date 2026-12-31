@@ -12,6 +12,7 @@ export function useRollover({date,select}:DateSelection,planning:Planning){
   current.current={date,planning}
   const [recovery,setRecovery]=useState<Recovery>('idle')
   const retry=useRef<()=>void>(undefined)
+  const canClear=useRef<()=>boolean>(()=>false)
   useEffect(()=>{
     let pressed=false,composing=false,drag=false
     const busy=()=>{
@@ -37,6 +38,7 @@ export function useRollover({date,select}:DateSelection,planning:Planning){
       }
     })
     retry.current=controller.retry
+    canClear.current=controller.canClear
     const request=()=>controller.request()
     const begin=()=>{pressed=true}
     const end=()=>{pressed=false}
@@ -57,5 +59,5 @@ export function useRollover({date,select}:DateSelection,planning:Planning){
       for(const [name,fn] of Object.entries(listeners))window.removeEventListener(name,fn)
     }
   },[select])
-  return {recovery,retry:()=>retry.current?.()}
+  return {recovery,retry:()=>retry.current?.(),canClear:()=>canClear.current()}
 }

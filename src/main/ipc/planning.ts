@@ -1,4 +1,5 @@
 import {EndDates} from '../db/end-dates'
+import {History,HistoryConflict} from '../db/history'
 import {ordinaryTask,ordinaryEvent,goalSnapshot,stepSnapshot,seriesKey,seriesEnd} from '../../shared/schemas'
 import {clipboard} from 'electron'
 import {Contexts} from '../services/contexts'
@@ -23,6 +24,7 @@ function validated<A extends unknown[], T>(schema: z.ZodType<A>, run: (...args:A
 function handlers(db: Database.Database) {
   const service = new PlanningService(db)
   const ends=new EndDates(db)
+  const history=new History(db)
   const contexts=new Contexts(db)
   const range=z.strictObject({from:day,to:day})
   const query=range.extend({notes:z.boolean(),purpose:z.enum(['planning','analysis','calendar'])})
@@ -30,6 +32,9 @@ function handlers(db: Database.Database) {
   const key = z.literal('timeFormat')
   const format = z.enum(['12h','24h'])
   return {
+    'history:preview':validated(z.tuple([day]),date=>history.preview(date)),
+    'history:cancel':validated(z.tuple([id]),token=>history.cancel(token)),
+    'history:commit':validated(z.tuple([day,id]),(date,token)=>history.commit(date,token)),
     'preferences:get':validated(z.tuple([]),()=>contexts.get()),
     'preferences:save':validated(z.tuple([z.string()]),s=>contexts.save(s)),
     'context:summary':validated(z.tuple([query]),q=>{
@@ -102,6 +107,7 @@ export function registerPlanning(win:BrowserWindow, trusted:string, db:Database.
       try {
         return {ok:true,data:await Reflect.apply(run,undefined,args)}
       } catch (error) {
+        if(error instanceof HistoryConflict)return {ok:false,error:{code:'HISTORY_CONFLICT',message:'History changed. Review the new counts and confirm again.'}}
         if(error instanceof RangeCapacity)return {ok:false,error:{code:'CAPACITY',message:'More than 20,000 events or tasks. Use a smaller range.'}}
         if (error instanceof TitleConflict) {
           return {ok:false,error:{code:'TITLE_CONFLICT',currentTitle:error.current,

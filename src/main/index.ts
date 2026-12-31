@@ -8,7 +8,8 @@ import { pathToFileURL } from 'node:url'
 
 // The isolated Preview copy is renamed at delivery. Direct launch must also
 // use its sibling profile, even if the shortcut arguments are lost.
-if (app.isPackaged && basename(process.execPath).toLowerCase() === 'dayflow preview.exe') {
+const preview=app.isPackaged && basename(process.execPath).toLowerCase() === 'dayflow preview.exe'
+if (preview) {
   const profile = join(process.resourcesPath, '..', '..', 'UserData')
   app.setPath('userData',profile)
   app.setPath('sessionData',profile)
@@ -17,7 +18,7 @@ if (app.isPackaged && basename(process.execPath).toLowerCase() === 'dayflow prev
 
 function createWindow(db:ReturnType<typeof openDatabase>): BrowserWindow {
   const win = new BrowserWindow({
-    title: 'DayFlow',
+    title: preview?'DayFlow v0.1.7 Preview · Development build':'DayFlow',
     width: 1421,
     height: 941,
     minWidth: 480,
@@ -33,6 +34,7 @@ function createWindow(db:ReturnType<typeof openDatabase>): BrowserWindow {
     }
   })
 
+  if(preview)win.on('page-title-updated',event=>event.preventDefault())
   const resume=()=>win.webContents.send('dayflow-resume')
   powerMonitor.on('resume',resume)
   win.once('closed',()=>powerMonitor.off('resume',resume))

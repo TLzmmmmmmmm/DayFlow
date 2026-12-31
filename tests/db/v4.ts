@@ -56,7 +56,7 @@ CREATE TABLE occurrence_state (
  db.close()
  for(const f of [path,path,bak]){
    db=f===bak?new Database(f,{readonly:true}):openDatabase(f)
-   assert.equal(db.pragma('user_version',{simple:true}),f===bak?3:5)
+   assert.equal(db.pragma('user_version',{simple:true}),f===bak?3:6)
    assert.deepEqual(rows(),old)
    if(f!==bak)assert.deepEqual(db.prepare('SELECT deleted_on FROM series').all(),[{deleted_on:null}])
    assert.equal(db.pragma('integrity_check',{simple:true}),'ok')

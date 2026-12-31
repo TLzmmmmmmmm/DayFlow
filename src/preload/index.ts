@@ -2,6 +2,7 @@ import { contextBridge, ipcRenderer } from 'electron'
 import type { PlanningAPI } from '../shared/types'
 
 const channels = [
+  'history:preview','history:cancel','history:commit',
   'context:summary','context:copy','preferences:get','preferences:save','prompt:copy',
   'import:inspect','import:commit',
   'tasks:rollover','tasks:recurring','tasks:list','tasks:create','tasks:update','tasks:delete','tasks:reorder','tasks:setCompleted',

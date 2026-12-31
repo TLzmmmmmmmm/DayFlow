@@ -66,6 +66,7 @@ export function fixture(size,kind='mixed'){
  const random=m=>((x=(Math.imul(x,1664525)+1013904223)>>>0)%m)
  const cache=new Map()
  function put(table,...args){
+  if(table==='series'||table==='task_series')args.push(null)
   if(!cache.has(table))cache.set(table,db.prepare('INSERT INTO '+table+' VALUES('+args.map(()=>'?')+')'))
   cache.get(table).run(...args)
  }

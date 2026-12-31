@@ -16,12 +16,12 @@ import {endBoundary} from '../../shared/end-date'
 import {firstMatch} from '../../shared/recurrence'
 import {sameTask} from '../../shared/following'
 import {isDeepStrictEqual} from 'node:util'
-import {bounds,localText,today} from '../../shared/civil'
+import {bounds,localText,today,firstMinute} from '../../shared/civil'
 import {earlierStop,weekday} from '../../shared/recurrence'
 import {recurringTask,type TaskCommand} from '../../shared/schemas'
 import {RangeCapacity} from './series'
 
-interface Root {deleted_on:string|null,id:string,first:number,original:string,stop:number|null,revision:number}
+interface Root {deleted_on:string|null,cleared_before:number|null,id:string,first:number,original:string,stop:number|null,revision:number}
 interface Rule {since:number,days:string,title:string}
 interface Saved {start:number,status:'done'|'open'|'excluded',title:string|null,days:string|null}
 
@@ -46,6 +46,19 @@ export class Tasks extends Repository {
       .all(from,to,Number.isFinite(limit)?limit+1:-1).map(task)
     if(ordinary.length>limit)throw new RangeCapacity()
     const items:Task[]=[]
+    this.visit(a,b,task=>{
+      if(items.length+ordinary.length>=limit)throw new RangeCapacity()
+      items.push(task)
+    })
+    if(!items.length)return ordinary
+    return this.ordered(items,ordinary,from,to)
+  }
+  countBefore(boundary:number){
+    let count=0
+    this.visit(firstMinute,boundary,()=>count++)
+    return count
+  }
+  private visit(a:number,b:number,append:(task:Task)=>void){
     const saved=this.db.prepare('SELECT * FROM task_state WHERE series_id=? AND start>=? AND start<? ORDER BY start')
     // Protected or renamed instances may still be visible after the stop.
     const roots=this.db.prepare(`SELECT s.* FROM task_series s WHERE s.first<? AND (
@@ -54,20 +67,21 @@ export class Tasks extends Repository {
           AND t.title IS NOT NULL AND t.status!='excluded'))
       ORDER BY s.rowid`).iterate(b,a,a,b) as Iterable<Root>
     for(const root of roots){
+      const floor=Math.max(a,root.cleared_before??root.first)
+      if(floor>=b)continue
       const rules=this.rules(root.id).map(r=>({...r,days:JSON.parse(r.days) as number[]}))
-      const states=new Map((saved.all(root.id,a,b) as Saved[]).map(s=>[s.start,s]))
+      const states=new Map((saved.all(root.id,floor,b) as Saved[]).map(s=>[s.start,s]))
       const emit=(n:number,r:typeof rules[number],s?:Saved,next?:number)=>{
         if(s?.status==='excluded')return
-        if(items.length+ordinary.length>=limit)throw new RangeCapacity()
         const planDate=localText(n).slice(0,10)
-        items.push({id:root.id+'@'+planDate,planDate,originalDate:n===root.first?root.original:planDate,
+        append({id:root.id+'@'+planDate,planDate,originalDate:n===root.first?root.original:planDate,
           title:s?.title??r.title,completed:s?.status==='done',sortOrder:0,
           repeat:{days:s?.days?JSON.parse(s.days):r.days,revision:root.revision,stop:root.stop,
             ...(root.deleted_on?{deleted:true,singleOnly:true}:s?.title!=null?{singleOnly:true}:next!==undefined&&(root.stop===null||next<root.stop)?{next}:{})}})
       }
       for(const [i,r] of rules.entries()){
         const end=Math.min(b,root.stop??b,rules[i+1]?.since??b)
-        for(let n=Math.max(a,r.since);n<end;n+=1440){
+        for(let n=Math.max(floor,r.since);n<end;n+=1440){
           if(!r.days.includes(weekday(n)))continue
           const s=states.get(n)
           emit(n,r,s,rules[i+1]?.since)
@@ -77,7 +91,8 @@ export class Tasks extends Repository {
       // Renamed and protected occurrences keep their own title and weekdays.
       for(const s of states.values())if(s.title!==null)emit(s.start,rules[0],s)
     }
-    if(!items.length)return ordinary
+  }
+  private ordered(items:Task[],ordinary:Task[],from:string,to:string){
     const manual=new Map((this.db.prepare('SELECT * FROM task_order WHERE day BETWEEN ? AND ?').all(from,to) as
       {day:string,keys_json:string}[]).map(r=>[r.day,JSON.parse(r.keys_json) as string[]]))
     const groups=byDate([...items,...ordinary],t=>t.planDate)
@@ -119,7 +134,7 @@ export class Tasks extends Repository {
       const key=randomUUID()
       const stop=endBoundary(c.endDate??null,firstMatch(n,c.days))
       if(seed)this.delete(seed.id,seed)
-      this.change('INSERT INTO task_series VALUES(?,?,?,?,0,NULL)',key,n,seed?.originalDate??date,stop)
+      this.change('INSERT INTO task_series(id,first,original,stop) VALUES(?,?,?,?)',key,n,seed?.originalDate??date,stop)
       this.change('INSERT INTO task_rules VALUES(?,?,?,?)',key,n,JSON.stringify(c.days),c.title)
       if(seed?.completed)this.change("INSERT INTO task_state VALUES(?,?,'done',NULL,NULL)",key,n)
       if(seed){

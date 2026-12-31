@@ -269,6 +269,12 @@ export function usePlanning(date: DateTime<true>) {
     })
   }
   return {
+    afterHistory:()=>{
+      setSelected(undefined)
+      setData(undefined)
+      setLastWrite('')
+      return reload()
+    },
     refresh:reload,refreshAfterRollover,writing:pendingWrites>0,
     status:pendingWrites ? 'Saving…' : lastWrite,
     error:error?.message || timeError || (visible && readError ? 'Could not refresh local data. Reload to check the latest state.' : ''),

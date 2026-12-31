@@ -16,7 +16,7 @@ test('R01 R02 same name identity, effective segments, future search and midnight
   const day=(i:number)=>Date.parse('2027-01-06T00:00Z')/60000+i*1440
   const id=(i:number)=>'50000000-0000-4000-8000-00000000000'+i
   await testSQL(app,`
-   INSERT INTO series VALUES
+   INSERT INTO series(id,first,duration,days,title,notes,colorKey,createdAtMs,stop,revision,deleted_on) VALUES
     ('${id(1)}',${day(-2)+540},60,'[1,3,5]','Gym','',0,0,NULL,0,NULL),
     ('${id(2)}',${day(-2)+1080},60,'[1,3,5]','Gym','',0,0,NULL,0,NULL),
     ('${id(3)}',${day(2)+1380},120,'[5]','Night','',0,0,${day(17)},0,NULL);
@@ -27,7 +27,7 @@ test('R01 R02 same name identity, effective segments, future search and midnight
     ('${id(1)}',${day(8)},${day(8)+540},3300,'[4]','长途旅行',''),
     ('${id(3)}',${day(9)},${day(9)+600},45,'[5]','Next',''),
     ('${id(3)}',${day(17)},${day(17)+600},45,'[5]','Hidden','');
-   INSERT INTO task_series VALUES
+   INSERT INTO task_series(id,first,original,stop,revision,deleted_on) VALUES
     ('${id(4)}',${day(-2)},'2027-01-04',NULL,0,NULL),
     ('${id(5)}',${day(-2)},'2027-01-04',NULL,0,NULL),
     ('${id(6)}',${day(2)},'2027-01-08',${day(17)},0,NULL);

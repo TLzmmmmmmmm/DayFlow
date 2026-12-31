@@ -9,7 +9,7 @@ export function verifyContext(dir:string){
  const file=join(dir,'context.sqlite')
  const db=openDatabase(file),day='2027-01-06',from='2027-01-07',to=from
  const c=new Contexts(db),start=bounds(day).startMin+540
- db.prepare("INSERT INTO series VALUES ('s',?,1560,'[1,2,3,4,5,6,7]',?,'private notes sentinel 114',1,0,NULL,1,NULL)").run(start,'实验 {{format}}')
+ db.prepare("INSERT INTO series(id,first,duration,days,title,notes,colorKey,createdAtMs,stop,revision,deleted_on) VALUES ('s',?,1560,'[1,2,3,4,5,6,7]',?,'private notes sentinel 114',1,0,NULL,1,NULL)").run(start,'实验 {{format}}')
  db.exec("INSERT INTO tasks VALUES ('a','Same','2027-01-05','2027-01-06',1,0),('b','Same','2027-01-06','2027-01-06',2,0),('c','Done','2027-01-07','2027-01-07',3,1)")
  const goal='12345678-1234-4123-a123-123456789000'
  db.prepare("INSERT INTO goals VALUES (?, 'Goal')").run(goal)

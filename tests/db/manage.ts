@@ -25,7 +25,7 @@ export function verifyManage(dir:string){
  db.close()
  db=openDatabase(path)
  try{
-  assert.equal(db.pragma('user_version',{simple:true}),5)
+  assert.equal(db.pragma('user_version',{simple:true}),6)
   const service=()=>new PlanningService(db),ends=()=>new EndDates(db)
   const event=(c:SeriesCommand)=>service().write(s=>s.events.series(c))
   const task=(c:TaskCommand)=>service().write(s=>s.tasks.recurring(c))
@@ -98,6 +98,6 @@ export function verifyManage(dir:string){
   assert(!e(10)&&!t(10))
   assert.equal(db.pragma('integrity_check',{simple:true}),'ok')
   assert.deepEqual(db.pragma('foreign_key_check'),[])
-  console.log('F116 Schema 4 -> 5, rollback, exceptions, stale, restart and integrity OK')
+  console.log('F116 Schema 4 -> 6, rollback, exceptions, stale, restart and integrity OK')
  }finally{db.close()}
 }
