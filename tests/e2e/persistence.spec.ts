@@ -15,6 +15,10 @@ test('fresh profile is empty and exposes only validated planning operations', as
       const missing={id:crypto.randomUUID(),kind:'task' as const,title:'Missing',days:[1],clock:null,first:0,minimum:0,
         revision:0,guard:'stale',stop:null,date:'2027-01-01'}
       const invalid = await Promise.all([
+        api['history:preview']('2026-02-29'),
+        api['history:commit']('2026-01-01','invalid'),
+        api['history:commit']('2026-01-01',crypto.randomUUID()),
+        api['history:cancel']('invalid'),
         api['ends:read']({kind:'event',id:'bad'}),
         api['ends:read']({kind:'unknown' as 'task',id:missing.id}),
         api['ends:save'](missing,'2027-02-29'),
@@ -45,6 +49,7 @@ test('fresh profile is empty and exposes only validated planning operations', as
     expect(result.keys).toEqual(['ends:delete','ends:list','ends:read','ends:save','tasks:recurring','tasks:list','tasks:create','tasks:update','tasks:delete','tasks:setCompleted','tasks:reorder',
       'tasks:rollover','events:today','events:series','events:list','events:create','events:update','events:delete','goals:list','goals:create','goals:delete','goals:rename',
       'goals:addStep','goals:renameStep','goals:removeStep','goals:setStepCompleted','settings:get','settings:set',
+      'history:preview','history:commit','history:cancel',
       'import:inspect','import:commit','context:copy','context:summary','preferences:get','preferences:save','prompt:copy'].sort())
     expect(result.events).toEqual({ok:true,data:[]})
   } finally {await app.close()}
