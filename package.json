@@ -20,6 +20,9 @@
     "test:e2e": "node tools/workspace.mts run",
     "workspace": "node tools/workspace.mts",
     "release:audit": "node tools/release.mts",
+    "deps:audit": "node tools/dependencies.mjs",
+    "deps:release": "node tools/dependencies.mjs release",
+    "deps:test": "node --test tools/dependencies.test.mjs",
     "predist:win": "install-electron",
     "dist:win": "npm run build && electron-builder --win nsis --x64 --publish never"
   },
