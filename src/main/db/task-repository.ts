@@ -47,7 +47,12 @@ export class Tasks extends Repository {
     if(ordinary.length>limit)throw new RangeCapacity()
     const items:Task[]=[]
     const saved=this.db.prepare('SELECT * FROM task_state WHERE series_id=? AND start>=? AND start<? ORDER BY start')
-    const roots=this.db.prepare('SELECT * FROM task_series WHERE first<? ORDER BY rowid').iterate(b) as Iterable<Root>
+    // Protected or renamed instances may still be visible after the stop.
+    const roots=this.db.prepare(`SELECT s.* FROM task_series s WHERE s.first<? AND (
+      s.stop IS NULL OR s.stop>? OR EXISTS (
+        SELECT 1 FROM task_state t WHERE t.series_id=s.id AND t.start>=? AND t.start<?
+          AND t.title IS NOT NULL AND t.status!='excluded'))
+      ORDER BY s.rowid`).iterate(b,a,a,b) as Iterable<Root>
     for(const root of roots){
       const rules=this.rules(root.id).map(r=>({...r,days:JSON.parse(r.days) as number[]}))
       const states=new Map((saved.all(root.id,a,b) as Saved[]).map(s=>[s.start,s]))

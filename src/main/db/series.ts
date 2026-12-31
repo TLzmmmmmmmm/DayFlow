@@ -82,7 +82,15 @@ export class SeriesStore extends Repository {
   }
   list(a:number,b:number,limit=Infinity){
     const result:ScheduleEvent[]=[]
-    for(const row of this.db.prepare('SELECT * FROM series WHERE first<?').all(Math.ceil(b/1440)*1440)){
+    // Stop bounds the start, not the end. Any segment may carry into the
+    // window. Pins have their own durations and legacy states can outlive stop.
+    const candidates=this.db.prepare(`SELECT s.* FROM series s WHERE s.first<? AND (
+      s.stop IS NULL OR s.stop+s.duration>?
+      OR EXISTS (SELECT 1 FROM event_rules r WHERE r.series_id=s.id AND s.stop+r.duration>?)
+      OR EXISTS (SELECT 1 FROM event_pins p WHERE p.series_id=s.id AND p.start<? AND p.start+p.duration>?)
+      OR EXISTS (SELECT 1 FROM occurrence_state o WHERE o.series_id=s.id
+        AND o.start>=s.stop AND o.start<? AND o.status!='excluded'))`)
+    for(const row of candidates.all(Math.ceil(b/1440)*1440,a,a,b,a,b)){
       this.expand(decode(row),a,b,e=>{
         if(result.length>=limit)throw new RangeCapacity('Too many events')
         result.push(e)
