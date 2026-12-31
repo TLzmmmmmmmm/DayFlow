@@ -914,6 +914,23 @@
       "sourceBytes": 72479890,
       "created": "2026-12-30T23:08:29.849996-08:00",
       "verificationSummary": "Both same-disk copies passed CRC, independent extraction, file set and SHA-256 checks. Synthetic databases and Chromium profiles retained separately."
+    },
+    {
+      "milestone": "Phase B-4.2-R1",
+      "scope": "B42-R01/R02 audit controls, Electron 45.8.3, SQLite, NSIS, full source and packaged E2E and five-year comparison.",
+      "applicationCommit": "9a9f2158fbcfa724c5b7ad4410929f15b237452d",
+      "testedCommitSHA": [
+        "4cf0544be8361f2b6fd4d14a12d1dacbbe42ce6f",
+        "9a9f2158fbcfa724c5b7ad4410929f15b237452d"
+      ],
+      "archiveFilename": "DayFlow-B42-R1-9a9f215.zip",
+      "archiveLocation": "v0.1.7/DayFlow-B42-R1-9a9f215.zip",
+      "sha256": "95685aca29724e7f93b2ebfbc5b6785dde42df58e336556c89ce61c407939fbb",
+      "archiveSizeBytes": 160841881,
+      "fileCount": 9767,
+      "sourceBytes": 200665353,
+      "created": "2026-12-31T00:04:03.725852-08:00",
+      "verificationSummary": "Both same-disk copies passed CRC, independent extraction, file set and SHA-256 checks. Synthetic databases and Chromium profiles retained separately."
     }
   ]
 }

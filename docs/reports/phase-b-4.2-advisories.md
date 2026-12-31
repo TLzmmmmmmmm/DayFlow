@@ -2,6 +2,12 @@
 
 2026-12-30 Pacific。npm 全树基线 1 high、8 moderate，最终 1 high、7 moderate，均无 critical。生产树两次均为零。严重度汇总按受影响包，不能与 GHSA 数相加。最终 8 个包由以下 3 个底层包和 5 个依赖传播项组成。下列 npm 告警均不随 Windows 正式应用分发。运行时 Electron 另见[主报告](phase-b-4.2.md)。
 
+## B-4.2-R1 运行时复核
+
+[Electron 45.8.3 官方说明](https://releases.electronjs.org/release/v45.8.3)列出 Chromium 156.0.8078.159 及上游修复回移、[Node.js 24.24.0 安全维护版](https://nodejs.org/en/blog/release/v24.24.0) 和 protocol.registerSource 的 ASAR 链接越界修复。通过[官方 npm 元数据](https://registry.npmjs.org/electron/45.8.3)核对精确版本、来源和完整性。运行时随应用分发，不能用 npm 生产树零告警推断其安全性。发布前重新核对官方公告和实际打包版本。
+
+B12 为 DEFERRED BY PROJECT OWNER。官方 #56397 涉及 Windows 上 setIgnoreMouseEvents(true, { forward: true }) 可能产生额外事件。只保留此线索，未确认与历史问题相关，未做专项调查或改变拖动逻辑。
+
 ## 构建依赖路径
 
 以下路径从 DayFlow 开始，括号内为 npm 报告的影响范围。Builder 链使用开发依赖，只有首项为直接依赖。传播项没有独立 CVE，均 moderate，处置和剩余风险继承实际引入的底层项。完整 peer 环和重复路径保存在 explain、tree、paths 证据中。
@@ -24,6 +30,8 @@
   - [GHSA-x3pc-7mcg-p4r2](https://github.com/advisories/GHSA-x3pc-7mcg-p4r2)，11.0.8 至低于 11.0.14，缓存权重低估。
 
 ## tar 7.5.24
+
+B-4.2-R1 复核仍有 1 个 high、7 个 moderate 的受影响包，生产审计为 0。Owner 接受当前构建链风险。保留上游兼容范围，不引入 overrides，不强升 tar 8，不执行强制修复。v0.1.7 正式发布前重新检查 Builder、rebuild 与 node-gyp 的兼容修复及工具归档来源。
 
 每行均为间接构建风险，路径 A → tar 以及 A → @electron/rebuild 4.2.1 → node-gyp 12.4.0 → tar。使用预编译 SQLite，npmRebuild 为 false，未进行 node-gyp 重编译。Builder 的 electronGet.extractArchive 支持异步 tar.extract。7zip-win-x64.tar.gz 可走此路径，因此不能按 Windows 平台整体排除。当前缓存归档 SHA-256 与工具内固定值相同。NSIS 和资源包为 7z。未从客户输入、Quick Input 或用户文件取构建归档。
 

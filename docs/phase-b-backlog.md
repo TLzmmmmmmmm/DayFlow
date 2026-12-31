@@ -20,7 +20,7 @@ Owner 已批准开发。实现与验证见[实施记录](reports/phase-b-1.md)�
 | A02 · CLOSED | 已复现重复实例脱离系列时的连续操作丢失。按事务结果交接身份，保留原有时间冲突检查 | 人工验收已通过 |
 | B08 · P1 · CLOSED | 增加逐步预览、请求、结果、持久化检查。两次反向动作同时未保存的负对照被识别 | 保留原 16 步节奏、非零净位移与固定种子回归 |
 | B09 · P1 · ACCEPTED LIMITATION | 已测短事件、分钟偏移、跨日裁剪与自动滚动。零高度片段无法直接抓取 | 保持现有交互 |
-| B12 · P1 · ACCEPTED RISK | 隔离测试增加输入与日历生命周期轨迹，单格和多格错位均被拒绝 | 历史额外输入根因未明，继续保留现场与诊断，禁止采集私人输入或屏蔽设备 |
+| B12 · P1 · DEFERRED BY PROJECT OWNER | 隔离测试增加输入与日历生命周期轨迹，单格和多格错位均被拒绝 | 历史额外输入根因未明。保留现场与诊断，禁止采集私人输入或屏蔽设备。Electron 45.8.3 #56397 仅为未来线索 |
 
 ## Phase B-2.2 · 自动顺延失败恢复
 
@@ -137,4 +137,8 @@ B10、B11 保留历史失败，未解决。本阶段不调查、不修改相关�
 
 ## Phase B-4.2 · B06 依赖维护
 
-已完成基线审计、ESLint 间接依赖安全补丁组、独立本地审计工具和双环境验证。等待 Independent Review。见[实施报告](reports/phase-b-4.2.md)与[逐项评估](reports/phase-b-4.2-advisories.md)。正式发布前须复核 Builder 链及 Electron 内置组件，建议另批 Electron 维护版本验证。未更换正式运行组合，未进入 B-4.3。
+已完成基线审计、ESLint 间接依赖安全补丁组、独立本地审计工具和双环境验证。Independent Review 为 CONDITIONAL PASS。见[实施报告](reports/phase-b-4.2.md)与[逐项评估](reports/phase-b-4.2-advisories.md)。
+
+### Phase B-4.2-R1 · 等待 Independent Re-review
+
+B42-R01 隔离并验证两种审计范围，B42-R02 拒绝自相矛盾的报告。保留 Electron 45.8.3。打包版窗口焦点及四项间歇失败均有通过记录，两轮均未单轮全绿，提交复审。Owner 保留 tar 构建链风险，v0.1.7 发布前复查上游及运行时。B12 延期，未启动 B-4.3。见[本轮报告](reports/phase-b-4.2-r1.md)。
