@@ -878,6 +878,24 @@
       "sourceBytes": 370690,
       "created": "2026-12-30T16:33:37.838948-08:00",
       "verificationSummary": "Both same-disk copies passed CRC, independent extraction, file set and SHA-256 checks. Excludes Chromium profiles and databases."
+    },
+    {
+      "milestone": "Phase B-4.1",
+      "scope": "A03 SQLite and Windows performance, equivalence, soak and managed regression evidence. No release cleanup.",
+      "applicationCommit": "b4b6d5f4c28224dcf7cac6d195196f446f12d94d",
+      "testedCommitSHA": [
+        "2de1c95a5f25f710ae5ef71f2658cd838d9b3d86",
+        "bfc3bfe25c249510a8b3876e454473262847565d",
+        "b4b6d5f4c28224dcf7cac6d195196f446f12d94d"
+      ],
+      "archiveFilename": "DayFlow-B41-b4b6d5f.zip",
+      "archiveLocation": "v0.1.7/DayFlow-B41-b4b6d5f.zip",
+      "sha256": "a6c41c1598e69cdf09bc8b745be33c3fc05e38f7054b2a4e85bb6bd755452f93",
+      "archiveSizeBytes": 56771645,
+      "fileCount": 4484,
+      "sourceBytes": 75144380,
+      "created": "2026-12-30T17:42:25.085601-08:00",
+      "verificationSummary": "Both same-disk copies passed CRC, independent extraction, file set and SHA-256 checks. Synthetic databases and Chromium profiles retained separately."
     }
   ]
 }
