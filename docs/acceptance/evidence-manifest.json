@@ -931,6 +931,25 @@
       "sourceBytes": 200665353,
       "created": "2026-12-31T00:04:03.725852-08:00",
       "verificationSummary": "Both same-disk copies passed CRC, independent extraction, file set and SHA-256 checks. Synthetic databases and Chromium profiles retained separately."
+    },
+    {
+      "milestone": "Phase B-4.3",
+      "scope": "Clear History Schema 6, five-year verification, source E2E, packaged feature, isolated Preview and first failures.",
+      "applicationCommit": "6ae7ca3826844b502f2428321d4d829fd478020d",
+      "testedCommitSHA": [
+        "e6dea51e4acde64c7f7c24813d08a1c16c8bec52",
+        "2c0e4eb60d2ae76d4b9563ddde9381546f4eccfe",
+        "6ae7ca3826844b502f2428321d4d829fd478020d",
+        "e36b5eb982b45265e2c1f45c5ed9a6f30e6ddade"
+      ],
+      "archiveFilename": "DayFlow-B43-6ae7ca3.zip",
+      "archiveLocation": "v0.1.7/DayFlow-B43-6ae7ca3.zip",
+      "sha256": "6c4f4512d3efb71ae832f244994d4060cb41028fbd16deda5eadb5e09d55723c",
+      "archiveSizeBytes": 56630312,
+      "fileCount": 3266,
+      "sourceBytes": 69217862,
+      "created": "2026-12-31T11:50:16.672459-08:00",
+      "verificationSummary": "Both same-disk copies passed CRC, independent extraction, file set and SHA-256 checks. Synthetic databases and Chromium profiles retained separately."
     }
   ]
 }

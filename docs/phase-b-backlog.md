@@ -149,4 +149,4 @@ B42-R01 隔离并验证两种审计范围，B42-R02 拒绝自相矛盾的报告�
 
 ## Phase B-4.3 · Clear History
 
-已核对 Schema 5 的多段规则、跨界实例、保全状态与 A03 候选查询。合成反例和[最小增量方案](reports/phase-b-4.3-schema.md)已提交，等待 Owner 决定。当前仍为 Schema 5，未启用删除。
+Owner 已批准[最小 Schema 6 方案](reports/phase-b-4.3-schema.md)。两类系列各增加可空清理边界。已实现按实际结束或计划日期预览、二次确认、原子删除及冲突重验，提供独立合成 Preview。等待 Independent Review 与 Owner [人工验收](acceptance/clear-history.md)。见[实施报告](reports/phase-b-4.3.md)。应用版本仍为 0.1.6，未进入发布。

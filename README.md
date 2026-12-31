@@ -1,12 +1,20 @@
 # DayFlow · v0.1.6
 
-Windows 本地日计划工具。**v0.1.6 已获批准并部署**。从桌面或开始菜单的 DayFlow 打开。历史 Preview 已结束，验收样例使用合成数据。
+Windows 本地日计划工具。**v0.1.6 已获批准并部署**。从桌面或开始菜单的 DayFlow 打开。开发分支的 Clear History 仅在独立的 DayFlow v0.1.7 Preview 中验收，使用合成数据。
 
 勾选后，任务自动排到未完成任务下方。取消勾选后按当前手动顺序归位。只能在同组拖动排序，不能跨组拖动。顺延箭头位于 Repeat 左侧，删除按钮在最右侧。
 
 [操作与验收样例](docs/acceptance/v0.1.6.md) · [实现报告](docs/reports/v0.1.6.md) · [证据索引](docs/acceptance/evidence-manifest.json)
 
 [R2 导入与复制样例](docs/acceptance/v0.1.4-R2.md) · R3 仅调整弹窗标题和放弃草稿确认框。默认选择 Keep editing。
+
+## Clear History（开发预览）
+
+打开桌面 **DayFlow v0.1.7 Preview**，核对标题为开发预览。点击 Manage Series 上方的 Clear History，选择 Before 日期。默认今天，不能选未来。核对数量后点击 Delete History，最后点击 Delete 永久删除。Cancel 或 Esc 取消，不提供撤销、回收站或自动备份。
+
+删除截止日零点前或恰好在零点结束的事件，以及当前计划日早于截止日的任务，不区分完成状态。跨过零点的事件完整保留。已顺延至当天或之后的任务保留。重复安排的已清除部分不会因延长截止日期而恢复。之后仍可新增过去的记录。
+
+开发版使用 Schema 6，正式 v0.1.6 使用 Schema 5。不要将开发版指向正式用户目录。旧版无法打开升级后的数据库，回退必须恢复升级前一致备份。见[人工验收清单](docs/acceptance/clear-history.md)和[实施报告](docs/reports/phase-b-4.3.md)。
 
 ## Manage Series
 
