@@ -156,7 +156,7 @@ def category(root,rel):
     if root.startswith('temp-') or root in ('lab','labUpdater'):return 'legacy tests'
     if re.fullmatch(r'dayflow setup .+\.exe',name):return 'installer'
     if root=='repo':
-        if 'win-unpacked' in parts:return 'unpacked'
+        if len(parts)>=4 and first=='dist' and parts[2]=='win-unpacked':return 'unpacked'
         return {'.git':'git','node_modules':'dependencies','out':'build','release':'builder',
                 'dist':'builder','test-results':'test compile','dayflowevidence':'local records'}.get(first,'source')
     if root=='archive':

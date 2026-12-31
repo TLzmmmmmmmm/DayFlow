@@ -17,7 +17,7 @@ def parse(b):
     return json.loads(b.decode('utf-8-sig'),object_pairs_hook=unique)
 
 def git(*args):
-    return subprocess.check_output(['git','-C',str(REPO),*args],stderr=subprocess.DEVNULL)
+    return subprocess.check_output(['git','--no-replace-objects','-C',str(REPO),*args],stderr=subprocess.DEVNULL)
 
 def valid(path):
     require(isinstance(path,str) and 0<len(path)<=1024 and ':' not in path and '\\' not in path and '\0' not in path
@@ -56,7 +56,7 @@ def manifest(m,prior):
     require(m['locationBase']=='%USERPROFILE%/DayFlowEvidence' and
             m['backupBase']=='%LOCALAPPDATA%/DayFlowEvidenceBackup','unexpected archive bases')
     rows=m['archives']
-    require(isinstance(rows,list) and rows and rows[:len(prior['archives'])]==prior['archives'],
+    require(isinstance(rows,list) and rows and json.dumps(rows[:len(prior['archives'])],sort_keys=True)==json.dumps(prior['archives'],sort_keys=True),
             'missing or changed historical records')
     for key in ('snapshotCommit','approvalV011','approvalV012'):
         require(m.get(key)==prior.get(key),'historical approval mismatch')
@@ -170,14 +170,44 @@ def provenance():
             refs[a['sha256'].lower()]=sha
     return refs
 
+def continuity(current):
+    # Walk the DAG without path simplification. Compare every merge parent,
+    # including the boundary of a side branch forked before BASELINE.
+    try:
+        require(git('rev-parse','--is-shallow-repository').strip()==b'false','shallow Git history')
+        head=git('rev-parse','HEAD').decode().strip()
+        git('merge-base','--is-ancestor',BASELINE,head)
+        cache={}
+        def load(commit):
+            if commit not in cache:
+                cache[commit]=parse(git('show',commit+':'+MANIFEST))
+            return cache[commit]
+        prior=load(BASELINE)
+        manifest(prior,prior)
+        edges=0
+        for line in git('rev-list','--parents','--topo-order','--reverse',BASELINE+'..'+head).decode().splitlines():
+            child,*parents=line.split()
+            require(parents,'unrelated Git history')
+            for parent in parents:
+                try:
+                    manifest(load(child),load(parent))
+                except ValueError as exc:
+                    raise ValueError(f'{parent} -> {child}: {exc}') from exc
+                edges+=1
+        committed=load(head)
+        manifest(committed,prior)
+        rows=manifest(current,committed)
+        require(git('rev-parse','HEAD').decode().strip()==head,'HEAD changed')
+        return rows,len(prior['archives']),dict(head=head,baseline=BASELINE,edges=edges,
+            committed=len(committed['archives']),pending=len(rows)-len(committed['archives']))
+    except (subprocess.CalledProcessError,OSError,KeyError,TypeError,ValueError) as exc:
+        raise ValueError(f'Cannot prove historical continuity: {exc}') from exc
+
 def verify(dest,mode):
-    prior=parse(git('show',BASELINE+':'+MANIFEST))
     path=REPO/MANIFEST
     with pinned(path.parent),opened(path,share=1):
         m=parse(path.read_bytes())
-    rows=manifest(m,prior)
-    committed=parse(git('show','HEAD:'+MANIFEST))
-    manifest(m,committed)
+    rows,baseline_count,chain=continuity(m)
     refs=provenance()
     results=[]
     catalog={}
@@ -197,7 +227,7 @@ def verify(dest,mode):
             if not status['testSources']:status['errors'].append('test tree unavailable')
         except subprocess.CalledProcessError:
             status['errors'].append('Git object unavailable')
-        full=mode!='quick' or n>=len(prior['archives'])
+        full=mode!='quick' or n>=baseline_count
         status['full']=full
         identities=[]
         for side,root in [('primary',PRIMARY),('mirror',MIRROR)]:
@@ -215,9 +245,12 @@ def verify(dest,mode):
                             status['mapping']=mapping(index,a,archive)
             except Exception as exc:
                 status['errors'].append([side,str(exc)])
+    with pinned(path.parent),opened(path,share=1):
+        require(parse(path.read_bytes())==m and git('rev-parse','HEAD').decode().strip()==chain['head'],
+                'Manifest or HEAD changed, repeat audit')
     put(dest/'verification.json',results)
     put(dest/'catalog.json',catalog)
-    return dict(records=len(rows),copies=sum(len(r['verified']) for r in results),
+    return dict(continuity=chain,records=len(rows),copies=sum(len(r['verified']) for r in results),
                 failed=sum(bool(r['errors']) for r in results),
                 exceptions=[i+1 for i,r in enumerate(results) if r['errors']],
                 members=sum(a['fileCount'] for a in rows),bytes=sum(a['archiveSizeBytes'] for a in rows),

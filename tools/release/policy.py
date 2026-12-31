@@ -90,12 +90,12 @@ def eligible(build,known,quiet,verified):
     return bool(verified and quiet and build!=RETAIN and build in BUILDS and
                 RETAIN in known and build in known and known[build]['hashes']==known[RETAIN]['hashes'])
 
-def candidate(build,item,locations):
+def candidate(build,item,locations,retained):
     files=item['files']
-    return dict(candidateId=fingerprint([build,item['identity']]),category='duplicate isolated win-unpacked',
+    return dict(candidateId=fingerprint([build,item['identity'],retained['identity']]),category='duplicate isolated win-unpacked',
         path=str(locations[build]),files=len(files),logical=sum(f['bytes'] for f in files),
         allocatedEstimate=sum(f['allocation'] for f in files),treeSHA256=TREE_HASH,
-        snapshot=item['identity'],build=BUILDS[build],retained=str(locations[RETAIN]),
+        snapshot=item['identity'],retainedSnapshot=retained['identity'],build=BUILDS[build],retained=str(locations[RETAIN]),
         dependency='No observed active unpacked app. Historical test replay may reference the original path.',
         restore='Copy retained 100-file tree into an isolated replay directory and verify every hash.',
         reason='Exact duplicate generated test build with independent verified copy.',
@@ -120,6 +120,41 @@ def archived(catalog,roots,files):
                 result['unconfirmed']+=1
     return result
 
+def bind(build,item,data):
+    # Compare exact root-relative names and every NTFS field, including directory IDs.
+    prefix=f'dist/{build}/win-unpacked'
+    base=REPO/prefix
+    require(data['roots']['repo']==str(REPO),'wrong repository')
+    for skip in data['skips']:
+        p=Path(skip['path'])
+        require(not (base.is_relative_to(p) or p.is_relative_to(base)),'incomplete build scan')
+    expected={(prefix if name=='.' else prefix+'/'+name,v,i) for _,name,v,i in item['directories']}
+    dirs=[(p,v,i) for root,p,v,i in data['directories']
+          if root=='repo' and (p==prefix or p.startswith(prefix+'/'))]
+    require(len(dirs)==len(expected) and set(dirs)==expected,'directory drift')
+    actual=[f for f in data['files'] if f['root']=='repo' and f['path'].startswith(prefix+'/')]
+    targets={prefix+'/'+f['path']:f for f in item['files']}
+    require(len(actual)==len(targets)==len(item['files']) and
+            {f['path'] for f in actual}==targets.keys(),'file set drift')
+    for f in actual:
+        t=targets[f['path']]
+        require(f['category']=='unpacked' and not f['alias'] and
+                policy(f['category'],f['path'].lower())=='REVIEW','protected file')
+        require(all(f[k]==v for k,v in t.items() if k not in ('root','path')) and
+                f.get('sha256',item['hashes'][t['path']])==item['hashes'][t['path']],'snapshot drift')
+    return {('repo',f['path']):build for f in actual}
+
+def reconcile(proposals,known,groups):
+    require(groups.keys()==proposals.keys(),'candidate group mismatch')
+    for build,p in proposals.items():
+        files=groups[build]
+        prefix=f'dist/{build}/win-unpacked/'
+        require({(f['root'],f['path'],f['volume'],f['id']) for f in files}==
+                {('repo',prefix+t['path'],t['volume'],t['id']) for t in known[build]['files']}
+                and len(files)==p['files']==len(known[build]['files'])
+                and sum(f['bytes'] for f in files)==p['logical']
+                and sum(f['allocation'] for f in files)==p['allocatedEstimate'],'candidate mismatch')
+
 def classify(dest):
     stats=audit(dest,[])
     history=verify(dest,'full')
@@ -135,29 +170,37 @@ def classify(dest):
     quiet=idle()
     known={}
     warnings=[]
+    membership={}
+    matched=archived(read(dest/'catalog.json'),roots,files) if proof else {}
     for key,path in builds.items():
         try:
             require(any(r['build']==BUILDS[key] and not r['errors'] for r in records),'no matching evidence')
             found=tree(path)
-            prefix=path.relative_to(REPO).as_posix()+'/'
-            original={f['path'][len(prefix):]:(f['id'],f['modified'],f['bytes']) for f in files
-                      if f['root']=='repo' and f['path'].startswith(prefix)}
-            require(original=={f['path']:(f['id'],f['modified'],f['bytes']) for f in found['files']},'snapshot drift')
+            membership.update(bind(key,found,data))
             known[key]=found
         except (ValueError,OSError) as exc:
             warnings.append([key,str(exc)])
+    for key in list(known):
+        try:
+            require(tree(builds[key])==known[key],'build changed, repeat audit')
+        except (ValueError,OSError) as exc:
+            warnings.append([key,str(exc)])
+            del known[key]
     quiet=quiet and idle()
-    proposals={k:candidate(k,v,builds) for k,v in known.items() if eligible(k,known,quiet,proof)}
+    proposals={k:candidate(k,v,builds,known[RETAIN]) for k,v in known.items() if eligible(k,known,quiet,proof)}
     totals=Counter()
     decisions={}
+    groups={}
     for f in files:
         tag=f['category']
         state=policy(tag,f['path'].lower(),f.get('sha256'))
         key=f['root']+'/'+f['path'].split('/')[0]
-        if tag=='unpacked':
-            build=f['path'].split('/')[1]
+        build=membership.get((f['root'],f['path']))
+        if build in known and state=='REVIEW':
             key='repo/dist/'+build+'/win-unpacked'
-            if build in proposals:state='CANDIDATE'
+            if build in proposals:
+                state='CANDIDATE'
+                groups.setdefault(build,[]).append(f)
             elif build==RETAIN:state='KEEP'
         value=0 if f['alias'] else f['bytes']
         totals[state]+=value
@@ -166,10 +209,11 @@ def classify(dest):
         group['bytes']+=value
         f['decision']=state
     require(sum(totals.values())==stats['totals']['unique'],'unbalanced accounting')
-    matched=archived(read(dest/'catalog.json'),roots,files) if proof else {}
+    reconcile(proposals,known,groups)
+    require(totals['CANDIDATE']==sum(p['logical'] for p in proposals.values()),'candidate total mismatch')
     report=dict(snapshot=stats['snapshotHash'],ownerApprovalRequired=True,executionAuthorized=False,
                 proof=releases,quiet=quiet,candidates=proposals,decisions=decisions,warnings=warnings,
                 skips=data['skips'],builds=known,installers=[dict(f,location=str(path_of(roots,f))) for f in files if f['category']=='installer'])
     put(dest/'candidates.json',report)
-    return dict(totals=totals,manifest=history,failed=int(not proof),matched=matched,
+    return dict(totals=totals,manifest=history,failed=int(not proof or bool(warnings)),matched=matched,
                 candidates=len(proposals),warnings=len(warnings),snapshotHash=stats['snapshotHash'])

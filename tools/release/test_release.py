@@ -167,6 +167,161 @@ class Management(unittest.TestCase):
         with self.assertRaises(ValueError):audit.content(roots,files[0])
         self.assertNotEqual(old,sha(p.read_bytes()))
 
+    def test_exact_scope(self):
+        repo=self.base/'repo'
+        build='b31-6e199c4'
+        for key in (build,policy.RETAIN):
+            folder=repo/'dist'/key/'win-unpacked'
+            folder.mkdir(parents=True)
+            for i in range(100):(folder/f'{i}.dll').write_bytes(b'ab')
+        for prefix in ('test-results/'+build,'dist/'+build+'/old','dist/'+build+'-other'):
+            folder=repo/prefix/'win-unpacked'
+            folder.mkdir(parents=True)
+            for suffix in ('.txt','.sqlite','.db-wal','.db-shm','.db-journal'):
+                (folder/('foo'+suffix)).write_bytes(b'x')
+        audit.put(self.base/'verification.json',[dict(build=x,errors=[]) for x in policy.BUILDS.values()])
+        audit.put(self.base/'catalog.json',{})
+        with (patch.object(policy,'REPO',repo),patch.object(audit,'registered',return_value={'repo':repo}),
+              patch.object(policy,'verify',return_value={'failed':0}),patch.object(policy,'idle',return_value=True),
+              patch.object(policy,'release_proof',return_value={'synthetic':{'ok':True}}),
+              patch.object(policy,'TREE_HASH',policy.fingerprint({f'{i}.dll':sha(b'ab') for i in range(100)}))):
+            result=policy.classify(self.base)
+        report=audit.read(self.base/'candidates.json')
+        self.assertEqual(set(report['candidates']),{build})
+        self.assertEqual(result['totals']['CANDIDATE'],200)
+        self.assertEqual(result['totals']['BLOCKED'],12)
+        self.assertEqual(report['decisions']['CANDIDATE unpacked repo/dist/'+build+'/win-unpacked']['files'],100)
+
+    def test_committed_loss(self):
+        repo=self.base/'repo'
+        path=repo/history.MANIFEST
+        path.parent.mkdir(parents=True)
+        with patch.object(history,'REPO',repo):
+            history.git('init','-q')
+            def commit():
+                history.git('add','.')
+                history.git('-c','user.email=test@example.invalid','-c','user.name=test',
+                            '-c','commit.gpgsign=false','commit','-qm','fixture')
+                return history.git('rev-parse','HEAD').decode().strip()
+            (repo/'tests').mkdir()
+            (repo/'tests/t').write_text('test')
+            source=commit()
+            a,b=fixture()
+            a.update(applicationCommit=source,testedCommitSHA=[source])
+            m=dict(snapshotCommit=source,archives=[a],locationBase='%USERPROFILE%/DayFlowEvidence',
+                   backupBase='%LOCALAPPDATA%/DayFlowEvidenceBackup')
+            def save(rows):
+                path.write_text(json.dumps(dict(m,archives=rows)))
+                return commit()
+            base=save([a])
+            extra=dict(a,archiveLocation=a['archiveLocation'].replace('111','222'),
+                       archiveFilename=a['archiveFilename'].replace('111','222'),sha256='2'*64)
+            save([a,extra])
+            save([a])
+            for side in ('primary','mirror'):
+                p=self.base/side/a['archiveLocation']
+                p.parent.mkdir(parents=True)
+                p.write_bytes(b)
+            with (patch.object(history,'BASELINE',base),patch.object(history,'PRIMARY',self.base/'primary'),
+                  patch.object(history,'MIRROR',self.base/'mirror')):
+                with self.assertRaisesRegex(ValueError,'historical'):
+                    history.verify(self.base,'full')
+
+    def test_binding_drift(self):
+        import copy
+        for build in ('b31-6e199c4',policy.RETAIN):
+            prefix='dist/'+build+'/win-unpacked'
+            t=dict(root='tree',path='a.dll',volume=1,id=2,birth=3,modified=4,change=5,
+                   bytes=6,allocation=7,alias=False)
+            f=dict(t,root='repo',path=prefix+'/a.dll',category='unpacked')
+            data=dict(roots={'repo':str(policy.REPO)},files=[f],directories=[('repo',prefix,1,9)],skips=[])
+            item=dict(files=[t],directories=[('tree','.',1,9)],hashes={'a.dll':'abc'})
+            self.assertEqual(policy.bind(build,item,data),{('repo',f['path']):build})
+            for field,value in [('root','runs'),('category','source'),('category','recovery'),
+                                ('path',prefix+'2/a.dll'),('alias',True),('sha256','wrong')]+[
+                                (key,99) for key in ('id','volume','birth','modified','change','bytes','allocation')]:
+                with self.subTest(build=build,field=field),self.assertRaises(ValueError):
+                    policy.bind(build,item,dict(data,files=[dict(f,**{field:value})]))
+            for change in [dict(files=[]),dict(files=[f,dict(f,path=prefix+'/b.dll')]),
+                           dict(directories=[('repo',prefix,1,10)]),
+                           dict(skips=[dict(path=str(policy.REPO/prefix/'link'))])]:
+                with self.assertRaises(ValueError):policy.bind(build,item,dict(data,**change))
+            for suffix in ('.db','.sqlite','.sqlite3','-WAL','-SHM','-journal','.journal'):
+                x=copy.deepcopy(item)
+                name='a'+suffix
+                x['files'][0]['path']=name
+                x['hashes']={name:'abc'}
+                with self.assertRaisesRegex(ValueError,'protected'):
+                    policy.bind(build,x,dict(data,files=[dict(f,path=prefix+'/'+name)]))
+            p=dict(files=1,logical=6,allocatedEstimate=7)
+            policy.reconcile({build:p},{build:item},{build:[f]})
+            for k in p:
+                with self.assertRaises(ValueError):
+                    policy.reconcile({build:dict(p,**{k:0})},{build:item},{build:[f]})
+            with self.assertRaises(ValueError):
+                policy.reconcile({build:p},{build:item},{build:[dict(f,id=10)]})
+
+    def test_live_tree_guards(self):
+        for fault in ('hardlink','junction','modified','added','missing','database'):
+            folder=self.base/fault
+            folder.mkdir()
+            for i in range(99):(folder/str(i)).write_bytes(b'a')
+            if fault=='hardlink':os.link(folder/'1',self.base/'outside')
+            if fault=='junction':_winapi.CreateJunction(str(self.base),str(folder/'redirect'))
+            if fault=='added':(folder/'extra').write_bytes(b'a')
+            if fault!='missing':
+                (folder/('x.db' if fault=='database' else '99')).write_bytes(b'b' if fault=='modified' else b'a')
+            with (self.subTest(fault=fault),self.assertRaises(ValueError),
+                  patch.object(policy,'TREE_HASH',policy.fingerprint({str(i):sha(b'a') for i in range(100)}))):
+                policy.tree(folder)
+
+    def test_branch_history(self):
+        from subprocess import CalledProcessError
+        a,_=fixture()
+        def entry(s):
+            return dict(a,archiveFilename=a['archiveFilename'].replace('111',s),
+                        archiveLocation=a['archiveLocation'].replace('111',s),sha256=s[0]*64)
+        b,c,d=map(entry,('222','333','444'))
+        def doc(rows):
+            return dict(archives=rows,locationBase='%USERPROFILE%/DayFlowEvidence',
+                        backupBase='%LOCALAPPDATA%/DayFlowEvidenceBackup')
+        docs={'base':doc([a]),'left':doc([a,b,c]),'right':doc([a,b]),'merge':doc([a,b,c])}
+        def git(*args):
+            if args[0]=='rev-parse':return b'false' if args[1].startswith('--') else b'merge'
+            if args[0]=='merge-base':return b''
+            if args[0]=='rev-list':return b'left base\nright base\nmerge left right'
+            if args[0]=='show':return json.dumps(docs[args[1].split(':')[0]]).encode()
+            raise AssertionError(args)
+        with patch.object(history,'BASELINE','base'),patch.object(history,'git',side_effect=git):
+            self.assertEqual(history.continuity(doc([a,b,c,d]))[2]['pending'],1)
+            for rows in ([a],[a,c],[a,b],[a,b,d],[a,b,c,c],[a,dict(b,sourceBytes=8),c]):
+                docs['merge']=doc(rows)
+                with self.assertRaises(ValueError):history.continuity(docs['merge'])
+            docs['merge']=doc([a,b,c])
+            docs['right']=doc([a,d])
+            with self.assertRaises(ValueError):history.continuity(docs['merge'])
+        with patch.object(history,'git',side_effect=CalledProcessError(1,'git')):
+            with self.assertRaisesRegex(ValueError,'continuity'):history.continuity(doc([a]))
+        with patch.object(history,'git',return_value=b'true'):
+            with self.assertRaisesRegex(ValueError,'shallow'):history.continuity(doc([a]))
+
+    def test_directory_replacement(self):
+        repo=self.base/'repo'
+        key='b31-6e199c4'
+        folder=repo/'dist'/key/'win-unpacked'
+        folder.mkdir(parents=True)
+        (folder/'a.dll').write_bytes(b'a')
+        files,dirs,skips=audit.inventory({'repo':repo})
+        audit.summary(files,dirs,skips)
+        data=dict(files=files,directories=dirs,skips=skips,roots={'repo':str(repo)})
+        saved=folder.with_name('original')
+        folder.rename(saved)
+        folder.mkdir()
+        (saved/'a.dll').rename(folder/'a.dll')
+        new,layout,_=audit.inventory({'tree':folder})
+        with patch.object(policy,'REPO',repo),self.assertRaisesRegex(ValueError,'directory drift'):
+            policy.bind(key,dict(files=new,directories=layout),data)
+
 def run(dest):
     global DEST
     DEST=dest
