@@ -130,3 +130,7 @@ B10、B11 保留历史失败，未解决。本阶段不调查、不修改相关�
 - A03 已完成测量和局部查询优化，等待 Independent Review。见[实施报告](reports/phase-b-4.1.md)和[基准使用说明](../tools/perf/README.md)。保留完整历史，Schema 5、索引和 v0.1.6 不变。
 - 普通日期达到目标。500 个普通事件及 500 个普通任务集中在单日时仍有可见等待。登记为后续评估项，未扩大本轮改动。
 - Owner Q7 C 决定将手动清理历史业务数据列为 B-4.3 候选。仅登记，未实现，未授权删除。未启动 B-4.2 或 B-4.3。
+
+### B-4.1 正式批准
+
+批准基线 fba82cd15bb2f15145ba186d3a54dd32f5189a7f。Independent Review APPROVED WITH KNOWN RISKS，Project Owner APPROVED。A03 CLOSED。保留极端单日密度延迟、超长期内存增长未排除、B09 和 B12 历史输入及拖动风险、冷启动及极限样本限制、同盘 Evidence 风险。B10、B11 继续延期。正式版本 v0.1.6，Schema 5。
