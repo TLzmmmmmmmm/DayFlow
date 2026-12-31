@@ -146,3 +146,7 @@ B42-R01 隔离并验证两种审计范围，B42-R02 拒绝自相矛盾的报告�
 ### B-4.2-R1 正式批准
 
 基线 e6dea51e4acde64c7f7c24813d08a1c16c8bec52。Independent Review APPROVED WITH KNOWN RISKS，Project Owner APPROVED。B42-R01、B42-R02 CLOSED。保留 Electron 45.8.3、better-sqlite3 13.2.0、应用 0.1.6。构建链风险、打包版间歇失败记录继续保留，B12 DEFERRED BY PROJECT OWNER。
+
+## Phase B-4.3 · Clear History
+
+已核对 Schema 5 的多段规则、跨界实例、保全状态与 A03 候选查询。合成反例和[最小增量方案](reports/phase-b-4.3-schema.md)已提交，等待 Owner 决定。当前仍为 Schema 5，未启用删除。
