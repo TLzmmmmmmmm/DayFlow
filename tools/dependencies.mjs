@@ -46,18 +46,48 @@ export function inspect(pkg,lock,installed){
  return {inventory,problems}
 }
 
+const levels=['info','low','moderate','high','critical']
+const record=value=>value!==null&&typeof value==='object'&&!Array.isArray(value)
 export function auditState(result){
  const counts=result?.data?.metadata?.vulnerabilities
  const items=result?.data?.vulnerabilities
- if(![0,1].includes(result?.code)||result.data?.error||!counts||!items||typeof items!=='object'||Array.isArray(items)||
-    counts.total!==Object.keys(items).length||!counts.total&&result.code!==0)return 'UNVERIFIED'
+ if(!record(counts)||!record(items)||result.error||Object.hasOwn(result.data,'error')||
+    Object.keys(counts).length!==levels.length+1||
+    ![...levels,'total'].every(k=>Number.isSafeInteger(counts[k])&&counts[k]>=0)||
+    levels.reduce((sum,k)=>sum+counts[k],0)!==counts.total||
+    counts.total!==Object.keys(items).length||result.code!==(counts.total?1:0))return 'UNVERIFIED'
+ const observed=Object.fromEntries(levels.map(k=>[k,0]))
+ for(const item of Object.values(items)){
+  if(!record(item)||!levels.includes(item.severity))return 'UNVERIFIED'
+  observed[item.severity]++
+ }
+ if(levels.some(k=>observed[k]!==counts[k]))return 'UNVERIFIED'
  return counts.total?'ADVISORIES':'CLEAR'
+}
+
+export function auditEnv(env){
+ const clean=Object.fromEntries(Object.entries(env).filter(([key])=>
+  !/^(node_env|npm_config_(include|omit|production|only|also|dev|optional|audit_level))$/i.test(key.replaceAll('-','_'))))
+ return {...clean,NODE_ENV:'development'}
+}
+
+export function scopeArgs(production){
+ return ['--include=prod','--include=optional','--include=peer',production?'--omit=dev':'--include=dev']
+}
+
+export function scopeVerified(pkg,production,tree){
+ const expected=production?pkg.dependencies:{...pkg.dependencies,...pkg.devDependencies}
+ const roots=tree?.data?.dependencies
+ return tree?.code===0&&record(roots)&&!tree.data.problems?.length&&
+  Object.keys(pkg.devDependencies).some(k=>!Object.hasOwn(pkg.dependencies,k))&&
+  isDeepStrictEqual(Object.keys(roots).sort(),Object.keys(expected).sort())&&
+  Object.entries(expected).every(([k,v])=>roots[k]?.version===v)
 }
 
 export function decision({tree,online,audits,versions,review}){
  if(!tree)return 'BLOCKED'
  if(!online)return 'OFFLINE'
- if(!versions||audits.length!==2||audits.includes('UNVERIFIED'))return 'UNVERIFIED'
+ if(!versions||audits.length!==2||!audits.every(a=>['ADVISORIES','CLEAR'].includes(a)))return 'UNVERIFIED'
  return review||audits.includes('ADVISORIES')?'REVIEW':'CLEAR'
 }
 
@@ -68,9 +98,10 @@ function main(){
  mkdirSync(base,{recursive:true})
  const dir=mkdtempSync(join(base,'run-'))
  const save=(name,value)=>writeFileSync(join(dir,name+'.json'),JSON.stringify(value,null,2))
+ const env=auditEnv(process.env)
  function npm(key,args){
   const r=spawnSync(process.execPath,[process.env.npm_execpath,...args,'--json','--no-fund','--ignore-scripts',
-   '--fetch-retries=1','--fetch-timeout=20000'],{encoding:'utf8',timeout:120000,maxBuffer:32*1024*1024})
+   '--fetch-retries=1','--fetch-timeout=20000'],{env,encoding:'utf8',timeout:120000,maxBuffer:32*1024*1024})
   let data
   try{data=JSON.parse(r.stdout)}catch{ /* retain raw failure locally */ }
   save(key,{code:r.status,data,raw:data===undefined?r.stdout:undefined,stderr:r.stderr,error:r.error?.code})
@@ -78,7 +109,7 @@ function main(){
  }
  const pkg=read('package.json'),lock=read('package-lock.json')
  const {inventory,problems}=inspect(pkg,lock,path=>existsSync(path+'/package.json')?read(path+'/package.json'):null)
- const tree=npm('tree',['ls','--all','--offline'])
+ const tree=npm('tree',['ls','--all','--offline',...scopeArgs(false)])
  if(tree.code!==0||!tree.data?.dependencies||tree.data.problems?.length)problems.push('npm ls')
  const binaries=[]
  for(const {path,actual} of inventory){
@@ -96,17 +127,22 @@ function main(){
  let versions=false
  const audits=[]
  // Never persist the npm configuration. Reject scoped mirrors and insecure TLS.
- const config=spawnSync(process.execPath,[process.env.npm_execpath,'config','list','--json','--offline'],{encoding:'utf8'})
+ const config=spawnSync(process.execPath,[process.env.npm_execpath,'config','list','--json','--offline'],{env,encoding:'utf8'})
  let trusted=false
  if(config.status===0){
-  const settings=JSON.parse(config.stdout)
+  let settings
+  try{settings=JSON.parse(config.stdout)??{}}catch{settings={}}
   trusted=settings.registry===registry&&settings['strict-ssl']===true&&
    Object.entries(settings).every(([k,v])=>!k.endsWith(':registry')||v===registry)
   if(settings['dangerously-allow-all-scripts'])problems.push('global script bypass')
  }
  if(online&&trusted&&!problems.length){
-  for(const [key,args] of [['full',[]],['production',['--omit=dev']]]){
-   audits.push(auditState(npm(key,['audit',...args,'--registry='+registry])))
+  for(const key of ['full','production']){
+   const production=key==='production',args=scopeArgs(production)
+   const roots=npm(key+'-roots',['ls','--depth=0','--offline',...args])
+   const verified=scopeVerified(pkg,production,roots)
+   save(key+'-scope',{args,verified})
+   audits.push(verified?auditState(npm(key,['audit',...args,'--audit-level=info','--registry='+registry])):'UNVERIFIED')
   }
   const out=npm('outdated',['outdated','--all','--long','--registry='+registry])
   versions=[0,1].includes(out.code)&&!!out.data&&!out.data.error&&(out.code===0||Object.keys(out.data).length>0)
