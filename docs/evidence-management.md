@@ -49,3 +49,9 @@ M5 后使用 docs/acceptance/vX.Y.Z.md、docs/acceptance/vX.Y.Z/key/ 和 docs/re
 v0.1.5 首版和 U01 分开保留。U01 包名后缀对应 applicationCommit，snapshotCommit 对应批准快照。44 个原始成员另加 index.json。41 个运行材料按 source 查私有历史测试归档索引，再按 SHA-256 读取对应对象。其余 3 个脚本将历史开发目录前缀去掉，在批准快照的 `tests/e2e/` 查找 mixed-groups.spec.ts、task-groups.spec.ts、shared-list.spec.ts。核对源码文本时可统一换行，归档成员的字节和哈希始终按原文核验。无需重建旧工作树。
 
 工作区保留期限及清理前提见[工作区管理规范](workspace-management.md)。
+
+## B-3.2-R1 历史连续性
+
+固定锚点为 `01c602d4fc5744528e10be56f74e390bbfb19090`。核验完整 Git 历史，逐条比较锚点之后所有可达提交与每个父提交，包括合并的侧支。已登记数组必须保持为有序前缀。并行追加前先串行协调，无法同时保持各父版本前缀时停止候选判断并人工复核。缺失历史、浅克隆、重复归档或中途丢失后恢复均无法通过。保留原历史，禁止改动锚点或重写记录。
+
+工作树可以在 HEAD 之后追加多条新记录。先核验双份原件及全部成员，检查 continuity.pending，再提交并复核 pending 为零。发生异常保留 error.json 和原件。
