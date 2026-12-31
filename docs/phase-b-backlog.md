@@ -150,3 +150,7 @@ B42-R01 隔离并验证两种审计范围，B42-R02 拒绝自相矛盾的报告�
 ## Phase B-4.3 · Clear History
 
 Owner 已批准[最小 Schema 6 方案](reports/phase-b-4.3-schema.md)。两类系列各增加可空清理边界。已实现按实际结束或计划日期预览、二次确认、原子删除及冲突重验，提供独立合成 Preview。等待 Independent Review 与 Owner [人工验收](acceptance/clear-history.md)。见[实施报告](reports/phase-b-4.3.md)。应用版本仍为 0.1.6，未进入发布。
+
+### B-4.3 正式批准 · v0.1.7 发布授权
+
+开发提交 5fe292588bd628f1c33e9845f65cba78cf9e23fb，原 main bf082c6a1f8e2acc366d26c04c39f3a8a8ae2bb9。Independent Review APPROVED WITH KNOWN RISKS，Project Owner Acceptance PASSED，Project Owner Approval APPROVED。Q1–Q7 均选 A。授权在验证备份、恢复与隔离迁移后原位升级。保留既有风险，不启动后续开发。
