@@ -896,6 +896,24 @@
       "sourceBytes": 75144380,
       "created": "2026-12-30T17:42:25.085601-08:00",
       "verificationSummary": "Both same-disk copies passed CRC, independent extraction, file set and SHA-256 checks. Synthetic databases and Chromium profiles retained separately."
+    },
+    {
+      "milestone": "Phase B-4.2",
+      "scope": "B06 dependency inventories, official advisory review, paired npm ci, native SQLite, NSIS and managed regressions. No release cleanup.",
+      "applicationCommit": "d63c758d59b7c4a7e2c9253699eca5c565d40c24",
+      "testedCommitSHA": [
+        "fba82cd15bb2f15145ba186d3a54dd32f5189a7f",
+        "cddf2b6a89aba3c82d7a7a08658a3fac076c174c",
+        "d63c758d59b7c4a7e2c9253699eca5c565d40c24"
+      ],
+      "archiveFilename": "DayFlow-B42-d63c758.zip",
+      "archiveLocation": "v0.1.7/DayFlow-B42-d63c758.zip",
+      "sha256": "5582240a5599ccad6e80bf87e9ed79cd0b0c5e93060bb83a65a9c65c56e9cb86",
+      "archiveSizeBytes": 55523923,
+      "fileCount": 3888,
+      "sourceBytes": 72479890,
+      "created": "2026-12-30T23:08:29.849996-08:00",
+      "verificationSummary": "Both same-disk copies passed CRC, independent extraction, file set and SHA-256 checks. Synthetic databases and Chromium profiles retained separately."
     }
   ]
 }

@@ -93,6 +93,13 @@ git diff --check
 
 使用干净检出和隔离数据执行交付验证，按[证据规范](docs/evidence-management.md)归档输出。Electron 测试使用临时配置。独立仓储测试会启动 Electron 子进程。测试需要可交互桌面，避免同时使用鼠标。打包采用 electron-builder NSIS，使用 better-sqlite3 自带的 x64 模块。应用构建输出位于 `out`，Windows 打包产物位于 `release`。
 
+### 本地依赖维护
+
+- `npm run deps:audit` 默认离线。核对精确版本、锁文件来源和完整性字段、实际安装、重复版本、脚本和原生模块。校验字段格式不等于重新验证下载内容，交付前还要用隔离检出执行 npm ci。首次源码 E2E 前执行 `npm exec --offline -- install-electron` 准备运行时。该脚本本身可能访问 Electron 官方下载站点。
+- `npm run deps:audit -- online` 显式运行全树与生产 npm audit、npm outdated --all 和直接依赖的 npm view。向公共 npm registry 查询包名、版本和依赖元数据，可能使用 npm 审计回退请求。不要在包含私有依赖的项目使用。不上传源码、用户数据库或日志。脚本不会安装、升级、修改锁文件或长期运行。
+- `npm run deps:release` 在联网检查上增加 Windows 运行文件检查并要求人工复核 Electron 内置组件、官方公告、ASAR、原生加载及遗留风险。退出 0 为当前检查完成且无须处置，离线结果不代表安全通过。1 为 REVIEW，发布模式即使没有 npm 告警也须人工核对。2 为 BLOCKED 或 UNVERIFIED。先看 summary.json 中的具体原因，不能用生产审计结果单独放行。
+- `npm run deps:test` 运行工具专项。每次审计在用户主目录 DayFlowDependencyAudits 下单独生成 inventory.json、私有原始报告和脱敏 summary.json。仅分享经复核的摘要。详见 [B-4.2 报告](docs/reports/phase-b-4.2.md)。
+
 已知限制包括未签名、极短事件和额外鼠标输入下的拖动风险（见[拖动调查](docs/reports/v0.1.6-R2.md)）、开发工具链安全警告和物理断网安装待验。不提供 AI Agent、原生日历连接、Insights 或专注统计。参见[历史 M5 实现报告](docs/reports/M5.md)、[规格](DayFlow_Development_Spec.md)和[计划](docs/superpowers/plans/2026-12-13-dayflow.md)。
 
 [后续路线](futureDev.md) · [工作区管理](docs/workspace-management.md)

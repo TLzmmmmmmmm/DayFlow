@@ -134,3 +134,7 @@ B10、B11 保留历史失败，未解决。本阶段不调查、不修改相关�
 ### B-4.1 正式批准
 
 批准基线 fba82cd15bb2f15145ba186d3a54dd32f5189a7f。Independent Review APPROVED WITH KNOWN RISKS，Project Owner APPROVED。A03 CLOSED。保留极端单日密度延迟、超长期内存增长未排除、B09 和 B12 历史输入及拖动风险、冷启动及极限样本限制、同盘 Evidence 风险。B10、B11 继续延期。正式版本 v0.1.6，Schema 5。
+
+## Phase B-4.2 · B06 依赖维护
+
+已完成基线审计、ESLint 间接依赖安全补丁组、独立本地审计工具和双环境验证。等待 Independent Review。见[实施报告](reports/phase-b-4.2.md)与[逐项评估](reports/phase-b-4.2-advisories.md)。正式发布前须复核 Builder 链及 Electron 内置组件，建议另批 Electron 维护版本验证。未更换正式运行组合，未进入 B-4.3。
