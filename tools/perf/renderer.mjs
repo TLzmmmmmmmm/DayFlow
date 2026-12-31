@@ -49,6 +49,76 @@ export function install({date,base,expected}){
    await wait(()=>ready(params.target))
    values.date=now()-t
   }
+  if(mode==='read'){
+   await call('events:list',base,base+1440)
+   await list()
+  }
+  if(mode==='paths'){
+   for(const target of params.targets){
+    const month=()=>q('.month [aria-pressed=true]').dataset.date.slice(0,7)
+    const hops=[]
+    while(month()!==target.slice(0,7)){
+     if(hops.length>70)throw Error('Navigation failed')
+     const previous=month(),t=now()
+     click('[aria-label="'+(previous<target?'Next':'Previous')+' month"]')
+     await wait(()=>month()!==previous&&q('[placeholder="Add a task…"]:enabled'))
+     hops.push(now()-t)
+    }
+    const t=now()
+    click('.month [data-date="'+target+'"]')
+    await wait(()=>ready(target))
+    values[target]={hops,select:now()-t,empty:!expected[target].events}
+   }
+   click('.date-header button:last-child')
+   await wait(()=>ready(date))
+   for(const button of ['[aria-label="Zoom in"]','.zoom button:nth-child(2)']){
+    const t=now()
+    click(button)
+    await wait(()=>ready(date))
+    values[button]=now()-t
+   }
+   for(const delta of [15,0]){
+    const seed=(await call('events:list',base,base+1440)).find(e=>e.repeat&&e.startMin>=base)
+    const {title,notes,startMin,endMin}=seed
+    const draft={title,notes,startMin:startMin+delta,endMin:endMin+15}
+    const result=await call('events:series',{action:'edit',seed,draft},date)
+    if(result.item.repeat||result.item.endMin!==draft.endMin)throw Error('Detach failed')
+    await call('events:delete',result.item.id,result.item)
+   }
+  }
+  if(mode==='confirm'){
+   // Observe the real IPC promise that usePlanning.save attaches its rejection
+   // handler to. Return that same promise, without delaying the React update.
+   async function measure(selector,match){
+    const original=Promise.prototype.catch
+    let result,elapsed
+    const start=now()
+    Promise.prototype.catch=function(...args){
+     const response=original.apply(this,args)
+     response.then(r=>{
+      if(r?.ok&&match(r.data)){elapsed=now()-start;result=r.data}
+     },()=>{})
+     return response
+    }
+    try{
+     click(selector)
+     await wait(()=>!!result)
+     return {elapsed,result}
+    }finally{Promise.prototype.catch=original}
+   }
+   const task=(await list()).find(t=>!t.repeat)
+   const box='[data-task-id="'+task.id+'"] input[type=checkbox]'
+   values.check=(await measure(box,t=>t?.id===task.id&&t.completed!==task.completed)).elapsed
+   if((await list()).find(t=>t.id===task.id).completed===task.completed)throw Error('Task not persisted')
+   click('[aria-label="New event"]')
+   await wait(()=>q('.event-title input'))
+   set('.event-title input','Timed save')
+   await frame()
+   const {elapsed,result}=await measure('dialog .save-event',e=>e?.title==='Timed save')
+   values.save=elapsed
+   await wait(()=>!q('dialog')&&q('.agenda [data-id="'+result.id+'"]'))
+   await call('events:delete',result.id,result)
+  }
   if(mode==='manage'){
    const t=now()
    click('.series-entry')

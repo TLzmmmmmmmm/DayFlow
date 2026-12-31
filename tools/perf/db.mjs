@@ -42,6 +42,8 @@ function trace(db,run){
  return m
 }
 const [mode='all',target]=process.argv.slice(2)
+assert(['all','scale','a03'].includes(mode))
+assert(!target||Object.hasOwn(sizes,target))
 function bench(size,kind){
  const {file}=fixture(size,kind)
  let db=openDatabase(file)

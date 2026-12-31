@@ -7,6 +7,11 @@ import {homedir,cpus,release,totalmem} from 'node:os'
 import {execFileSync} from 'node:child_process'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
+import {fileURLToPath} from 'node:url'
+import {relative} from 'node:path'
+
+const approved='2de1c95a5f25f710ae5ef71f2658cd838d9b3d86'
+const reference=process.env.B41_REFERENCE==='1'
 
 // Load the repositories directly, with the same native driver as the desktop app.
 registerHooks({
@@ -15,7 +20,10 @@ registerHooks({
  },
  load(url,ctx,next){
   if(!url.endsWith('.ts'))return next(url,ctx)
-  return {shortCircuit:true,format:'module',source:ts.transpileModule(readFileSync(new URL(url),'utf8'),
+  const path=relative(process.cwd(),fileURLToPath(url)).replaceAll('\\','/')
+  const source=reference&&path.startsWith('src/')?
+   execFileSync('git',['--no-replace-objects','show',approved+':'+path],{encoding:'utf8'}):readFileSync(new URL(url),'utf8')
+  return {shortCircuit:true,format:'module',source:ts.transpileModule(source,
    {compilerOptions:{target:ts.ScriptTarget.ESNext,module:ts.ModuleKind.ESNext}}).outputText}
  }
 })
@@ -35,7 +43,7 @@ console.log(output)
 export const log=data=>appendFileSync(output,JSON.stringify(data)+'\n')
 export const hash=data=>createHash('sha256').update(JSON.stringify(data)).digest('hex')
 const seed=Number(process.env.B41_SEED??417)
-log({args:process.argv.slice(2),sha:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),
+log({args:process.argv.slice(2),sha:reference?approved:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),
  date:day(0),seed,cpu:cpus()[0].model,win:release(),memory:totalmem(),node:process.version})
 export function verify(db){
  assert.equal(db.pragma('integrity_check',{simple:true}),'ok')

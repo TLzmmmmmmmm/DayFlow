@@ -9,16 +9,28 @@ import {setTimeout as pause} from 'node:timers/promises'
 import assert from 'node:assert/strict'
 import {install} from './renderer.mjs'
 const [build='source',size='y5',mode='bench',samples='30']=process.argv.slice(2)
-assert(['before','after','source'].includes(build)&&Object.hasOwn(sizes,size))
+const matrix=mode==='matrix'
+assert(['matrix','paths','confirm','bench','density','soak'].includes(mode))
+assert(Number.isSafeInteger(+samples)&&+samples>0)
+assert(!process.env.B41_DATE,'Desktop runs use the local application date')
+assert(!process.env.ELECTRON_RENDERER_URL,'Only the built renderer is benchmarked')
+assert(!process.env.B41_REFERENCE,'Select before/after by executable for desktop runs')
+assert(['before','after','source'].includes(build)&&(matrix?['0','10','100','500','1000','5000'].includes(size):Object.hasOwn(sizes,size)))
 const executablePath=build==='source'?undefined:join(root,build,'win-unpacked','DayFlow.exe')
 const entry=resolve('out/main/index.js')
 log({buildHash:createHash('sha256').update(readFileSync(executablePath?join(root,build,'win-unpacked/resources/app.asar'):entry)).digest('hex')})
-const {profile,file}=fixture(size)
+const {profile,file}=fixture(size,matrix?'deleted':'mixed')
 const db=openDatabase(file)
 // Leave future import windows completely free. All eight roots are still active today.
 db.prepare('UPDATE series SET stop=? WHERE stop IS NULL').run(base+15*1440)
 const expected={}
-for(const d of [-1,0,1]){
+const targets=mode==='paths'?[-12,-60,-62,2].map(offset=>{
+ const t=new Date(base*60000)
+ t.setUTCDate(t.getUTCDate()===15?12:15)
+ t.setUTCMonth(t.getUTCMonth()+offset)
+ return t.getTime()/86400000-base/1440
+}):[]
+for(const d of [-1,0,1,...targets]){
  const ids=rows=>rows.map(r=>r.id).sort().join()
  expected[day(d)]={events:ids(new Events(db).list(base+d*1440,base+(d+1)*1440)),tasks:ids(new Tasks(db).inclusive(day(d),day(d)))}
 }
@@ -53,6 +65,34 @@ async function launch(boot,run){
   }
   const act=async(name,params={})=>page.evaluate(([name,p])=>window.runBench(name,p),[name,{next:day(1),...params}])
   await memory(-2)
+  if(mode==='paths'){
+   log({paths:await act('paths',{targets:targets.map(day)})})
+   return
+  }
+  if(matrix||mode==='confirm'||mode==='density'){
+   await app.evaluate(({ipcMain})=>{
+    const handlers=Reflect.get(ipcMain,'_invokeHandlers')
+    ipcMain.timings=[]
+    for(const [channel,fn] of handlers){
+     handlers.set(channel,(...args)=>{
+      const start=globalThis.performance.now()
+      const result=fn(...args)
+      ipcMain.timings.push([channel,globalThis.performance.now()-start])
+      return result
+     })
+    }
+   })
+   for(let i=-1;i<Number(samples);i++){
+    const read=await act('read')
+    const outbound=await act('date',{direction:'Next',target:day(1)})
+    const back=await act('date',{direction:'Previous',target:day(0)})
+    const confirm=mode==='confirm'?await act('confirm'):undefined
+    const handlers=await app.evaluate(({ipcMain})=>ipcMain.timings.splice(0))
+    log({i,read,outbound,back,confirm,handlers})
+   }
+   await memory('end')
+   return
+  }
   const soak=mode==='soak'
   for(let i=-1;i<Number(samples)||soak&&(i<500||now()-begin<1800000);i++){
    const delta=i%2===0?1:-1
@@ -80,10 +120,15 @@ async function launch(boot,run){
  }finally{await app.close()}
 }
 await launch(0,true)
+if(mode==='paths'){
+ const saved=openDatabase(file)
+ expected[day(0)].events=new Events(saved).list(base,base+1440).map(e=>e.id).sort().join()
+ saved.close()
+}
 if(mode==='bench')await launch(1,false)
 await launch(2,false)
 const final=openDatabase(file)
 const counts=verify(final)
-assert.equal(counts.events,sizes[size][0]+1+(imports?22+100*(Number(samples)+1):0))
+assert.equal(counts.events,matrix?0:sizes[size][0]+1+(imports?22+100*(Number(samples)+1):0))
 final.close()
 log({complete:true})
