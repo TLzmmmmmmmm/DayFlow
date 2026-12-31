@@ -120,3 +120,7 @@ B10、B11 保留历史失败，未解决。本阶段不调查、不修改相关�
 | B10 · P2 · DEFERRED BY PROJECT OWNER | M2-R01 偶发任务顺序差异。采集勾选、提交、导航与重载快照 | 区分异步刷新与持久顺序错误，不放宽 ID 和排列断言 |
 | B11 · P2 · DEFERRED BY PROJECT OWNER | Tooltip 偶发超时。记录悬停、失焦、滚动和 DOM 重挂时点 | 可区分取消和漏显，保持既有延迟与断言 |
 | B13 · P1 | 同盘副本无法抵御磁盘故障。扩展 B05，在经授权的异盘保存受保护的恢复材料 | 核实不同物理介质并定期演练配套恢复，避免私人资料外泄 |
+
+### B-3.2-R1 批准记录
+
+基线 2de1c95a5f25f710ae5ef71f2658cd838d9b3d86，Independent Review APPROVED WITH KNOWN RISKS，Project Owner APPROVED。B32-R01、B32-R02 均关闭。两个重复解包目录保留至 v0.1.7 正式发布统一审批。正式版 v0.1.6，Schema 5。
