@@ -1,5 +1,5 @@
 {
-  "directory": "C:\\Users\\35448\\AppData\\Local\\Temp\\DayFlow-M3-7d90692-5bort8g8",
+  "directory": "%USERPROFILE%\\AppData\\Local\\Temp\\DayFlow-M3-7d90692-5bort8g8",
   "source": "fresh clone no hardlinks, detached HEAD",
   "commands": [
     {
@@ -107,7 +107,7 @@
       "start": "2026-12-15T09:12:46.514156-08:00",
       "end": "2026-12-15T09:12:52.909544-08:00",
       "exitCode": 0,
-      "stdout": "\n> dayflow@0.1.0-alpha.0 test\n> vitest run\n\n\n RUN  v5.1.2 C:/Users/35448/AppData/Local/Temp/DayFlow-M3-7d90692-5bort8g8\n\n\n Test Files  6 passed (6)\n      Tests  16 passed (16)\n   Start at  09:12:49\n   Duration  3.56s (transform 53%, import 25%, tests 17%, worker 5%)\n\n",
+      "stdout": "\n> dayflow@0.1.0-alpha.0 test\n> vitest run\n\n\n RUN  v5.1.2 %USERPROFILE%/AppData/Local/Temp/DayFlow-M3-7d90692-5bort8g8\n\n\n Test Files  6 passed (6)\n      Tests  16 passed (16)\n   Start at  09:12:49\n   Duration  3.56s (transform 53%, import 25%, tests 17%, worker 5%)\n\n",
       "stderr": ""
     },
     {
@@ -199,7 +199,7 @@
     {
       "commit": "7d90692d13775a32aadc0889b6e18f5b865042f5",
       "command": [
-        "C:\\Users\\35448\\AppData\\Local\\Temp\\DayFlow-M3-7d90692-5bort8g8\\node_modules\\.bin\\electron-builder.cmd",
+        "%USERPROFILE%\\AppData\\Local\\Temp\\DayFlow-M3-7d90692-5bort8g8\\node_modules\\.bin\\electron-builder.cmd",
         "--win",
         "--x64",
         "--dir",
@@ -213,7 +213,7 @@
       "start": "2026-12-15T09:13:48.934199-08:00",
       "end": "2026-12-15T09:13:56.262243-08:00",
       "exitCode": 0,
-      "stdout": "  • electron-builder  version=26.18.0 os=10.0.26300\n  • loaded configuration  file=C:\\Users\\35448\\AppData\\Local\\Temp\\DayFlow-M3-7d90692-5bort8g8\\electron-builder.yml\n  • skipped dependencies rebuild  reason=npmRebuild is set to false\n  • packaging       platform=win32 arch=x64 electron=45.7.0 appOutDir=release\\win-unpacked\n  • using custom unpacked Electron distribution  electronDist=node_modules\\electron\\dist\n  • copying unpacked Electron  source=C:\\Users\\35448\\AppData\\Local\\Temp\\DayFlow-M3-7d90692-5bort8g8\\node_modules\\electron\\dist destination=C:\\Users\\35448\\AppData\\Local\\Temp\\DayFlow-M3-7d90692-5bort8g8\\release\\win-unpacked\n  • searching for node modules  pm=npm searchDir=C:\\Users\\35448\\AppData\\Local\\Temp\\DayFlow-M3-7d90692-5bort8g8\n  • duplicate dependency references  dependencies=[\"@fullcalendar/core@6.1.22\",\"@fullcalendar/core@6.1.22\",\"react-dom@19.3.1\",\"@fullcalendar/core@6.1.22\",\"@fullcalendar/core@6.1.22\"]\n  • updating asar integrity executable resource  executablePath=release\\win-unpacked\\DayFlow M3 Preview.exe\n  • default Electron icon is used  reason=application icon is not set\n  • no code signing certificate configured, signing is skipped  path=release\\win-unpacked\\DayFlow M3 Preview.exe\n",
+      "stdout": "  • electron-builder  version=26.18.0 os=10.0.26300\n  • loaded configuration  file=%USERPROFILE%\\AppData\\Local\\Temp\\DayFlow-M3-7d90692-5bort8g8\\electron-builder.yml\n  • skipped dependencies rebuild  reason=npmRebuild is set to false\n  • packaging       platform=win32 arch=x64 electron=45.7.0 appOutDir=release\\win-unpacked\n  • using custom unpacked Electron distribution  electronDist=node_modules\\electron\\dist\n  • copying unpacked Electron  source=%USERPROFILE%\\AppData\\Local\\Temp\\DayFlow-M3-7d90692-5bort8g8\\node_modules\\electron\\dist destination=%USERPROFILE%\\AppData\\Local\\Temp\\DayFlow-M3-7d90692-5bort8g8\\release\\win-unpacked\n  • searching for node modules  pm=npm searchDir=%USERPROFILE%\\AppData\\Local\\Temp\\DayFlow-M3-7d90692-5bort8g8\n  • duplicate dependency references  dependencies=[\"@fullcalendar/core@6.1.22\",\"@fullcalendar/core@6.1.22\",\"react-dom@19.3.1\",\"@fullcalendar/core@6.1.22\",\"@fullcalendar/core@6.1.22\"]\n  • updating asar integrity executable resource  executablePath=release\\win-unpacked\\DayFlow M3 Preview.exe\n  • default Electron icon is used  reason=application icon is not set\n  • no code signing certificate configured, signing is skipped  path=release\\win-unpacked\\DayFlow M3 Preview.exe\n",
       "stderr": ""
     },
     {
@@ -228,7 +228,7 @@
       "end": "2026-12-15T09:13:56.813971-08:00",
       "exitCode": 1,
       "stdout": "[\n  '/out/main/index.js',\n  '/out/preload/index.js',\n  '/out/renderer/assets/index-DErRpWgi.js'\n]\n",
-      "stderr": "C:\\Users\\35448\\AppData\\Local\\Temp\\DayFlow-M3-7d90692-5bort8g8\\node_modules\\@electron\\asar\\lib\\filesystem.js:187\r\n            throw new Error(`\"${p}\" was not found in this archive`);\r\n            ^\r\n\r\nError: \"out/main/index.js\" was not found in this archive\r\n    at Filesystem.getFile (C:\\Users\\35448\\AppData\\Local\\Temp\\DayFlow-M3-7d90692-5bort8g8\\node_modules\\@electron\\asar\\lib\\filesystem.js:187:19)\r\n    at Object.extractFile (C:\\Users\\35448\\AppData\\Local\\Temp\\DayFlow-M3-7d90692-5bort8g8\\node_modules\\@electron\\asar\\lib\\asar.js:256:33)\r\n    at [eval]:1:331\r\n    at Array.filter (<anonymous>)\r\n    at [eval]:1:236\r\n    at runScriptInThisContext (node:internal/vm:219:10)\r\n    at node:internal/process/execution:485:12\r\n    at [eval]-wrapper:6:24\r\n    at runScriptInContext (node:internal/process/execution:483:60)\r\n    at evalFunction (node:internal/process/execution:317:30)\r\n\r\nNode.js v26.13.1\r\n"
+      "stderr": "%USERPROFILE%\\AppData\\Local\\Temp\\DayFlow-M3-7d90692-5bort8g8\\node_modules\\@electron\\asar\\lib\\filesystem.js:187\r\n            throw new Error(`\"${p}\" was not found in this archive`);\r\n            ^\r\n\r\nError: \"out/main/index.js\" was not found in this archive\r\n    at Filesystem.getFile (%USERPROFILE%\\AppData\\Local\\Temp\\DayFlow-M3-7d90692-5bort8g8\\node_modules\\@electron\\asar\\lib\\filesystem.js:187:19)\r\n    at Object.extractFile (%USERPROFILE%\\AppData\\Local\\Temp\\DayFlow-M3-7d90692-5bort8g8\\node_modules\\@electron\\asar\\lib\\asar.js:256:33)\r\n    at [eval]:1:331\r\n    at Array.filter (<anonymous>)\r\n    at [eval]:1:236\r\n    at runScriptInThisContext (node:internal/vm:219:10)\r\n    at node:internal/process/execution:485:12\r\n    at [eval]-wrapper:6:24\r\n    at runScriptInContext (node:internal/process/execution:483:60)\r\n    at evalFunction (node:internal/process/execution:317:30)\r\n\r\nNode.js v26.13.1\r\n"
     },
     {
       "commit": "7d90692d13775a32aadc0889b6e18f5b865042f5",

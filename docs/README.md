@@ -23,6 +23,7 @@ Most engineering reports are in Chinese. Each report describes the build it test
 
 ## Releases and maintenance
 
+- [Changelog](../CHANGELOG.md) · [Windows CI workflow](../.github/workflows/ci.yml)
 - [v0.1.7 acceptance](acceptance/v0.1.7.md) · [Clear History walkthrough](acceptance/clear-history.md)
 - [Development specification](../DayFlow_Development_Spec.md) · [Engineering backlog](phase-b-backlog.md)
 - [Workspace management](workspace-management.md) · [Evidence retention](evidence-management.md)

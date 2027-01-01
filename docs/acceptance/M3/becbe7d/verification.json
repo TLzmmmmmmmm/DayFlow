@@ -1,5 +1,5 @@
 {
-  "directory": "C:\\Users\\35448\\AppData\\Local\\Temp\\DayFlow-M3-becbe7d-5fvu4c1m",
+  "directory": "%USERPROFILE%\\AppData\\Local\\Temp\\DayFlow-M3-becbe7d-5fvu4c1m",
   "source": "fresh clone no hardlinks, detached HEAD",
   "commands": [
     {
@@ -107,7 +107,7 @@
       "start": "2026-12-15T09:15:11.778613-08:00",
       "end": "2026-12-15T09:15:18.095055-08:00",
       "exitCode": 0,
-      "stdout": "\n> dayflow@0.1.0-alpha.0 test\n> vitest run\n\n\n RUN  v5.1.2 C:/Users/35448/AppData/Local/Temp/DayFlow-M3-becbe7d-5fvu4c1m\n\n\n Test Files  6 passed (6)\n      Tests  16 passed (16)\n   Start at  09:15:14\n   Duration  3.58s (transform 52%, import 23%, tests 18%, worker 7%)\n\n",
+      "stdout": "\n> dayflow@0.1.0-alpha.0 test\n> vitest run\n\n\n RUN  v5.1.2 %USERPROFILE%/AppData/Local/Temp/DayFlow-M3-becbe7d-5fvu4c1m\n\n\n Test Files  6 passed (6)\n      Tests  16 passed (16)\n   Start at  09:15:14\n   Duration  3.58s (transform 52%, import 23%, tests 18%, worker 7%)\n\n",
       "stderr": ""
     },
     {
@@ -199,7 +199,7 @@
     {
       "commit": "becbe7de16f3b65c88f6daa1d319d35097398a9f",
       "command": [
-        "C:\\Users\\35448\\AppData\\Local\\Temp\\DayFlow-M3-becbe7d-5fvu4c1m\\node_modules\\.bin\\electron-builder.cmd",
+        "%USERPROFILE%\\AppData\\Local\\Temp\\DayFlow-M3-becbe7d-5fvu4c1m\\node_modules\\.bin\\electron-builder.cmd",
         "--win",
         "--x64",
         "--dir",
@@ -213,7 +213,7 @@
       "start": "2026-12-15T09:16:15.250205-08:00",
       "end": "2026-12-15T09:16:22.645796-08:00",
       "exitCode": 0,
-      "stdout": "  • electron-builder  version=26.18.0 os=10.0.26300\n  • loaded configuration  file=C:\\Users\\35448\\AppData\\Local\\Temp\\DayFlow-M3-becbe7d-5fvu4c1m\\electron-builder.yml\n  • skipped dependencies rebuild  reason=npmRebuild is set to false\n  • packaging       platform=win32 arch=x64 electron=45.7.0 appOutDir=release\\win-unpacked\n  • using custom unpacked Electron distribution  electronDist=node_modules\\electron\\dist\n  • copying unpacked Electron  source=C:\\Users\\35448\\AppData\\Local\\Temp\\DayFlow-M3-becbe7d-5fvu4c1m\\node_modules\\electron\\dist destination=C:\\Users\\35448\\AppData\\Local\\Temp\\DayFlow-M3-becbe7d-5fvu4c1m\\release\\win-unpacked\n  • searching for node modules  pm=npm searchDir=C:\\Users\\35448\\AppData\\Local\\Temp\\DayFlow-M3-becbe7d-5fvu4c1m\n  • duplicate dependency references  dependencies=[\"@fullcalendar/core@6.1.22\",\"@fullcalendar/core@6.1.22\",\"react-dom@19.3.1\",\"@fullcalendar/core@6.1.22\",\"@fullcalendar/core@6.1.22\"]\n  • updating asar integrity executable resource  executablePath=release\\win-unpacked\\DayFlow M3 Preview.exe\n  • default Electron icon is used  reason=application icon is not set\n  • no code signing certificate configured, signing is skipped  path=release\\win-unpacked\\DayFlow M3 Preview.exe\n",
+      "stdout": "  • electron-builder  version=26.18.0 os=10.0.26300\n  • loaded configuration  file=%USERPROFILE%\\AppData\\Local\\Temp\\DayFlow-M3-becbe7d-5fvu4c1m\\electron-builder.yml\n  • skipped dependencies rebuild  reason=npmRebuild is set to false\n  • packaging       platform=win32 arch=x64 electron=45.7.0 appOutDir=release\\win-unpacked\n  • using custom unpacked Electron distribution  electronDist=node_modules\\electron\\dist\n  • copying unpacked Electron  source=%USERPROFILE%\\AppData\\Local\\Temp\\DayFlow-M3-becbe7d-5fvu4c1m\\node_modules\\electron\\dist destination=%USERPROFILE%\\AppData\\Local\\Temp\\DayFlow-M3-becbe7d-5fvu4c1m\\release\\win-unpacked\n  • searching for node modules  pm=npm searchDir=%USERPROFILE%\\AppData\\Local\\Temp\\DayFlow-M3-becbe7d-5fvu4c1m\n  • duplicate dependency references  dependencies=[\"@fullcalendar/core@6.1.22\",\"@fullcalendar/core@6.1.22\",\"react-dom@19.3.1\",\"@fullcalendar/core@6.1.22\",\"@fullcalendar/core@6.1.22\"]\n  • updating asar integrity executable resource  executablePath=release\\win-unpacked\\DayFlow M3 Preview.exe\n  • default Electron icon is used  reason=application icon is not set\n  • no code signing certificate configured, signing is skipped  path=release\\win-unpacked\\DayFlow M3 Preview.exe\n",
       "stderr": ""
     },
     {

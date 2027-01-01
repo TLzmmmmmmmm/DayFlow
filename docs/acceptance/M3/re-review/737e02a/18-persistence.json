@@ -11,7 +11,7 @@
     "tests/e2e/db-review.spec.ts",
     "tests/e2e/store.spec.ts"
   ],
-  "executable": "C:\\Users\\35448\\AppData\\Local\\Temp\\DayFlow-final-737e02a-w9vyuoj2\\release\\win-unpacked\\DayFlow M3 Preview.exe",
+  "executable": "%USERPROFILE%\\AppData\\Local\\Temp\\DayFlow-final-737e02a-w9vyuoj2\\release\\win-unpacked\\DayFlow M3 Preview.exe",
   "start": "2026-12-15T17:04:39.586750-08:00",
   "end": "2026-12-15T17:05:11.802701-08:00",
   "exitCode": 0,

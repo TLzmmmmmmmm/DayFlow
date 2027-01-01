@@ -1,18 +1,18 @@
 {
-  "target": "C:\\Users\\35448\\AppData\\Local\\Programs\\dayflow\\DayFlow.exe",
+  "target": "%USERPROFILE%\\AppData\\Local\\Programs\\dayflow\\DayFlow.exe",
   "appId": "com.tlzmmmmmmmm.dayflow",
   "launches": [
     {
       "title": "DayFlow",
       "responding": true,
       "pid": 48312,
-      "path": "C:\\Users\\35448\\AppData\\Local\\Programs\\dayflow\\DayFlow.exe"
+      "path": "%USERPROFILE%\\AppData\\Local\\Programs\\dayflow\\DayFlow.exe"
     },
     {
       "title": "DayFlow",
       "responding": true,
       "pid": 50112,
-      "path": "C:\\Users\\35448\\AppData\\Local\\Programs\\dayflow\\DayFlow.exe"
+      "path": "%USERPROFILE%\\AppData\\Local\\Programs\\dayflow\\DayFlow.exe"
     }
   ],
   "databaseUnchanged": true,

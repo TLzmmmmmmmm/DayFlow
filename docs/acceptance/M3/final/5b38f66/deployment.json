@@ -4,26 +4,26 @@
   "launches": [
     {
       "exit": 0,
-      "profile": "C:\\Users\\35448\\AppData\\Local\\DayFlowPreview\\M3\\UserData",
-      "path": "C:\\Users\\35448\\AppData\\Local\\DayFlowPreview\\M3\\5b38f66\\packaged\\DayFlow M3 Preview.exe",
+      "profile": "%USERPROFILE%\\AppData\\Local\\DayFlowPreview\\M3\\UserData",
+      "path": "%USERPROFILE%\\AppData\\Local\\DayFlowPreview\\M3\\5b38f66\\packaged\\DayFlow M3 Preview.exe",
       "pid": 37672
     },
     {
       "exit": 0,
-      "profile": "C:\\Users\\35448\\AppData\\Local\\DayFlowPreview\\M3\\UserData",
-      "path": "C:\\Users\\35448\\AppData\\Local\\DayFlowPreview\\M3\\5b38f66\\packaged\\DayFlow M3 Preview.exe",
+      "profile": "%USERPROFILE%\\AppData\\Local\\DayFlowPreview\\M3\\UserData",
+      "path": "%USERPROFILE%\\AppData\\Local\\DayFlowPreview\\M3\\5b38f66\\packaged\\DayFlow M3 Preview.exe",
       "pid": 42768
     },
     {
       "exit": 0,
-      "profile": "C:\\Users\\35448\\AppData\\Local\\DayFlowPreview\\M3\\becbe7d\\PracticeData",
-      "path": "C:\\Users\\35448\\AppData\\Local\\DayFlowPreview\\M3\\5b38f66\\packaged\\DayFlow M3 Preview.exe",
+      "profile": "%USERPROFILE%\\AppData\\Local\\DayFlowPreview\\M3\\becbe7d\\PracticeData",
+      "path": "%USERPROFILE%\\AppData\\Local\\DayFlowPreview\\M3\\5b38f66\\packaged\\DayFlow M3 Preview.exe",
       "pid": 27600
     },
     {
       "exit": 0,
-      "profile": "C:\\Users\\35448\\AppData\\Local\\DayFlowPreview\\M3\\becbe7d\\PracticeData",
-      "path": "C:\\Users\\35448\\AppData\\Local\\DayFlowPreview\\M3\\5b38f66\\packaged\\DayFlow M3 Preview.exe",
+      "profile": "%USERPROFILE%\\AppData\\Local\\DayFlowPreview\\M3\\becbe7d\\PracticeData",
+      "path": "%USERPROFILE%\\AppData\\Local\\DayFlowPreview\\M3\\5b38f66\\packaged\\DayFlow M3 Preview.exe",
       "pid": 19132
     }
   ],

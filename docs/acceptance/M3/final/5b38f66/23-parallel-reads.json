@@ -8,7 +8,7 @@
     "tests/e2e/refresh-review.spec.ts",
     "--output=test-results/23-parallel-reads"
   ],
-  "executable": "C:\\Users\\35448\\AppData\\Local\\Temp\\DayFlow-verify-5b38f66-4of7b0ns\\release\\win-unpacked\\DayFlow M3 Preview.exe",
+  "executable": "%USERPROFILE%\\AppData\\Local\\Temp\\DayFlow-verify-5b38f66-4of7b0ns\\release\\win-unpacked\\DayFlow M3 Preview.exe",
   "start": "2026-12-15T17:34:31.679773-08:00",
   "end": "2026-12-15T17:34:47.415836-08:00",
   "exitCode": 0,

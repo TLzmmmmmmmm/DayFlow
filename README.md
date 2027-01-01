@@ -3,6 +3,7 @@
   <h1>DayFlow</h1>
   <p><strong>A local-first desktop planner built for reliable everyday scheduling.</strong></p>
   <p>
+    <a href="https://github.com/TLzmmmmmmmm/DayFlow/actions/workflows/ci.yml"><img alt="CI on main" src="https://github.com/TLzmmmmmmmm/DayFlow/actions/workflows/ci.yml/badge.svg?branch=main"></a>
     <img alt="Windows x64" src="docs/assets/badges/windows.svg">
     <img alt="Electron 45" src="docs/assets/badges/electron.svg">
     <img alt="React 19" src="docs/assets/badges/react.svg">
@@ -98,6 +99,8 @@ The earlier [Clear History regression run](docs/reports/phase-b-4.3.md) passed 2
 
 ## Development
 
+[Windows CI](.github/workflows/ci.yml) runs type checking, lint, unit tests and the application build. Interactive Electron tests and installer validation run separately.
+
 The project is available as source. The validated setup uses Windows x64, Node.js 26.13.1 and npm 11.20.0. Use a separate Windows account or disposable environment if you have an existing DayFlow installation.
 
 ```powershell
@@ -122,4 +125,4 @@ DayFlow uses fixed 24-hour calendar days. Changing time zones leaves the entered
 
 **Clear History is permanent.** Before deleting history or upgrading, close DayFlow and back up the entire `%APPDATA%\DayFlow` folder. To roll back from schema 6, restore the matching pre-upgrade data and application together.
 
-[Documentation index](docs/README.md) · [中文使用说明](docs/user-guide.zh-CN.md) · [v0.1.7 release report](docs/reports/v0.1.7.md)
+[Changelog](CHANGELOG.md) · [Documentation index](docs/README.md) · [中文使用说明](docs/user-guide.zh-CN.md) · [v0.1.7 release report](docs/reports/v0.1.7.md)

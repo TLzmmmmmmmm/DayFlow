@@ -10,7 +10,7 @@
     "--repeat-each=10",
     "--trace=retain-on-failure"
   ],
-  "executable": "C:\\Users\\35448\\AppData\\Local\\DayFlowPreview\\M3\\30a545d\\packaged\\DayFlow M3 Preview.exe",
+  "executable": "%USERPROFILE%\\AppData\\Local\\DayFlowPreview\\M3\\30a545d\\packaged\\DayFlow M3 Preview.exe",
   "start": "2026-12-15T16:50:25.031939-08:00",
   "end": "2026-12-15T16:50:32.010430-08:00",
   "exitCode": 1,

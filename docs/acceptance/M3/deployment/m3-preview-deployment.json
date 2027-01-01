@@ -1,26 +1,26 @@
 {
   "launches": [
     {
-      "profile": "C:\\Users\\35448\\AppData\\Local\\DayFlowPreview\\M3\\UserData",
-      "target": "C:\\Users\\35448\\AppData\\Local\\DayFlowPreview\\M3\\becbe7d\\packaged\\DayFlow M3 Preview.exe",
+      "profile": "%USERPROFILE%\\AppData\\Local\\DayFlowPreview\\M3\\UserData",
+      "target": "%USERPROFILE%\\AppData\\Local\\DayFlowPreview\\M3\\becbe7d\\packaged\\DayFlow M3 Preview.exe",
       "pid": 12984,
       "exit": 0
     },
     {
-      "profile": "C:\\Users\\35448\\AppData\\Local\\DayFlowPreview\\M3\\UserData",
-      "target": "C:\\Users\\35448\\AppData\\Local\\DayFlowPreview\\M3\\becbe7d\\packaged\\DayFlow M3 Preview.exe",
+      "profile": "%USERPROFILE%\\AppData\\Local\\DayFlowPreview\\M3\\UserData",
+      "target": "%USERPROFILE%\\AppData\\Local\\DayFlowPreview\\M3\\becbe7d\\packaged\\DayFlow M3 Preview.exe",
       "pid": 46156,
       "exit": 0
     },
     {
-      "profile": "C:\\Users\\35448\\AppData\\Local\\DayFlowPreview\\M3\\becbe7d\\PracticeData",
-      "target": "C:\\Users\\35448\\AppData\\Local\\DayFlowPreview\\M3\\becbe7d\\packaged\\DayFlow M3 Preview.exe",
+      "profile": "%USERPROFILE%\\AppData\\Local\\DayFlowPreview\\M3\\becbe7d\\PracticeData",
+      "target": "%USERPROFILE%\\AppData\\Local\\DayFlowPreview\\M3\\becbe7d\\packaged\\DayFlow M3 Preview.exe",
       "pid": 29248,
       "exit": 0
     },
     {
-      "profile": "C:\\Users\\35448\\AppData\\Local\\DayFlowPreview\\M3\\becbe7d\\PracticeData",
-      "target": "C:\\Users\\35448\\AppData\\Local\\DayFlowPreview\\M3\\becbe7d\\packaged\\DayFlow M3 Preview.exe",
+      "profile": "%USERPROFILE%\\AppData\\Local\\DayFlowPreview\\M3\\becbe7d\\PracticeData",
+      "target": "%USERPROFILE%\\AppData\\Local\\DayFlowPreview\\M3\\becbe7d\\packaged\\DayFlow M3 Preview.exe",
       "pid": 45312,
       "exit": 0
     }
@@ -28,8 +28,8 @@
   "identicalFiles": 101,
   "officialRegistration": {
     "DisplayVersion": "0.1.0-alpha.0",
-    "DisplayIcon": "C:\\Users\\35448\\AppData\\Local\\Programs\\dayflow\\DayFlow.exe,0",
-    "UninstallString": "\"C:\\Users\\35448\\AppData\\Local\\Programs\\dayflow\\Uninstall DayFlow.exe\" /currentuser"
+    "DisplayIcon": "%USERPROFILE%\\AppData\\Local\\Programs\\dayflow\\DayFlow.exe,0",
+    "UninstallString": "\"%USERPROFILE%\\AppData\\Local\\Programs\\dayflow\\Uninstall DayFlow.exe\" /currentuser"
   },
   "officialDatabaseUnchanged": true,
   "sha256": {

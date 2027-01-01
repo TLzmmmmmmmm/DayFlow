@@ -1,5 +1,5 @@
 {
-  "directory": "C:\\Users\\35448\\AppData\\Local\\Temp\\DayFlow-M1-xojor31d",
+  "directory": "%USERPROFILE%\\AppData\\Local\\Temp\\DayFlow-M1-xojor31d",
   "source": "fresh local git clone --no-hardlinks, detached checkout",
   "commands": [
     {
@@ -71,7 +71,7 @@
       "start": "2026-12-14T19:27:14.808597-08:00",
       "end": "2026-12-14T19:27:19.535672-08:00",
       "exitCode": 0,
-      "stdout": "\n> dayflow@0.1.0-alpha.0 test\n> vitest run\n\n\n RUN  v5.1.2 C:/Users/35448/AppData/Local/Temp/DayFlow-M1-xojor31d\n\n\n Test Files  3 passed (3)\n      Tests  7 passed (7)\n   Start at  19:27:17\n   Duration  2.06s (transform 49%, tests 22%, import 22%, worker 7%)\n\n",
+      "stdout": "\n> dayflow@0.1.0-alpha.0 test\n> vitest run\n\n\n RUN  v5.1.2 %USERPROFILE%/AppData/Local/Temp/DayFlow-M1-xojor31d\n\n\n Test Files  3 passed (3)\n      Tests  7 passed (7)\n   Start at  19:27:17\n   Duration  2.06s (transform 49%, tests 22%, import 22%, worker 7%)\n\n",
       "stderr": ""
     },
     {
