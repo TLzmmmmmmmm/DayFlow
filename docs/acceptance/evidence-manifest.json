@@ -950,6 +950,23 @@
       "sourceBytes": 69217862,
       "created": "2026-12-31T11:50:16.672459-08:00",
       "verificationSummary": "Both same-disk copies passed CRC, independent extraction, file set and SHA-256 checks. Synthetic databases and Chromium profiles retained separately."
+    },
+    {
+      "milestone": "v0.1.7-release",
+      "scope": "Windows x64 NSIS release, synthetic tests, isolated migration, deployment and cleanup summary.",
+      "applicationCommit": "e6d452f51ecd95c519b65387401431f16eae7d3b",
+      "snapshotCommit": "e6d452f51ecd95c519b65387401431f16eae7d3b",
+      "testedCommitSHA": [
+        "e6d452f51ecd95c519b65387401431f16eae7d3b"
+      ],
+      "archiveFilename": "DayFlow-v0.1.7-release-e6d452f.zip",
+      "archiveLocation": "v0.1.7/DayFlow-v0.1.7-release-e6d452f.zip",
+      "sha256": "6498ae1c87f567eb3935311834726a596c944dba8bbf0f2e6250b10f149c990c",
+      "archiveSizeBytes": 502612,
+      "fileCount": 66,
+      "sourceBytes": 597401,
+      "created": "2026-12-31T16:34:06.325810-08:00",
+      "verificationSummary": "Both same-disk copies passed CRC, independent extraction, file set and SHA-256 checks. Synthetic databases and Chromium profiles retained separately."
     }
   ]
 }

@@ -1,20 +1,20 @@
-# DayFlow · v0.1.6
+# DayFlow · v0.1.7
 
-Windows 本地日计划工具。**v0.1.6 已获批准并部署**。从桌面或开始菜单的 DayFlow 打开。开发分支的 Clear History 仅在独立的 DayFlow v0.1.7 Preview 中验收，使用合成数据。
+Windows 本地日计划工具。**v0.1.7 已获批准并部署**。从桌面或开始菜单的 DayFlow 打开。旧 Preview 已退出使用。
 
 勾选后，任务自动排到未完成任务下方。取消勾选后按当前手动顺序归位。只能在同组拖动排序，不能跨组拖动。顺延箭头位于 Repeat 左侧，删除按钮在最右侧。
 
-[操作与验收样例](docs/acceptance/v0.1.6.md) · [实现报告](docs/reports/v0.1.6.md) · [证据索引](docs/acceptance/evidence-manifest.json)
+[发布验收](docs/acceptance/v0.1.7.md) · [部署与恢复报告](docs/reports/v0.1.7.md) · [证据索引](docs/acceptance/evidence-manifest.json)
 
 [R2 导入与复制样例](docs/acceptance/v0.1.4-R2.md) · R3 仅调整弹窗标题和放弃草稿确认框。默认选择 Keep editing。
 
-## Clear History（开发预览）
+## Clear History
 
-打开桌面 **DayFlow v0.1.7 Preview**，核对标题为开发预览。点击 Manage Series 上方的 Clear History，选择 Before 日期。默认今天，不能选未来。核对数量后点击 Delete History，最后点击 Delete 永久删除。Cancel 或 Esc 取消，不提供撤销、回收站或自动备份。
+**删除无法撤销。** 建议先退出应用并备份完整用户目录。点击 Manage Series 上方的 Clear History，选择 Before 日期。默认今天，不能选未来。核对数量后点击 Delete History，最后点击 Delete 永久删除。Cancel 或 Esc 取消。没有回收站或自动备份。
 
 删除截止日零点前或恰好在零点结束的事件，以及当前计划日早于截止日的任务，不区分完成状态。跨过零点的事件完整保留。已顺延至当天或之后的任务保留。重复安排的已清除部分不会因延长截止日期而恢复。之后仍可新增过去的记录。
 
-开发版使用 Schema 6，正式 v0.1.6 使用 Schema 5。不要将开发版指向正式用户目录。旧版无法打开升级后的数据库，回退必须恢复升级前一致备份。见[人工验收清单](docs/acceptance/clear-history.md)和[实施报告](docs/reports/phase-b-4.3.md)。
+迁移本身不会触发清理。删除保护验证只用合成数据。见[人工验收清单](docs/acceptance/clear-history.md)和[实施报告](docs/reports/phase-b-4.3.md)。
 
 ## Manage Series
 
@@ -34,7 +34,7 @@ Windows 本地日计划工具。**v0.1.6 已获批准并部署**。从桌面或�
 
 事件和任务只有从今天起、处于有效范围内的常规实例才提供后续编辑。实际改动后选择 This and following 并保存，如果有更晚生效的规则，默认聚焦 Until next change。该选项保留下一规则及其后的变更。All following 只替换当前有效的后续规则，保留停止日期与隐藏段。取消后草稿仍在。保全实例只能单次编辑，即使已经取消完成。没有改动时保存直接关闭。
 
-v0.1.6 首次启动会将 Schema 4 增量升级至 Schema 5。升级前请备份完整用户目录。不要用旧程序打开升级后的库。
+v0.1.7 首次启动会将 Schema 5 增量升级至 Schema 6。升级前请备份完整用户目录。回退须先另存升级后的数据，再配套恢复旧程序和 Schema 5 备份。禁止旧程序打开 Schema 6。
 
 ## Quick Input
 

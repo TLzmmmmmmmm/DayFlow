@@ -1,5 +1,7 @@
 # Phase B 工程改进清单
 
+**Phase B 已关闭 · 2026-12-31**。v0.1.7 已原位部署，Schema 6 迁移及重启核验通过。以下按阶段保留历史决策。B12 继续由 Owner 延期，构建链 tar 风险保留。见[正式发布报告](reports/v0.1.7.md)。等待 Owner 最终确认。
+
 ## Phase B-1 · 数据完整性与单实例
 
 Owner 已批准开发。实现与验证见[实施记录](reports/phase-b-1.md)，首次独立审查结论为 CONDITIONAL PASS。R1 已修复标题重试快照和 Step 连续修改后删除问题，Independent Review 和 Project Owner Approval 均为 APPROVED，批准基线为 6fe2065。开发基线为 v0.1.6、Schema 5，Phase B 完成后统一发布 v0.1.7。
@@ -149,7 +151,7 @@ B42-R01 隔离并验证两种审计范围，B42-R02 拒绝自相矛盾的报告�
 
 ## Phase B-4.3 · Clear History
 
-Owner 已批准[最小 Schema 6 方案](reports/phase-b-4.3-schema.md)。两类系列各增加可空清理边界。已实现按实际结束或计划日期预览、二次确认、原子删除及冲突重验，提供独立合成 Preview。等待 Independent Review 与 Owner [人工验收](acceptance/clear-history.md)。见[实施报告](reports/phase-b-4.3.md)。应用版本仍为 0.1.6，未进入发布。
+Owner 已批准[最小 Schema 6 方案](reports/phase-b-4.3-schema.md)。两类系列各增加可空清理边界。已实现按实际结束或计划日期预览、二次确认、原子删除及冲突重验。独立合成 Preview 已通过[人工验收](acceptance/clear-history.md)并在部署后清理。见[实施报告](reports/phase-b-4.3.md)。
 
 ### B-4.3 正式批准 · v0.1.7 发布授权
 

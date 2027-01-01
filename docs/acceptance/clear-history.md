@@ -1,6 +1,6 @@
 # Clear History 人工验收清单
 
-状态为待 Project Owner 验收。请仅从桌面 **DayFlow v0.1.7 Preview** 启动，核对标题含 Development build。应用内版本仍为 0.1.6。快捷方式指向用户目录下 `DayFlowPreview\B43-6ae7ca3\Program\DayFlow Preview.exe`，配置、会话和合成库位于同级 UserData。正式 DayFlow 不参与本次验收。
+Project Owner 验收 PASSED。以下为历史合成数据用例。验收使用的 B43-6ae7ca3 独立 Preview 已清理。禁止在个人数据库复演删除测试。见[正式发布验收](v0.1.7.md)。
 
 样例基准为当地 2026-12-31。测试时若已跨日，手动选择下表固定的 Before 日期，普通未完成任务可能已经顺延至新的今天。以下数量适用于尚未删除或自行修改的合成数据。先完成所有预览，再实际删除一次。
 
