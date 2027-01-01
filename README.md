@@ -54,6 +54,8 @@ Try an overnight trip. The `+1` marks an arrival on the following day.
 
 ## Architecture
 
+[Process boundaries and write sequence](docs/architecture.md) · [SQLite data model](docs/database-design.md)
+
 ```mermaid
 flowchart TD
     UI["React renderer · FullCalendar"] <-->|Typed planning API| Bridge["Electron preload · contextBridge"]
@@ -72,6 +74,8 @@ The renderer runs in a sandbox with Node integration disabled. The [preload brid
 
 ## Performance
 
+[Read the query optimization case study](docs/performance.md)
+
 Importing a batch used to repeat work for series that had already ended. Filtering candidate series earlier cut **P95 latency for a 100-event import from 3.03 seconds to 111 ms** without adding an index or cache.
 
 | Operation | Before (P95) | After (P95) | Reduction |
@@ -85,6 +89,8 @@ The Phase B-4.1 benchmark used five years of synthetic data on one Windows x64 m
 [Benchmark report](docs/reports/phase-b-4.1.md) · [Reproduction guide](tools/perf/README.md)
 
 ## Testing and reliability
+
+[Test strategy, failure cases and limits](docs/testing.md)
 
 The [v0.1.7 release checks](docs/acceptance/v0.1.7.md) included 74 passing unit tests, three passing tests against the packaged app, and an isolated schema upgrade. The migration rolled back after an injected failure and succeeded on retry.
 

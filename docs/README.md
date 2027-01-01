@@ -4,6 +4,13 @@
 
 Most engineering reports are in Chinese. Each report describes the build it tested. For current deployment details, start with the [v0.1.7 release report](reports/v0.1.7.md).
 
+## Engineering guides
+
+- [Architecture](architecture.md) follows two rapid drags through the renderer, IPC and storage.
+- [Database design](database-design.md) explains recurrence, exceptions and the schema 6 migration.
+- [Performance](performance.md) traces a 100-event import from 3.03 seconds to 111 ms at P95.
+- [Testing](testing.md) separates regression results from release checks and documents known gaps.
+
 ## Engineering case studies
 
 | Question | Implementation | Evidence |
