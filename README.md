@@ -1,33 +1,50 @@
 <div align="center">
-  <img src="build/dayflow-logo-final.png" width="84" alt="">
+  <img src="build/dayflow-logo-final.png" width="84" alt="DayFlow logo">
   <h1>DayFlow</h1>
   <p><strong>A local-first desktop planner built for reliable everyday scheduling.</strong></p>
   <p>
-    <img alt="Windows x64" src="https://img.shields.io/badge/Windows-x64-2563EB">
-    <img alt="Electron 45" src="https://img.shields.io/badge/Electron-45-155E75">
-    <img alt="React 19" src="https://img.shields.io/badge/React-19-075985">
-    <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6">
-    <img alt="SQLite" src="https://img.shields.io/badge/SQLite-6D28D9">
+    <img alt="Windows x64" src="docs/assets/badges/windows.svg">
+    <img alt="Electron 45" src="docs/assets/badges/electron.svg">
+    <img alt="React 19" src="docs/assets/badges/react.svg">
+    <img alt="TypeScript" src="docs/assets/badges/typescript.svg">
+    <img alt="SQLite" src="docs/assets/badges/sqlite.svg">
   </p>
   <p><a href="#features">Features</a> · <a href="#architecture">Architecture</a> · <a href="#performance">Performance</a> · <a href="#development">Development</a> · <a href="docs/user-guide.zh-CN.md">中文指南</a></p>
 </div>
 
-![DayFlow showing a daily timeline, task list, and event details with sample data](docs/acceptance/v0.1.7/key/history-entry.png)
+![DayFlow Schedule showing a student's classes, coding sessions, tasks, and 60% progress toward an internship preparation goal](docs/assets/schedule.png)
 
-DayFlow puts timed events and untimed tasks side by side. Move one occurrence of a weekly meeting, plan an overnight trip, or pick up yesterday’s unfinished tasks. Everyday planning works offline without an account.
+DayFlow puts your calendar, tasks, and goals side by side. Overnight events keep their full duration, and unfinished one-off tasks carry forward automatically. Everything works offline without an account.
 
 This personal software engineering project explores how a desktop planner can keep user edits consistent across calendar views, asynchronous saves, and database upgrades.
 
 ## Features
 
-| Workflow | What you can do |
-| --- | --- |
-| Plan a day | Click to create a one-hour event, drag in 15-minute increments, or resize either edge. Overnight events retain their full duration. |
-| Change a routine | Edit one occurrence or a series from a chosen date onward. Search active series in **Manage Series** and see results grouped by events and tasks. |
-| Track tasks | Reorder tasks within completion groups and track goals by step. Unfinished non-recurring tasks carry forward automatically. |
-| Import a schedule | Paste up to 100 events into **Quick Input**, resolve overlaps, and skip exact duplicates. |
+### Interactive scheduling
 
-Try pasting these two events into **Quick Input** with Ctrl+K. The `+1` marks an arrival on the following day.
+Click an empty slot to create a one-hour event. Drag it to a new time, then resize either edge in 15-minute increments.
+
+![Project Review moves from 11 AM to 2 PM and extends to 3:30 PM](docs/assets/interactive-scheduling.gif)
+
+### Recurring events
+
+Schedule a workout every Monday, Wednesday, and Friday. Move Wednesday’s session an hour later and Friday’s still starts at 9 AM.
+
+![A Monday, Wednesday, and Friday workout series with a single Wednesday exception](docs/assets/recurring-events.gif)
+
+### Task management
+
+Drag a task into priority order. Check it off to move it below unfinished work, then uncheck it to restore its place.
+
+![Write API docs moves to second place, joins the completed group, and returns to second place](docs/assets/task-management.gif)
+
+### Quick Input
+
+Press **Ctrl+K** to paste up to 100 events. Review a 30-minute overlap, skip the conflicting event, and import the other four together.
+
+![Quick Input detects a conflict between Code Review and Research Seminar before adding four events to the timeline](docs/assets/quick-input.gif)
+
+Try an overnight trip. The `+1` marks an arrival on the following day.
 
 ```text
 2027-01-05
